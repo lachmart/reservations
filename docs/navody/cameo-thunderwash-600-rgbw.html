@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Návod – Cameo Thunderwash 600 RGBW</title>
+<link rel="stylesheet" href="navod.css">
+</head>
+<body>
+
+<header class="head">
+  <div>
+    <div class="kicker">Návod pro rychlé zprovoznění</div>
+    <h1>Cameo Thunderwash 600 RGBW</h1>
+    <div class="sub">LED světlo: barevné plošné svícení (wash), blinder a stroboskop v jednom.</div>
+  </div>
+  <div class="brand"><b>Maraka Rental</b>marakarental.cz<br>+420 734 530 330</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Zapojení a ovládání</h2>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th>Na zadní straně</th><th>K čemu slouží</th></tr>
+        <tr><td><b>POWER IN</b> (modrá)</td><td>Napájecí kabel do zásuvky 230 V.</td></tr>
+        <tr><td><b>POWER OUT</b> (bílá)</td><td>Napájení dalšího světla (max. 6 A celkem).</td></tr>
+        <tr><td><b>DMX IN</b> (3pin XLR)</td><td>Kabel od DMX pultu nebo z předchozího světla.</td></tr>
+        <tr><td><b>DMX OUT</b> (3pin XLR)</td><td>Kabel do dalšího světla v řadě.</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>Tlačítko</th><th>Co dělá</th></tr>
+        <tr><td><span class="key">MODE</span></td><td>Otevře menu. Každé další stisknutí = o úroveň zpět, až na hlavní obrazovku.</td></tr>
+        <tr><td><span class="key">UP</span> <span class="key">DOWN</span></td><td>Pohyb v menu a změna čísla (podržením se mění rychle).</td></tr>
+        <tr><td><span class="key">ENTER</span></td><td>Vstup do položky a potvrzení hodnoty.</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="small" style="margin-top:5pt">Po zapnutí se na displeji ukáže logo CAMEO a světlo naběhne do režimu, ve kterém bylo naposledy. Bez stisku tlačítka se displej po cca 30 s sám vrátí na hlavní obrazovku.</p>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Samostatné světlo – bez pultu</h2>
+  <p>Světlo umí svítit samo, bez DMX pultu: buď jednou stálou barvou, nebo samo měnit barvy (viz dále). Pro stálou barvu použijte režim <b>User Colour</b> (vlastní barva):</p>
+  <div class="grid2">
+    <ol class="steps">
+      <li>Stiskněte <span class="key">MODE</span>, zobrazí se menu <span class="disp">System Settings</span>.</li>
+      <li>Tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> vyberte <span class="disp">Stand Alone</span> a stiskněte <span class="key">ENTER</span>.</li>
+      <li>Vyberte <span class="disp">User Colour</span> a stiskněte <span class="key">ENTER</span>.</li>
+      <li>Vyberte parametr (např. <span class="disp">Red</span>), stiskněte <span class="key">ENTER</span>, nastavte číslo tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> a znovu <span class="key">ENTER</span>.</li>
+      <li>Stejně nastavte ostatní parametry podle tabulky vpravo.</li>
+      <li>Několikrát stiskněte <span class="key">MODE</span>, až jste zpět na hlavní obrazovce. Hotovo.</li>
+    </ol>
+    <div>
+      <table>
+        <tr><th>Parametr</th><th class="c">Rozsah</th><th>Co nastavit</th></tr>
+        <tr><td><b>Dimmer</b> = jas</td><td class="c">0–255</td><td>255 = naplno, 128 ≈ polovina, 0 = zhasnuto</td></tr>
+        <tr><td><b>Strobe</b></td><td class="c">0–255</td><td><b>000</b> = svítí stále (bez blikání)</td></tr>
+        <tr><td><b>Red</b> červená</td><td class="c">0–255</td><td rowspan="4">Namíchejte barvu, viz tabulka níže</td></tr>
+        <tr><td><b>Green</b> zelená</td><td class="c">0–255</td></tr>
+        <tr><td><b>Blue</b> modrá</td><td class="c">0–255</td></tr>
+        <tr><td><b>White</b> bílá</td><td class="c">0–255</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>Příklady barev (Red / Green / Blue / White)</h3>
+  <table>
+    <tr><th>Barva</th><th class="c">Red</th><th class="c">Green</th><th class="c">Blue</th><th class="c">White</th><th>Barva</th><th class="c">Red</th><th class="c">Green</th><th class="c">Blue</th><th class="c">White</th></tr>
+    <tr><td><span class="swatch" style="background:#fff"></span>Čistá bílá</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">255</td>
+        <td><span class="swatch" style="background:#ff2020"></span>Červená</td><td class="c">255</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td><span class="swatch" style="background:#ffe2b8"></span>Teplá bílá</td><td class="c">100</td><td class="c">40</td><td class="c">0</td><td class="c">255</td>
+        <td><span class="swatch" style="background:#ff9a1a"></span>Jantarová (oranžová)</td><td class="c">255</td><td class="c">90</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td><span class="swatch" style="background:#2050ff"></span>Modrá</td><td class="c">0</td><td class="c">0</td><td class="c">255</td><td class="c">0</td>
+        <td><span class="swatch" style="background:#20e060"></span>Zelená</td><td class="c">0</td><td class="c">255</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td><span class="swatch" style="background:#9a40ff"></span>Fialová</td><td class="c">150</td><td class="c">0</td><td class="c">255</td><td class="c">0</td>
+        <td><span class="swatch" style="background:#ff40c8"></span>Růžová</td><td class="c">255</td><td class="c">0</td><td class="c">120</td><td class="c">60</td></tr>
+  </table>
+  <p class="small" style="margin-top:4pt">Hodnoty jsou orientační – výsledný odstín doladíte podle oka. Jas celé barvy měníte jen parametrem <b>Dimmer</b>, poměr barev zůstane stejný.</p>
+
+  <div class="box" style="margin-top:6pt">
+    <p><b>Více světel stejně bez pultu:</b> na prvním světle nastavte barvu nebo střídání barev. Ostatní propojte DMX kabelem (DMX OUT → DMX IN) a na každém zapněte <span class="key">MODE</span> → <span class="disp">Slave Mode</span> → <span class="key">ENTER</span> (ukáže <span class="disp">On</span>). Na displeji pak svítí <span class="disp">SLAVE</span> a světlo kopíruje to první – včetně střídání barev.</p>
+  </div>
+  <p class="small" style="margin-top:5pt">Rychlejší alternativa pro stálou barvu: <span class="disp">Stand Alone</span> → <span class="disp">Colour Macro</span> nabízí 15 hotových barev (Red, Amber, Yellow, Green, Blue, Warm White, White …). Jas se v tomto režimu ale nastavit nedá – svítí naplno.</p>
+
+  <h3>Střídání barev – světlo mění barvy samo</h3>
+  <div class="grid2">
+    <ol class="steps">
+      <li><span class="key">MODE</span> → <span class="disp">Stand Alone</span> → <span class="key">ENTER</span>.</li>
+      <li>Vyberte režim z tabulky vpravo a stiskněte <span class="key">ENTER</span>.</li>
+      <li>Vyberte <span class="disp">Speed</span> (rychlost) nebo <span class="disp">Brightness</span> (jas), stiskněte <span class="key">ENTER</span>, nastavte hodnotu <span class="disp">000</span>–<span class="disp">100</span> a potvrďte <span class="key">ENTER</span>.</li>
+      <li>Tlačítkem <span class="key">MODE</span> se vraťte na hlavní obrazovku.</li>
+    </ol>
+    <table>
+      <tr><th>Režim</th><th>Co dělá</th><th>Nastavení</th></tr>
+      <tr><td><span class="disp">Fade</span></td><td>Barvy se plynule prolínají</td><td>rychlost, jas</td></tr>
+      <tr><td><span class="disp">Jump</span></td><td>Barvy se skokově střídají</td><td>rychlost, jas</td></tr>
+      <tr><td><span class="disp">Auto</span></td><td>Kombinace prolínání, střídání a stroboskopu</td><td>rychlost, jas</td></tr>
+      <tr><td><span class="disp">Sound</span></td><td>Barvy se mění do rytmu hudby (vestavěný mikrofon)</td><td>citlivost 00–99</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Ovládání z DMX pultu: adresa a režim</h2>
+  <p>Při ovládání z pultu musí mít každé světlo nastavené dvě věci: <b>DMX režim</b> (kolik kanálů zabere) a <b>DMX adresu</b> (od kterého kanálu na pultu začíná).</p>
+  <div class="grid2">
+    <div>
+      <h3>Nastavení DMX režimu</h3>
+      <ol class="steps">
+        <li><span class="key">MODE</span> → vyberte <span class="disp">DMX Mode</span> → <span class="key">ENTER</span>.</li>
+        <li>Tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> zvolte režim, např. <span class="disp">7CH_1</span>, a potvrďte <span class="key">ENTER</span>.</li>
+      </ol>
+      <h3>Nastavení DMX adresy</h3>
+      <ol class="steps">
+        <li><span class="key">MODE</span> → vyberte <span class="disp">DMX Address</span> → <span class="key">ENTER</span>.</li>
+        <li>Nastavte číslo 001–512 tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> a potvrďte <span class="key">ENTER</span>.</li>
+        <li>Stiskněte <span class="key">MODE</span>, až jste na hlavní obrazovce. <b>Světlo poslouchá pult jen na hlavní obrazovce!</b></li>
+      </ol>
+      <p class="small" style="margin-top:4pt">Na hlavní obrazovce je uprostřed velká adresa a dole režim. Když adresa <b>bliká</b>, nepřichází DMX signál – zkontrolujte kabel a pult.</p>
+    </div>
+    <div>
+      <h3>Jak rozdělit adresy mezi více světel</h3>
+      <p>Každé světlo zabere tolik kanálů, kolik má režim. Další světlo začíná hned za ním:</p>
+      <table>
+        <tr><th>Světlo</th><th class="c">Režim 7CH</th><th class="c">Režim 4CH</th><th class="c">Režim 1CH</th></tr>
+        <tr><td>1.</td><td class="c">001</td><td class="c">001</td><td class="c">001</td></tr>
+        <tr><td>2.</td><td class="c">008</td><td class="c">005</td><td class="c">002</td></tr>
+        <tr><td>3.</td><td class="c">015</td><td class="c">009</td><td class="c">003</td></tr>
+        <tr><td>4.</td><td class="c">022</td><td class="c">013</td><td class="c">004</td></tr>
+        <tr><td>5.</td><td class="c">029</td><td class="c">017</td><td class="c">005</td></tr>
+        <tr><td>6.</td><td class="c">036</td><td class="c">021</td><td class="c">006</td></tr>
+      </table>
+      <p class="small" style="margin-top:4pt">Chcete-li, aby více světel dělalo vždy přesně totéž, dejte jim <b>stejnou adresu</b>.</p>
+    </div>
+  </div>
+  <div class="box" style="margin-top:6pt">
+    <p><b>Doporučení:</b> pro běžné svícení zvolte <span class="disp">7CH_1</span>. Na pultu pak: kanál 1 = jas, kanál 2 = <b>0</b> (nebliká), kanály 3–6 = červená, zelená, modrá, bílá, kanál 7 = <b>0</b>. Pokud se světlo po připojení k pultu nerozsvítí, zkontrolujte, že jas (kanál 1) není na nule.</p>
+  </div>
+  <p class="small" style="margin-top:5pt">Světla se řadí za sebou DMX kabelem (DMX OUT → DMX IN), nejvýše 32 kusů v jedné lince. Na poslední světlo v řadě patří DMX terminátor (pokud ho máte). Co světlo udělá při výpadku signálu, nastavíte v <span class="disp">Advanced Settings</span> → <span class="disp">DMX Fail</span>: <span class="disp">Hold</span> = drží poslední stav, <span class="disp">Black</span> = zhasne.</p>
+</section>
+
+  <section>
+  <div class="box warn">
+    <p><b>Bezpečnost:</b> Nedívejte se přímo do světla. Stroboskop může u citlivých lidí vyvolat epileptický záchvat. Světlo je jen do interiéru, nezakrývejte větrací otvory a držte ho aspoň 0,5 m od hořlavých materiálů. Po vypnutí nechte 10 minut vychladnout. Při zavěšení nad lidi vždy použijte bezpečnostní lanko.</p>
+  </div>
+</section>
+
+<section class="flow pagebreak">
+  <h2><span class="num">4</span>Seznam DMX kanálů <span class="small" style="font:400 8.5pt Hanken Grotesk">hodnota 0–255 = poloha fáderu na pultu (0 dole, 255 nahoře)</span></h2>
+
+  <div class="grid2">
+    <div>
+      <div class="mode">
+        <h3>1CH <small>1 kanál</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–10</td><td>Zhasnuto</td></tr>
+          <tr><td></td><td class="v">11–255</td><td>Stroboskop bílou naplno, pomalu → rychle (1–30 Hz)</td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>2CH_1 <small>2 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–255</td><td>Hotové barvy a barevné efekty – viz tabulka <b>Barvy z makra</b></td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>2CH_2 <small>2 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–5</td><td>Svítí (bez stroboskopu)</td></tr>
+          <tr><td></td><td class="v">6–10</td><td>Zhasnuto</td></tr>
+          <tr><td></td><td class="v">11–250</td><td>Stroboskop pomalu → rychle (1–30 Hz)</td></tr>
+          <tr><td></td><td class="v">251–255</td><td>Svítí (bez stroboskopu)</td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>3CH_1 <small>3 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–255</td><td>Stroboskop – stejné jako kanál 2 v 2CH_2</td></tr>
+          <tr><td class="ch">3</td><td class="v">0–255</td><td>Délka záblesku (1 ms → 510 ms)</td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>3CH_2 <small>3 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–255</td><td>Stroboskop – stejné jako kanál 2 v 2CH_2</td></tr>
+          <tr><td class="ch">3</td><td class="v">0–255</td><td>Hotové barvy – viz tabulka <b>Barvy z makra</b></td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>4CH_1 <small>4 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Červená 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–255</td><td>Zelená 0–100 %</td></tr>
+          <tr><td class="ch">3</td><td class="v">0–255</td><td>Modrá 0–100 %</td></tr>
+          <tr><td class="ch">4</td><td class="v">0–255</td><td>Bílá 0–100 %</td></tr>
+        </table>
+      </div>
+      <div class="mode">
+        <h3>4CH_2 <small>4 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–255</td><td>Stroboskop a efekty – viz tabulka <b>Strobo efekty</b></td></tr>
+          <tr><td class="ch">3</td><td class="v">0–255</td><td>Hotové barvy – viz tabulka <b>Barvy z makra</b></td></tr>
+          <tr><td class="ch">4</td><td class="v">0–5</td><td>Reakce na hudbu vypnutá</td></tr>
+          <tr><td></td><td class="v">6–255</td><td>Reakce na hudbu zapnutá, citlivost mikrofonu nízká → vysoká (kanál 2 nastavte na 0)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="mode">
+        <h3>Barvy z makra <small>2CH_1 kanál 2 · 3CH_2 a 4CH_2 kanál 3</small></h3>
+        <table>
+          <tr><th>Hodnota</th><th>Barva / efekt</th><th>Hodnota</th><th>Barva / efekt</th></tr>
+          <tr><td class="v">0–5</td><td>Bez barvy (zhasnuto)</td><td class="v">70–77</td><td><span class="swatch" style="background:#b090ff"></span>Levandulová</td></tr>
+          <tr><td class="v">6–13</td><td><span class="swatch" style="background:#ff2020"></span>Červená</td><td class="v">78–85</td><td><span class="swatch" style="background:#d070ff"></span>Lila</td></tr>
+          <tr><td class="v">14–21</td><td><span class="swatch" style="background:#ff9a1a"></span>Jantarová</td><td class="v">86–93</td><td><span class="swatch" style="background:#ff20ff"></span>Purpurová</td></tr>
+          <tr><td class="v">22–29</td><td><span class="swatch" style="background:#ffc040"></span>Teplá žlutá</td><td class="v">94–101</td><td><span class="swatch" style="background:#ff70c0"></span>Růžová</td></tr>
+          <tr><td class="v">30–37</td><td><span class="swatch" style="background:#ffee30"></span>Žlutá</td><td class="v">102–109</td><td><span class="swatch" style="background:#ffe2b8"></span>Teplá bílá</td></tr>
+          <tr><td class="v">38–45</td><td><span class="swatch" style="background:#20e060"></span>Zelená</td><td class="v">110–117</td><td><span class="swatch" style="background:#fff"></span>Bílá</td></tr>
+          <tr><td class="v">46–53</td><td><span class="swatch" style="background:#20e0c0"></span>Tyrkysová</td><td class="v">118–125</td><td><span class="swatch" style="background:#e0f0ff"></span>Studená bílá</td></tr>
+          <tr><td class="v">54–61</td><td><span class="swatch" style="background:#20d0ff"></span>Azurová</td><td class="v">126–128</td><td>Stop střídání barev</td></tr>
+          <tr><td class="v">62–69</td><td><span class="swatch" style="background:#2050ff"></span>Modrá</td><td class="v">129–192</td><td>Skákání barev, pomalu → rychle</td></tr>
+          <tr><td></td><td></td><td class="v">193–255</td><td>Plynulé prolínání barev, pomalu → rychle</td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>7CH_1 <span class="tag">doporučeno</span><small>7 kanálů</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr class="rec"><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr class="rec"><td class="ch">2</td><td class="v">0–255</td><td>Stroboskop a efekty – viz tabulka <b>Strobo efekty</b> (0 = svítí)</td></tr>
+          <tr class="rec"><td class="ch">3</td><td class="v">0–255</td><td>Červená 0–100 %</td></tr>
+          <tr class="rec"><td class="ch">4</td><td class="v">0–255</td><td>Zelená 0–100 %</td></tr>
+          <tr class="rec"><td class="ch">5</td><td class="v">0–255</td><td>Modrá 0–100 %</td></tr>
+          <tr class="rec"><td class="ch">6</td><td class="v">0–255</td><td>Bílá 0–100 %</td></tr>
+          <tr class="rec"><td class="ch">7</td><td class="v">0–5 / 6–255</td><td>Reakce na hudbu vyp. / zap. a citlivost (kanál 2 na 0)</td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>7CH_2 <small>7 kanálů</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–255</td><td>Stroboskop – stejné jako kanál 2 v 2CH_2</td></tr>
+          <tr><td class="ch">3</td><td class="v">0–255</td><td>Délka záblesku (1 ms → 510 ms)</td></tr>
+          <tr><td class="ch">4–7</td><td class="v">0–255</td><td>Červená, zelená, modrá, bílá 0–100 %</td></tr>
+        </table>
+      </div>
+
+      <div class="mode">
+        <h3>Strobo efekty <small>4CH_2 a 7CH_1, kanál 2</small></h3>
+        <table>
+          <tr><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="v">0–5</td><td>Svítí (bez stroboskopu)</td></tr>
+          <tr><td class="v">6–10</td><td>Zhasnuto</td></tr>
+          <tr><td class="v">11–33</td><td>Náhodné pulzy, pomalu → rychle</td></tr>
+          <tr><td class="v">34–56</td><td>Náhodné náběhy jasu, pomalu → rychle</td></tr>
+          <tr><td class="v">57–79</td><td>Náhodné doznívání jasu, pomalu → rychle</td></tr>
+          <tr><td class="v">80–102</td><td>Náhodný stroboskop, pomalu → rychle</td></tr>
+          <tr><td class="v">103–127</td><td>Krátké náhodné záblesky s pauzou 5 s → 1 s</td></tr>
+          <tr><td class="v">128–250</td><td>Stroboskop pomalu → rychle (1–30 Hz)</td></tr>
+          <tr><td class="v">251–255</td><td>Svítí (bez stroboskopu)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+<div class="foot">
+    <span>Zpracováno podle originálního návodu výrobce Cameo / Adam Hall (CLTW600RGBW, 06/2022).</span>
+    <span>Potíže? Volejte +420 734 530 330 · info@marakarental.cz</span>
+  </div>
+</section>
+
+</body>
+</html>

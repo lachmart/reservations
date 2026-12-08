@@ -293,14 +293,26 @@ class Product extends Model implements HasMedia
         };
     }
 
+    public function registerMediaCollections(): void
+    {
+        // PDF guides for customers, offered for download on the product page.
+        $this->addMediaCollection('manuals')
+            ->acceptsMimeTypes(['application/pdf']);
+    }
+
     public function registerMediaConversions(?Media $media = null): void
     {
+        // Thumbnails only for photos; the PDF manuals stay as they are.
+        $photoCollections = ['default', 'avatar', 'product-images'];
+
         $this
             ->addMediaConversion('preview')
+            ->performOnCollections(...$photoCollections)
             ->keepOriginalImageFormat()
             ->fit(Fit::Contain, 50, 50)
             ->nonQueued();
         $this->addMediaConversion('thumb')
+            ->performOnCollections(...$photoCollections)
             ->keepOriginalImageFormat()
             ->width(100)  // Resize to 100px width
             ->height(100) // Resize to 100px height

@@ -79,6 +79,16 @@ class ProductResource extends Resource
                         ->responsiveImages()
                         ->imageEditor()
                 ]),
+                // PDF guides shown for download on the product page.
+                SpatieMediaLibraryFileUpload::make('manuals')
+                    ->label('Návody (PDF)')
+                    ->collection('manuals')
+                    ->multiple()
+                    ->reorderable()
+                    ->acceptedFileTypes(['application/pdf'])
+                    ->maxSize(20480)
+                    ->downloadable()
+                    ->columnSpanFull(),
             ]);
     }
 

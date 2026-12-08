@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Návod – Varytec LED Studio 150</title>
+<link rel="stylesheet" href="navod.css">
+</head>
+<body>
+
+<header class="head">
+  <div>
+    <div class="kicker">Návod pro rychlé zprovoznění</div>
+    <h1>Varytec LED Studio 150 2900K</h1>
+    <div class="sub">Divadelní LED reflektor s teplým bílým světlem (2900 K), vestavěným stmívačem a DMX.</div>
+  </div>
+  <div class="brand"><b>Maraka Rental</b>marakarental.cz<br>+420 734 530 330</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Zapojení a ovládání</h2>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th>Na zadní straně</th><th>K čemu slouží</th></tr>
+        <tr><td><b>POWER IN</b></td><td>Napájecí kabel (Power Twist) do zásuvky 230 V. Reflektor se po zapojení sám rozsvítí v posledním nastavení.</td></tr>
+        <tr><td><b>DMX IN</b> (3pin XLR)</td><td>Kabel od DMX pultu nebo z předchozího světla.</td></tr>
+        <tr><td><b>DMX OUT</b> (3pin XLR)</td><td>Kabel do dalšího světla v řadě.</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>Tlačítko</th><th>Co dělá</th></tr>
+        <tr><td><span class="key">MENU</span></td><td>Otevře menu / vrátí o úroveň zpět bez uložení.</td></tr>
+        <tr><td><span class="key">UP</span> <span class="key">DOWN</span></td><td>Listování v menu a změna čísla.</td></tr>
+        <tr><td><span class="key">ENTER</span></td><td>Vstup do položky a potvrzení hodnoty.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="box warn" style="margin-top:6pt">
+    <p><b>Nezapojujte do externího stmívače (dimmeru)!</b> Reflektor má stmívač v sobě – napájejte ho vždy přímo ze zásuvky nebo z rozvaděče, ne přes stmívací kanál. Jinak hrozí poškození.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Nastavení jasu – bez pultu</h2>
+  <div class="grid2">
+    <div>
+      <ol class="steps">
+        <li>Stiskněte <span class="key">MENU</span>.</li>
+        <li>Tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> listujte, až displej ukáže <span class="disp">MANL</span>, a stiskněte <span class="key">ENTER</span>.</li>
+        <li>Tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> nastavte jas <span class="disp">000</span>–<span class="disp">255</span> (podle tabulky vpravo).</li>
+        <li>Potvrďte <span class="key">ENTER</span>. Hotovo – reflektor si nastavení pamatuje i po vypnutí.</li>
+      </ol>
+      <p class="small" style="margin-top:5pt">Ruční jas používejte bez připojeného DMX pultu. Barvu světla nastavit nejde – reflektor svítí vždy teplou bílou (2900 K, jako klasická žárovka).</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Chci jas</th><th class="c">Na displeji nastavte</th></tr>
+        <tr><td>Zhasnuto</td><td class="c"><span class="disp">000</span></td></tr>
+        <tr><td>cca 10 %</td><td class="c"><span class="disp">026</span></td></tr>
+        <tr><td>cca 25 %</td><td class="c"><span class="disp">064</span></td></tr>
+        <tr><td>cca 50 %</td><td class="c"><span class="disp">128</span></td></tr>
+        <tr><td>cca 75 %</td><td class="c"><span class="disp">191</span></td></tr>
+        <tr><td>Naplno (100 %)</td><td class="c"><span class="disp">255</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="box" style="margin-top:6pt">
+    <p><b>Více reflektorů stejně bez pultu:</b> na prvním nastavte jas jako výše. Ostatní propojte DMX kabelem (DMX OUT → DMX IN) a na každém nastavte <span class="key">MENU</span> → <span class="disp">SLAV</span> → <span class="key">ENTER</span> → <span class="disp">YES</span> → <span class="key">ENTER</span>. Budou svítit stejně jako první. Zpět do samostatného režimu: stejný postup a zvolte <span class="disp">NO</span>.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Ovládání z DMX pultu: adresa a režim</h2>
+  <div class="grid2">
+    <div>
+      <h3>Nastavení DMX režimu</h3>
+      <ol class="steps">
+        <li><span class="key">MENU</span> → listujte na <span class="disp">CHMD</span> → <span class="key">ENTER</span>.</li>
+        <li>Zvolte <span class="disp">1CH</span>, <span class="disp">2CH</span> nebo <span class="disp">4CH</span> a potvrďte <span class="key">ENTER</span>.</li>
+      </ol>
+      <h3>Nastavení DMX adresy</h3>
+      <ol class="steps">
+        <li><span class="key">MENU</span> → listujte na <span class="disp">ADDR</span> → <span class="key">ENTER</span>.</li>
+        <li>Nastavte číslo <span class="disp">001</span>–<span class="disp">512</span> a potvrďte <span class="key">ENTER</span>.</li>
+      </ol>
+      <p class="small" style="margin-top:4pt">Když přichází platný DMX signál, displej bliká. Při výpadku signálu reflektor podle nastavení <span class="disp">SET</span> → <span class="disp">DFAL</span> buď drží poslední jas (<span class="disp">HOLD</span>), nebo zhasne (<span class="disp">BLAK</span>).</p>
+    </div>
+    <div>
+      <h3>Jak rozdělit adresy mezi více reflektorů</h3>
+      <table>
+        <tr><th>Reflektor</th><th class="c">Režim 1CH</th><th class="c">Režim 2CH</th><th class="c">Režim 4CH</th></tr>
+        <tr><td>1.</td><td class="c">001</td><td class="c">001</td><td class="c">001</td></tr>
+        <tr><td>2.</td><td class="c">002</td><td class="c">003</td><td class="c">005</td></tr>
+        <tr><td>3.</td><td class="c">003</td><td class="c">005</td><td class="c">009</td></tr>
+        <tr><td>4.</td><td class="c">004</td><td class="c">007</td><td class="c">013</td></tr>
+      </table>
+      <p class="small" style="margin-top:4pt">Mají-li reflektory svítit vždy stejně, dejte jim <b>stejnou adresu</b>.</p>
+      <div class="box" style="margin-top:6pt">
+        <p><b>Doporučení:</b> zvolte <span class="disp">1CH</span>. Reflektor pak na pultu zabere jediný fáder = jas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Seznam DMX kanálů</h2>
+  <div class="grid2">
+    <div>
+      <div class="mode">
+        <h3>1CH <span class="tag">doporučeno</span><small>1 kanál</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr class="rec"><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+        </table>
+      </div>
+      <div class="mode">
+        <h3>2CH <small>2 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–5</td><td>Zhasnuto</td></tr>
+          <tr><td></td><td class="v">6–255</td><td>Stroboskop, pomalu → rychle (1–20 Hz)</td></tr>
+        </table>
+        <p class="small" style="margin-top:3pt">Pozor: v režimu 2CH při kanálu 2 na nule reflektor nesvítí.</p>
+      </div>
+      <div style="margin-top:12pt"><div class="box warn">
+    <p><b>Bezpečnost:</b> Nedívejte se přímo do světla. Reflektor je jen do interiéru. Při zavěšení na tyč nebo truss ho vždy jistěte bezpečnostním lankem přes držák a nic na něj nepokládejte – zahřívá se. Kabely veďte tak, aby o ně nikdo nezakopl.</p>
+  </div>
+  <div class="foot" style="display:block">
+    <span>Zpracováno podle originálního návodu výrobce Varytec / Thomann (LED Studio 150 2900K, č. 505149).</span><br><br>
+    <span>Potíže? Volejte +420 734 530 330 · info@marakarental.cz</span>
+  </div></div>
+    </div>
+    <div>
+      <div class="mode">
+        <h3>4CH <small>4 kanály</small></h3>
+        <table>
+          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
+          <tr><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
+          <tr><td class="ch">2</td><td class="v">0–5</td><td>Zhasnuto</td></tr>
+          <tr><td></td><td class="v">6–10</td><td>Svítí (bez efektu)</td></tr>
+          <tr><td></td><td class="v">11–33</td><td>Pulzy, pomalu → rychle</td></tr>
+          <tr><td></td><td class="v">34–56</td><td>Opakovaný náběh jasu, pomalu → rychle</td></tr>
+          <tr><td></td><td class="v">57–79</td><td>Opakované doznívání jasu, pomalu → rychle</td></tr>
+          <tr><td></td><td class="v">80–102</td><td>Náhodný stroboskop, pomalu → rychle</td></tr>
+          <tr><td></td><td class="v">103–127</td><td>Krátké záblesky s pauzou 5 s → 1 s</td></tr>
+          <tr><td></td><td class="v">128–250</td><td>Stroboskop, pomalu → rychle (1–20 Hz)</td></tr>
+          <tr><td></td><td class="v">251–255</td><td>Zhasnuto</td></tr>
+          <tr><td class="ch">3</td><td class="v">0–5</td><td>Bez funkce</td></tr>
+          <tr><td></td><td class="v">6–127</td><td>Stmívání jako LED (okamžitá reakce)</td></tr>
+          <tr><td></td><td class="v">128–255</td><td>Stmívání jako halogen (měkký náběh a doběh)</td></tr>
+          <tr><td class="ch">4</td><td class="v">0–5</td><td>Bez funkce</td></tr>
+          <tr><td></td><td class="v">6–63</td><td>Křivka stmívání lineární</td></tr>
+          <tr><td></td><td class="v">64–127</td><td>Křivka exponenciální (jemné v nízkém jasu)</td></tr>
+          <tr><td></td><td class="v">128–191</td><td>Křivka logaritmická</td></tr>
+          <tr><td></td><td class="v">192–255</td><td>Křivka ve tvaru S</td></tr>
+        </table>
+        <p class="small" style="margin-top:3pt">V režimu 4CH dejte kanál 2 na <b>8</b> (svítí), jinak reflektor zůstane zhasnutý.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
