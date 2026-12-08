@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Návod – Chauvet Amhaze Whisper</title>
+<link rel="stylesheet" href="navod.css">
+</head>
+<body>
+
+<header class="head">
+  <div>
+    <div class="kicker">Návod pro rychlé zprovoznění</div>
+    <h1>Chauvet Amhaze Whisper</h1>
+    <div class="sub">Tichý výrobník haze – jemného oparu, ve kterém jsou vidět paprsky světel. Kapalina je na vodní bázi, stroj se ovládá knoflíky nebo z DMX pultu.</div>
+  </div>
+  <div class="brand"><b>Maraka Rental</b>marakarental.cz<br>+420 734 530 330</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Příprava a zapojení</h2>
+  <div class="grid2">
+    <div>
+      <ol class="steps">
+        <li>Otevřete kufr. Stroj zůstává v kufru a pracuje v něm.</li>
+        <li>Vytáhněte nádržku na kapalinu, odšroubujte víčko a zkontrolujte, že obě hadičky na víčku jsou na místě.</li>
+        <li>Nalijte <b>Chauvet PHF</b> (Premium Haze Fluid) – nádržka pojme 3,5 l. Zašroubujte a nádržku vraťte.</li>
+        <li>Zkontrolujte, že hadička z víčka do stroje není zalomená.</li>
+        <li>Postavte stroj tak, aby měl kolem sebe <b>aspoň 50 cm</b> a před tryskou <b>aspoň 2 m</b> volného místa.</li>
+        <li>Zapojte napájecí kabel (Powerkon) do stroje a do zásuvky 230 V. Zapněte vypínač.</li>
+        <li>Počkejte cca <b>30 sekund</b> na nahřátí.</li>
+      </ol>
+      <div class="box warn"><p><b>Jen kapalina na haze (PHF).</b> Nepoužívejte kapalinu do běžného výrobníku mlhy, voňavky ani nic jiného – stroj se poškodí.</p></div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Na stroji</th><th>K čemu slouží</th></tr>
+        <tr><td>knoflík <b>Volume</b></td><td>Množství haze. Na nule stroj haze nevyrábí.</td></tr>
+        <tr><td>knoflík <b>Fan</b></td><td>Síla ventilátoru, tedy jak daleko opar doletí.</td></tr>
+        <tr><td><span class="key">FUNCTION</span></td><td>Procházení menu (nastavení DMX adresy).</td></tr>
+        <tr><td><span class="key">UP</span> / <span class="key">DOWN</span></td><td>Změna hodnoty.</td></tr>
+        <tr><td><b>DMX IN / OUT</b></td><td>Kabel z / do světelného pultu.</td></tr>
+        <tr><td><b>Breaker</b></td><td>Pojistka, při přetížení vyskočí.</td></tr>
+      </table>
+      <div class="box"><p><b>Hlásiče kouře:</b> haze může spustit požární hlásiče. Předem se domluvte se správcem prostoru, zda je haze povolený, případně ať hlásiče na dobu akce vypne.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Samostatně – bez pultu</h2>
+  <div class="grid2">
+    <div>
+      <ol class="steps">
+        <li>Po nahřátí dejte knoflík <b>Volume</b> nízko (zhruba na čtvrtinu) a knoflík <b>Fan</b> na střed. Stroj začne vyrábět haze.</li>
+        <li>Počkejte několik minut, než se opar rozptýlí po místnosti. Teprve pak případně přidejte.</li>
+        <li>Když opar zůstává u stroje, přidejte <b>Fan</b>.</li>
+        <li>Zastavení: knoflík <b>Volume</b> stáhněte na nulu.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="box"><p><b>Méně je víc:</b> haze má být téměř neviditelný, mají být vidět jen paprsky světel. Když místnost vypadá jako v mlze, uberte Volume.</p></div>
+      <p>Při delší akci můžete nechat stroj běžet na malé Volume celý večer, opar se tak drží rovnoměrně.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pagebreak">
+  <h2><span class="num">3</span>Ovládání z DMX pultu</h2>
+  <div class="grid2">
+    <div>
+      <ol class="steps">
+        <li>DMX kabelem (XLR 3-pin) spojte pult nebo poslední světlo s <b>DMX IN</b> stroje.</li>
+        <li>Mačkejte <span class="key">FUNCTION</span>, až se objeví <span class="disp">DMX Add.</span></li>
+        <li>Šipkami nastavte startovní adresu (<span class="disp">001</span>–<span class="disp">512</span>). Stroj zabírá <b>2 kanály</b>.</li>
+        <li>Adresa se nesmí překrývat s adresami světel (např. světla 1–24, haze 25).</li>
+      </ol>
+    </div>
+    <div>
+      <table>
+        <tr><th>Kanál</th><th>Funkce</th><th>Hodnota</th></tr>
+        <tr><td>1</td><td>Ventilátor</td><td>0–5 nic, 6–255 pomalu → rychle</td></tr>
+        <tr><td>2</td><td>Množství haze</td><td>0–5 nic, 6–255 = 0–100 %</td></tr>
+      </table>
+      <p>Pro začátek: kanál 1 na cca 50 %, kanál 2 na 15–25 %.</p>
+    </div>
+  </div>
+
+  <h2><span class="num">4</span>Když něco nejde</h2>
+  <table>
+    <tr><th>Co se děje</th><th>Možná příčina</th><th>Co udělat</th></tr>
+    <tr><td>Stroj běží, haze nejde</td><td>Ještě se nahřívá / prázdná nádržka</td><td>Počkejte 30 s, dolijte PHF.</td></tr>
+    <tr><td>Haze přestal jít, kapalina v nádržce je</td><td>Vzduchová bublina v hadičce (čerpadlo se pro jistotu samo vypne)</td><td>Odvzdušnění: konec hadičky musí být ponořený. Nastavte malé Volume, hadičku dvěma prsty (ne nehty) stiskněte na 20–30 s, pak pusťte.</td></tr>
+    <tr><td>Nereaguje na pult</td><td>Jiná DMX adresa / kabel</td><td>Zkontrolujte <span class="disp">DMX Add.</span> a kabel do DMX IN.</td></tr>
+    <tr><td>Moc hustý opar</td><td>Velké Volume</td><td>Uberte Volume a vyvětrejte.</td></tr>
+    <tr><td>Haze zůstává u stroje</td><td>Slabý ventilátor</td><td>Přidejte Fan.</td></tr>
+    <tr><td>Stroj úplně nejde</td><td>Vyskočená pojistka / přívod</td><td>Zkontrolujte zásuvku a Breaker na stroji.</td></tr>
+  </table>
+  <div class="box warn" style="margin-top:8pt">
+    <p><b>Pozor:</b> Tryska je během provozu i dlouho po něm velmi horká, nesahejte na ni. Nemiřte na lidi ani na hořlavé věci. Stroj je jen do interiéru a nepřipojujte ho přes stmívač. Před převozem vypusťte nádržku a ukládejte ji víčkem nahoru.</p>
+  </div>
+  <div class="foot">
+    <span>Zpracováno podle originálního návodu výrobce Chauvet (Amhaze Whisper User Manual Rev. 8).</span>
+    <span>Potíže? Volejte +420 734 530 330 · info@marakarental.cz</span>
+  </div>
+</section>
+
+</body>
+</html>

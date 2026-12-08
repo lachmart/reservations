@@ -76,6 +76,10 @@ Language rules (the user corrected these):
 - Keep the device's own labels as printed on it (`MODE`, `GAIN`, `PHANTOM`), explain them in Czech.
 - Explain jargon once in brackets the first time (gain = vstupní citlivost).
 - Never state a feature the device may not have; when the user says their unit differs, follow them.
+- Warnings ("Pozor" box): only real risks of that device (hot nozzle, stand load, safety cable, strobe, circuit load,
+  rain outdoors; for speakers "Velká hlasitost poškozuje sluch" is wanted). No generic or absurd warnings ("nepolévejte", "nápoje držte stranou", "malé díly – děti"). Mixers and microphones usually need no warning box at all.
+- Write natural Czech: full sentences in the second person ("Zapněte…", "Podržení 2 s = …"), no telegraphic infinitives
+  ("Ubrat!", "podržet = vypnout"), no slang ("v boxech rána" → "v reproboxech se ozve rána"). Re-read the whole text before building.
 
 ## 4. Build and check
 ```bash
