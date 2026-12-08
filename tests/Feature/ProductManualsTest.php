@@ -3,12 +3,16 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
+use App\Mcp\Servers\AdminServer;
+use App\Mcp\Tools\AttachProductManual;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\MediaLibrary\MediaCollections\Exceptions\FileUnacceptableForCollection;
 use Tests\TestCase;
 
 class ProductManualsTest extends TestCase
@@ -59,7 +63,7 @@ class ProductManualsTest extends TestCase
     {
         $product = Product::factory()->create();
 
-        $this->expectException(\Spatie\MediaLibrary\MediaCollections\Exceptions\FileUnacceptableForCollection::class);
+        $this->expectException(FileUnacceptableForCollection::class);
         $product->addMedia(UploadedFile::fake()->image('photo.jpg'))->toMediaCollection('manuals');
     }
 
@@ -68,7 +72,7 @@ class ProductManualsTest extends TestCase
         $product = Product::factory()->create(['name' => 'Cameo Thunderwash 600 RGBW']);
         $product->addMedia($this->pdf('stary.pdf'))->toMediaCollection('manuals');
 
-        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+        AdminServer::tool(AttachProductManual::class, [
             'product_id' => $product->id,
             'bundled_file' => 'navod-cameo-thunderwash-600-rgbw.pdf',
         ])->assertOk()->assertSee('navod-cameo-thunderwash-600-rgbw.pdf');
@@ -81,10 +85,10 @@ class ProductManualsTest extends TestCase
 
     public function test_mcp_tool_downloads_a_manual_from_a_url(): void
     {
-        \Illuminate\Support\Facades\Http::fake(['example.com/*' => \Illuminate\Support\Facades\Http::response("%PDF-1.4\n%%EOF\n", 200, ['Content-Type' => 'application/pdf'])]);
+        Http::fake(['example.com/*' => Http::response("%PDF-1.4\n%%EOF\n", 200, ['Content-Type' => 'application/pdf'])]);
         $product = Product::factory()->create();
 
-        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+        AdminServer::tool(AttachProductManual::class, [
             'product_id' => $product->id,
             'pdf_url' => 'https://example.com/navod.pdf',
             'title' => 'Rychlý návod',
@@ -93,17 +97,40 @@ class ProductManualsTest extends TestCase
         $this->assertSame('Rychlý návod', $product->fresh()->getFirstMedia('manuals')->name);
     }
 
+    public function test_mcp_tool_keeps_a_second_manual_under_its_own_file_name(): void
+    {
+        $product = Product::factory()->create(['name' => 'Allen&Heath CQ-20B (rack)']);
+        $tool = AttachProductManual::class;
+
+        AdminServer::tool($tool, [
+            'product_id' => $product->id,
+            'bundled_file' => 'navod-cameo-thunderwash-600-rgbw.pdf',
+        ])->assertOk();
+        AdminServer::tool($tool, [
+            'product_id' => $product->id,
+            'bundled_file' => 'navod-varytec-led-studio-150.pdf',
+            'title' => 'Originální návod výrobce (anglicky)',
+            'file_name' => 'Allen Heath CQ User Guide.pdf',
+            'replace' => false,
+        ])->assertOk()->assertSee('allen-heath-cq-user-guide.pdf');
+
+        $this->assertSame(
+            ['navod-allenheath-cq-20b-rack.pdf', 'allen-heath-cq-user-guide.pdf'],
+            $product->fresh()->getMedia('manuals')->pluck('file_name')->all(),
+        );
+    }
+
     public function test_mcp_tool_rejects_unknown_files_and_non_pdfs(): void
     {
-        \Illuminate\Support\Facades\Http::fake(['example.com/*' => \Illuminate\Support\Facades\Http::response('<html></html>')]);
+        Http::fake(['example.com/*' => Http::response('<html></html>')]);
         $product = Product::factory()->create();
 
-        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+        AdminServer::tool(AttachProductManual::class, [
             'product_id' => $product->id,
             'bundled_file' => '../../.env',
         ])->assertHasErrors();
 
-        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+        AdminServer::tool(AttachProductManual::class, [
             'product_id' => $product->id,
             'pdf_url' => 'https://example.com/page',
         ])->assertHasErrors(['The file is not a PDF.']);

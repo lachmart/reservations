@@ -94,6 +94,8 @@ scripts/build-manuals.sh <slug>
 1. Commit `docs/navody/<slug>.html` and `resources/manuals/navod-<slug>.pdf`.
 2. Deploy (`./deploy-ftp.sh`, run in background) – only after the user OKs deploying. The bundled PDF must be on the server first.
 3. Attach: `attach-product-manual` with `product_id` and `bundled_file: "navod-<slug>.pdf"` (replaces the old manual by default).
+   Extra manuals on the same product (e.g. the manufacturer's original): bundle the PDF in `resources/manuals/`, then attach with
+   `replace: false`, a `title` (e.g. "Originální návod výrobce (anglicky)") and its own `file_name`, so each downloads under its own name.
    If the tool is missing from the session's MCP list (stale list), call the endpoint directly:
    ```bash
    curl -s https://www.marakarental.cz/mcp/admin -H "Authorization: Bearer $MCP_TOKEN_PROD" \

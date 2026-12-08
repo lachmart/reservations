@@ -40,6 +40,9 @@ class AttachProductManual extends BaseTool
                 ->description('Name shown for the download when a product has several manuals.'),
             'replace' => $schema->boolean()
                 ->description('Remove the product\'s existing manuals first (default true).'),
+            'file_name' => $schema->string()
+                ->description('File name the PDF downloads as, e.g. "allen-heath-cq-user-guide" (default "navod-<product>"). '
+                    .'Set it when a product has several manuals so each downloads under its own name.'),
         ];
     }
 
@@ -51,6 +54,14 @@ class AttachProductManual extends BaseTool
         return array_values(array_map('basename', $files));
     }
 
+    /** Download name: the given name (slugged, ".pdf" optional) or "navod-<product>.pdf". */
+    public static function fileName(?string $requested, Product $product): string
+    {
+        $base = Str::slug(preg_replace('/\.pdf$/i', '', (string) $requested));
+
+        return ($base !== '' ? $base : 'navod-'.Str::slug($product->name)).'.pdf';
+    }
+
     protected function run(array $arguments): Response
     {
         $validator = Validator::make($arguments, [
@@ -59,6 +70,7 @@ class AttachProductManual extends BaseTool
             'pdf_url' => ['nullable', 'url', 'max:2048', 'required_without:bundled_file'],
             'title' => ['nullable', 'string', 'max:255'],
             'replace' => ['nullable', 'boolean'],
+            'file_name' => ['nullable', 'string', 'max:150'],
         ]);
 
         if ($validator->fails()) {
@@ -96,7 +108,7 @@ class AttachProductManual extends BaseTool
 
         $media = $product->addMedia($tmp)
             ->usingName($arguments['title'] ?? 'Návod k obsluze – '.$product->name)
-            ->usingFileName('navod-'.Str::slug($product->name).'.pdf')
+            ->usingFileName(self::fileName($arguments['file_name'] ?? null, $product))
             ->toMediaCollection('manuals');
 
         return Response::json([
