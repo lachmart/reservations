@@ -1,17 +1,17 @@
 ---
 name: product-manual
-description: Create a simple Czech PDF guide for beginners for a rental product (lights, mixers, speakers…) and attach it to the product page on marakarental.cz. Use when the user asks for a "návod", "PDF návod pro laiky", a DMX channel list or setup instructions for a product.
+description: Create a simple Czech PDF guide for beginners for any rental product (speakers, mixers, microphones, amplifiers, lights, fog machines, video, computers, power distro, sets) and attach it to the product page on marakarental.cz. Use when the user asks for a "návod", "PDF návod pro laiky", setup instructions, a channel list or a cheat sheet for a product.
 ---
 
 # Product manual (návod pro laiky)
 
-Output: a 2–3 page A4 PDF in Czech for a renter who has never used the device,
+Output: a 1–3 page A4 PDF in Czech for a renter who has never used the device,
 attached to the product so the product page shows "Návod k obsluze" with a download.
 
 Files:
 - `docs/navody/_sablona.html` – template with all building blocks (read its header comment)
 - `docs/navody/navod.css` – shared style; change it only for all guides at once
-- `docs/navody/<slug>.html` – one source per guide (examples: `cameo-thunderwash-600-rgbw.html`, `varytec-led-studio-150.html`)
+- `docs/navody/<slug>.html` – one source per guide (lighting examples: `cameo-thunderwash-600-rgbw.html`, `varytec-led-studio-150.html`)
 - `scripts/build-manuals.sh [filter]` – HTML → `resources/manuals/navod-<slug>.pdf` + PNG previews in `.build/manual-previews/`
 - MCP tool `attach-product-manual` (admin server) – attaches a bundled PDF (`bundled_file`) or a PDF URL to a product
 
@@ -23,36 +23,67 @@ Files:
 - If the user says their unit differs from the manual (e.g. "ours has no fan"), believe them and leave that feature out.
 
 ## 2. Get the manufacturer's manual – never guess
-- Search for the official PDF: `"<model> manual pdf DMX channels"`. Good sources: `images.thomann.de/pics/atg/atgdata/document/manual/…_en_online.pdf`
-  (Varytec, Stairville, Thomann brands), `adamhall.s3.amazonaws.com/media/MARKEN/CAMEO/<item>/…Users_Manual….pdf` (Cameo, LD Systems).
-- Download into the scratchpad and read with `pdftotext -layout` (DMX tables are usually at the end).
-- Take from it: connectors, button names, display texts, menu paths, standalone modes, every DMX mode with
-  channel/value/function, safety notes. Anything you add yourself (e.g. colour mix recipes) must say it is approximate ("orientační").
+- Search for the official PDF: `"<brand> <model> manual pdf"`. Good sources: `images.thomann.de/pics/atg/atgdata/document/manual/…_en_online.pdf`
+  (Thomann house brands: Varytec, Stairville, the t.bone, the t.mix, Millenium…), `adamhall.s3.amazonaws.com/media/MARKEN/<BRAND>/<item>/…Users_Manual….pdf`
+  (Cameo, LD Systems, Palmer), and the maker's own support/download page (Behringer, Yamaha, Shure, Sennheiser, Allen & Heath, RCF, JBL…).
+  Prefer the newest English manual; check the model number and revision match the product.
+- Download into the scratchpad and read with `pdftotext -layout` (tables such as DMX charts are usually at the end).
+- Take from it: connectors, controls (exact labels), display texts, menu paths, the settings the renter needs,
+  tables (DMX, frequencies, presets), troubleshooting, safety notes. Anything you add yourself (e.g. colour mix recipes) must say it is approximate ("orientační").
 
 ## 3. Write the guide (copy `_sablona.html`)
-Standard sections:
-1. **Zapojení a ovládání** – rear connectors + buttons tables; warnings (e.g. "Nezapojujte do externího stmívače").
-2. **Samostatné světlo – bez pultu** – set colour/brightness (and colour changes / programs if the device has them)
-   from the device menu, step by step; brightness value table (0/25/50/75/100 % → 000/064/128/191/255);
-   Master/Slave for several units.
-3. **Ovládání z DMX pultu: adresa a režim** – menu steps for mode and address, address table for several units
-   (address n = 1 + (n−1) × channels), recommended mode with what to set on the console.
-4. **Seznam DMX kanálů** – every mode; shared value ranges (colour macros, strobe effects) as one table referenced from the modes.
-5. Safety box + footer (source manual and its version, phone, e-mail).
+Ask yourself what a renter does with the device at an event, in order, and cover only that. A guide is not a
+translated manual: skip firmware updates, factory service, rarely used menus.
+
+Generic skeleton (the template follows it):
+1. **Co je v balení a zapojení** – what comes with it, connectors (table), what plugs where, power-on order.
+2. **Základní použití** – the one thing most renters want, step by step (rename the heading to the task,
+   e.g. "Samostatné světlo – bez pultu", "Zapnutí a první zvuk", "Spárování mikrofonu").
+3. **Nastavení / další možnosti** – the next most common tasks.
+4. **Tabulka / přehled** – reference data when the device has it (DMX channels, frequency groups, presets, inputs).
+5. **Když něco nejde** – symptom → cause → fix table (the template has it). Very useful for laymen.
+6. Safety box + footer (source manual and its version, phone, e-mail).
+
+What usually matters per category (catalog sections in brackets):
+- **Active speakers / subwoofers** (Reproboxy aktivní, Subwoofery): power-on order (mixer first, speakers last;
+  off in reverse), input choice (line vs mic, XLR/jack), volume/gain knob, EQ/preset switch, linking a second
+  speaker (LINK/THRU out), sub crossover/high-pass, placement on a stand (max. weight of the stand), feedback.
+- **Passive speakers + amplifiers** (Reproboxy pasivní, Zesilovače): speakon cabling amp → speaker, stereo/bridge
+  mode, impedance (how many boxes per channel), gain start low, limiter/clip LEDs, cooling.
+- **Mixers** (Mixpulty): input → gain → fader path; setting gain (talk, CLIP LED), phantom power (+48 V only for
+  condenser mics, switch before plugging), main out to speakers, monitor/aux sends, EQ basics, USB playback/recording,
+  effects. A front-panel overview with numbered callouts works well; for digital mixers the app/Wi-Fi connection
+  and a scene reset.
+- **Microphones** (Mikrofony): wired = cable, on/off switch, distance from mouth, phantom for condensers;
+  wireless = batteries, receiver on, frequency/channel sync (SYNC/SCAN), mute, gain on receiver, using several sets
+  (each on its own channel), range and line of sight.
+- **DI boxes**: what plugs in/out, PAD and GROUND LIFT switches, when to use.
+- **Lights** (Světla a reflektory): see the two lighting guides – standalone use without a console ("Samostatné
+  světlo – bez pultu", incl. colour changes/programs), Master/Slave, DMX address + mode (address n = 1 + (n−1) ×
+  channels), recommended mode, full DMX channel tables. Warn about external dimmers for LED fixtures.
+- **Fog/haze machines** (Výrobníky mlhy): fluid type and filling, warm-up time, remote/timer, DMX if any, smoke
+  detectors at the venue, never point at people's faces, fluid level never empty.
+- **Light controllers** (Ovládání světel): patching fixtures to addresses, faders/scenes, saving a scene, blackout.
+- **Video / computers**: input selection, cables (HDMI length), resolution, laptop display mirroring, sound path.
+- **Distro / power**: total load (W/A) per circuit and per cable, 230 V vs 400 V (CEE), RCD test button, what not to chain.
+- **Sets** (Sety): a setup guide for the whole set – what each piece is, a wiring diagram (boxes and arrows in HTML/SVG),
+  the order of connecting and switching on, then link to the per-product guides for details.
 
 Language rules (the user corrected these):
-- Plain Czech for laymen, short sentences, imperative ("Stiskněte", "Nastavte").
-- Use only real Czech words: no "oslepovač" (write "blinder"), don't call a light a "rampa" (write "světlo").
-- Keep the device's own button/display texts as on the device (`MODE`, `Stand Alone`), explain them in Czech.
-- Section 2 heading is "Samostatné světlo – bez pultu", not "Jedna barva a jas".
+- Plain Czech for laymen, short sentences, imperative ("Stiskněte", "Nastavte", "Zapojte").
+- Use only real Czech words or the established English term: no invented translations like "oslepovač"
+  (write "blinder"); call things what they are (a light is "světlo", not "rampa").
+- Keep the device's own labels as printed on it (`MODE`, `GAIN`, `PHANTOM`), explain them in Czech.
+- Explain jargon once in brackets the first time (gain = vstupní citlivost).
+- Never state a feature the device may not have; when the user says their unit differs, follow them.
 
 ## 4. Build and check
 ```bash
 scripts/build-manuals.sh <slug>
 ```
-- Look at every preview PNG in `.build/manual-previews/` (Read tool). Target 2–3 pages, no page with only a footer or
-  a lone heading. Fixes: `<section class="flow pagebreak">` before the channel tables, move the safety box/footer
-  into an empty column, rebalance the `.mode` blocks between the two columns.
+- Look at every preview PNG in `.build/manual-previews/` (Read tool). Target 1–3 pages, no page with only a footer or
+  a lone heading. Fixes: `<section class="flow pagebreak">` before long reference tables, move the safety box/footer
+  into an empty column, rebalance blocks between the two columns, compact the tables (see `section.flow` rules in `navod.css`).
 - Send the PDF to the user (SendUserFile, display render) and wait for their corrections before attaching it.
 
 ## 5. Publish

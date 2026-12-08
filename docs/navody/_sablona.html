@@ -1,25 +1,28 @@
 <!doctype html>
 <html lang="cs">
 <!--
-  ŠABLONA NÁVODU PRO ZÁKAZNÍKY
+  ŠABLONA NÁVODU PRO ZÁKAZNÍKY (jakýkoli produkt: zvuk, světla, video, distro, sety)
   1. Zkopírujte do docs/navody/<slug-produktu>.html (soubory začínající "_" se negenerují).
-  2. Nahraďte vše v [HRANATÝCH ZÁVORKÁCH], nepotřebné sekce smažte.
+  2. Nahraďte vše v [HRANATÝCH ZÁVORKÁCH]. Sekce, které produkt nepotřebuje, smažte;
+     nadpisy sekcí přejmenujte podle úkolu ("Zapnutí a první zvuk", "Spárování mikrofonu" …).
   3. scripts/build-manuals.sh <slug>  → resources/manuals/navod-<slug>.pdf + náhledy v .build/manual-previews/
-  Postup a pravidla psaní: .claude/skills/product-manual/SKILL.md
+  Postup, co patří do návodu pro jednotlivé typy techniky a pravidla psaní:
+  .claude/skills/product-manual/SKILL.md
 
   Stavební prvky (styl v navod.css):
-    <span class="key">MENU</span>           tlačítko na světle
-    <span class="disp">ADDR</span>          text na displeji
+    <span class="key">VOLUME</span>         tlačítko / knoflík / přepínač na zařízení
+    <span class="disp">CH 01</span>         text na displeji (nebo popisek LED)
     <ol class="steps"><li>…</li></ol>       očíslovaný postup
     <div class="box">…</div>                tip / doporučení (zelený)
     <div class="box warn">…</div>           varování (oranžový)
     <div class="grid2">…</div>              dva sloupce
-    <div class="mode"><h3>…</h3><table>…    tabulka jednoho DMX režimu
-    <span class="tag">doporučeno</span>     štítek u doporučeného režimu
+    <div class="mode"><h3>Nadpis <small>poznámka</small></h3><table>…</table></div>
+                                            pojmenovaná tabulka (DMX režim, skupina frekvencí, preset…)
+    <span class="tag">doporučeno</span>     štítek
     <tr class="rec">                        zvýrazněný řádek
     <span class="swatch" style="background:#f00"></span>  barevný čtvereček
-    <section class="flow pagebreak">        nová strana, sekce se smí lámat (tabulky kanálů)
-    td.ch = číslo kanálu, td.v = hodnota, td.c / th.c = na střed
+    <section class="flow pagebreak">        nová strana, sekce se smí lámat (dlouhé tabulky)
+    td.ch = číslo (kanál, vstup), td.v = hodnota, td.c / th.c = na střed
 -->
 <head>
 <meta charset="utf-8">
@@ -32,104 +35,101 @@
   <div>
     <div class="kicker">Návod pro rychlé zprovoznění</div>
     <h1>[NÁZEV PRODUKTU – jako v katalogu]</h1>
-    <div class="sub">[Jedna věta, co to je, laicky. Např. „LED světlo: barevné plošné svícení, blinder a stroboskop v jednom.“]</div>
+    <div class="sub">[Jedna věta, co to je a k čemu, laicky. Např. „Aktivní reprobox s vestavěným zesilovačem – stačí zapojit do zásuvky a do mixu.“]</div>
   </div>
   <div class="brand"><b>Maraka Rental</b>marakarental.cz<br>+420 734 530 330</div>
 </header>
 
 <section>
-  <h2><span class="num">1</span>Zapojení a ovládání</h2>
+  <h2><span class="num">1</span>Co je v balení a zapojení</h2>
   <div class="grid2">
     <div>
       <table>
-        <tr><th>Na zadní straně</th><th>K čemu slouží</th></tr>
-        <tr><td><b>POWER IN</b></td><td>[Napájení 230 V …]</td></tr>
-        <tr><td><b>DMX IN</b> (3pin XLR)</td><td>Kabel od DMX pultu nebo z předchozího světla.</td></tr>
-        <tr><td><b>DMX OUT</b> (3pin XLR)</td><td>Kabel do dalšího světla v řadě.</td></tr>
+        <tr><th>Konektor / ovladač</th><th>K čemu slouží</th></tr>
+        <tr><td><b>[POWER]</b></td><td>[Napájení 230 V …]</td></tr>
+        <tr><td><b>[INPUT 1]</b> ([XLR / jack])</td><td>[Co sem zapojit]</td></tr>
+        <tr><td><span class="key">[VOLUME]</span></td><td>[Co dělá]</td></tr>
       </table>
     </div>
     <div>
-      <table>
-        <tr><th>Tlačítko</th><th>Co dělá</th></tr>
-        <tr><td><span class="key">[MENU]</span></td><td>[…]</td></tr>
-        <tr><td><span class="key">UP</span> <span class="key">DOWN</span></td><td>[…]</td></tr>
-        <tr><td><span class="key">ENTER</span></td><td>[…]</td></tr>
-      </table>
+      <h3 style="margin-top:0">V balení</h3>
+      <ul style="margin:0;padding-left:14pt">
+        <li>[zařízení]</li>
+        <li>[napájecí kabel …]</li>
+      </ul>
+      <h3>Pořadí zapínání</h3>
+      <ol class="steps">
+        <li>[Zapojte všechny kabely, zařízení vypnutá.]</li>
+        <li>[Zapněte zdroje signálu a mix, aktivní reprobox až nakonec.]</li>
+        <li>[Vypínejte v opačném pořadí.]</li>
+      </ol>
     </div>
   </div>
-  <!-- Volitelné varování, např. „Nezapojujte do externího stmívače“: -->
   <div class="box warn" style="margin-top:6pt"><p><b>[Varování]:</b> […]</p></div>
 </section>
 
 <section>
-  <h2><span class="num">2</span>Samostatné světlo – bez pultu</h2>
-  <p>[Úvodní věta: světlo umí svítit samo, bez DMX pultu.]</p>
+  <h2><span class="num">2</span>[Základní použití – přejmenujte podle úkolu]</h2>
+  <p>[Úvodní věta: co tímto postupem renter dosáhne.]</p>
   <div class="grid2">
     <ol class="steps">
-      <li>Stiskněte <span class="key">[MENU]</span>.</li>
-      <li>Tlačítky <span class="key">UP</span>/<span class="key">DOWN</span> vyberte <span class="disp">[POLOŽKA]</span> a stiskněte <span class="key">ENTER</span>.</li>
+      <li>[Krok …] <span class="key">[OVLADAČ]</span> […]</li>
+      <li>[…]</li>
       <li>[…]</li>
     </ol>
     <table>
-      <tr><th>[Parametr]</th><th class="c">Rozsah</th><th>Co nastavit</th></tr>
-      <tr><td><b>[Dimmer]</b> = jas</td><td class="c">0–255</td><td>255 = naplno, 128 ≈ polovina, 0 = zhasnuto</td></tr>
+      <tr><th>[Nastavení]</th><th>Doporučená hodnota</th></tr>
+      <tr><td>[…]</td><td>[…]</td></tr>
     </table>
   </div>
-  <div class="box" style="margin-top:6pt">
-    <p><b>Více světel stejně bez pultu:</b> [Master/Slave postup, pokud ho světlo umí.]</p>
+  <div class="box" style="margin-top:6pt"><p><b>Tip:</b> […]</p></div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>[Další nastavení – přejmenujte]</h2>
+  <div class="grid2">
+    <div>
+      <h3>[Úkol A]</h3>
+      <ol class="steps"><li>[…]</li></ol>
+    </div>
+    <div>
+      <h3>[Úkol B]</h3>
+      <ol class="steps"><li>[…]</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- VOLITELNÉ: referenční tabulky (DMX kanály, skupiny frekvencí, presety, vstupy).
+     Pro světla: postup DMX adresy a režimu + tabulka adres (adresa n = 1 + (n−1) × počet kanálů),
+     vzor viz cameo-thunderwash-600-rgbw.html a varytec-led-studio-150.html. -->
+<section class="flow">
+  <h2><span class="num">4</span>[Přehled / Seznam kanálů]</h2>
+  <div class="grid2">
+    <div>
+      <div class="mode">
+        <h3>[Název tabulky] <span class="tag">doporučeno</span><small>[poznámka]</small></h3>
+        <table>
+          <tr><th>[Kanál]</th><th>[Hodnota]</th><th>[Funkce]</th></tr>
+          <tr class="rec"><td class="ch">1</td><td class="v">[…]</td><td>[…]</td></tr>
+        </table>
+      </div>
+    </div>
+    <div></div>
   </div>
 </section>
 
 <section>
-  <h2><span class="num">3</span>Ovládání z DMX pultu: adresa a režim</h2>
-  <div class="grid2">
-    <div>
-      <h3>Nastavení DMX režimu</h3>
-      <ol class="steps">
-        <li><span class="key">[MENU]</span> → <span class="disp">[POLOŽKA]</span> → <span class="key">ENTER</span>.</li>
-        <li>[…]</li>
-      </ol>
-      <h3>Nastavení DMX adresy</h3>
-      <ol class="steps">
-        <li><span class="key">[MENU]</span> → <span class="disp">[ADDR]</span> → <span class="key">ENTER</span>.</li>
-        <li>Nastavte číslo <span class="disp">001</span>–<span class="disp">512</span> a potvrďte <span class="key">ENTER</span>.</li>
-      </ol>
-    </div>
-    <div>
-      <h3>Jak rozdělit adresy mezi více světel</h3>
-      <!-- Adresa n-tého světla = 1 + (n-1) × počet kanálů režimu -->
-      <table>
-        <tr><th>Světlo</th><th class="c">Režim [X]CH</th></tr>
-        <tr><td>1.</td><td class="c">001</td></tr>
-        <tr><td>2.</td><td class="c">[…]</td></tr>
-      </table>
-      <p class="small" style="margin-top:4pt">Mají-li světla svítit vždy stejně, dejte jim <b>stejnou adresu</b>.</p>
-      <div class="box" style="margin-top:6pt"><p><b>Doporučení:</b> zvolte <span class="disp">[REŽIM]</span>. [Proč a co dát na pultu.]</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="flow">
-  <h2><span class="num">4</span>Seznam DMX kanálů</h2>
-  <div class="grid2">
-    <div>
-      <div class="mode">
-        <h3>[1CH] <span class="tag">doporučeno</span><small>[1 kanál]</small></h3>
-        <table>
-          <tr><th>Kanál</th><th>Hodnota</th><th>Funkce</th></tr>
-          <tr class="rec"><td class="ch">1</td><td class="v">0–255</td><td>Jas 0–100 %</td></tr>
-        </table>
-      </div>
-    </div>
-    <div>
-      <!-- další režimy -->
-    </div>
-  </div>
+  <h2><span class="num">5</span>Když něco nejde</h2>
+  <table>
+    <tr><th>Co se děje</th><th>Možná příčina</th><th>Co udělat</th></tr>
+    <tr><td>[Nejde zvuk / nesvítí …]</td><td>[…]</td><td>[…]</td></tr>
+    <tr><td>[Píská to / bliká …]</td><td>[…]</td><td>[…]</td></tr>
+  </table>
 </section>
 
 <section>
   <div class="box warn">
-    <p><b>Bezpečnost:</b> Nedívejte se přímo do světla. [Jen do interiéru / zahřívá se / bezpečnostní lanko při zavěšení / stroboskop a epilepsie – jen co platí.]</p>
+    <p><b>Bezpečnost:</b> [Jen co pro produkt platí: jen do interiéru / zahřívá se / nosnost stativu / hlasitost a sluch / bezpečnostní lanko při zavěšení / nepřetěžujte okruh …]</p>
   </div>
   <div class="foot">
     <span>Zpracováno podle originálního návodu výrobce [VÝROBCE] ([MODEL], [verze/datum návodu]).</span>

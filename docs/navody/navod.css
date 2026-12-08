@@ -31,7 +31,7 @@ p { margin: 0 0 6pt; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3pt solid var(--accent); padding-bottom: 8pt; margin-bottom: 10pt; }
 .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
 .sub { color: var(--muted); margin-top: 3pt; }
-.brand { text-align: right; font-size: 8.5pt; color: var(--muted); }
+.brand { flex: none; white-space: nowrap; margin-left: 12pt; text-align: right; font-size: 8.5pt; color: var(--muted); }
 .brand b { display: block; font-family: "Bricolage Grotesque"; font-size: 12pt; color: var(--ink); }
 
 section { margin-bottom: 10pt; }
