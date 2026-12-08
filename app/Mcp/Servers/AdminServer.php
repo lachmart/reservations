@@ -29,6 +29,7 @@ use App\Mcp\Tools\InviteAdminUser;
 use App\Mcp\Tools\UpdateCategory;
 use App\Mcp\Tools\UpdateProduct;
 use App\Mcp\Tools\UpdateReservation;
+use App\Mcp\Tools\AttachProductManual;
 use App\Mcp\Tools\UploadProductPhoto;
 
 class AdminServer extends Server
@@ -82,6 +83,7 @@ class AdminServer extends Server
         CheckProductAvailability::class,
         AttachProductPhoto::class,
         UploadProductPhoto::class,
+        AttachProductManual::class,
 
         // Linked entities
         ListCategories::class,

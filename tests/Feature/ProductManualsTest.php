@@ -63,6 +63,54 @@ class ProductManualsTest extends TestCase
         $product->addMedia(UploadedFile::fake()->image('photo.jpg'))->toMediaCollection('manuals');
     }
 
+    public function test_mcp_tool_attaches_a_bundled_manual(): void
+    {
+        $product = Product::factory()->create(['name' => 'Cameo Thunderwash 600 RGBW']);
+        $product->addMedia($this->pdf('stary.pdf'))->toMediaCollection('manuals');
+
+        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+            'product_id' => $product->id,
+            'bundled_file' => 'navod-cameo-thunderwash-600-rgbw.pdf',
+        ])->assertOk()->assertSee('navod-cameo-thunderwash-600-rgbw.pdf');
+
+        $manuals = $product->fresh()->getMedia('manuals');
+        $this->assertCount(1, $manuals);
+        $this->assertSame('Návod k obsluze – Cameo Thunderwash 600 RGBW', $manuals->first()->name);
+        $this->assertSame('application/pdf', $manuals->first()->mime_type);
+    }
+
+    public function test_mcp_tool_downloads_a_manual_from_a_url(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['example.com/*' => \Illuminate\Support\Facades\Http::response("%PDF-1.4\n%%EOF\n", 200, ['Content-Type' => 'application/pdf'])]);
+        $product = Product::factory()->create();
+
+        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+            'product_id' => $product->id,
+            'pdf_url' => 'https://example.com/navod.pdf',
+            'title' => 'Rychlý návod',
+        ])->assertOk();
+
+        $this->assertSame('Rychlý návod', $product->fresh()->getFirstMedia('manuals')->name);
+    }
+
+    public function test_mcp_tool_rejects_unknown_files_and_non_pdfs(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['example.com/*' => \Illuminate\Support\Facades\Http::response('<html></html>')]);
+        $product = Product::factory()->create();
+
+        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+            'product_id' => $product->id,
+            'bundled_file' => '../../.env',
+        ])->assertHasErrors();
+
+        \App\Mcp\Servers\AdminServer::tool(\App\Mcp\Tools\AttachProductManual::class, [
+            'product_id' => $product->id,
+            'pdf_url' => 'https://example.com/page',
+        ])->assertHasErrors(['The file is not a PDF.']);
+
+        $this->assertCount(0, $product->fresh()->getMedia('manuals'));
+    }
+
     public function test_admin_edit_form_shows_the_manuals(): void
     {
         $this->actingAs(User::factory()->create());
