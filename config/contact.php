@@ -18,6 +18,15 @@ return [
         (string) env('RESERVATION_NOTIFY_EMAIL', env('CONTACT_EMAIL', 'info@marakarental.cz'))
     )))),
 
+    // Enquiries ("poptávka") go to the owner inbox(es) above and also to the public
+    // contact address, so they show up in the shared info@ mailbox. Override with
+    // ENQUIRY_NOTIFY_EMAIL (comma-separated) to send them elsewhere.
+    'enquiry_notify' => array_values(array_unique(array_filter(array_map('trim', explode(',',
+        (string) env('ENQUIRY_NOTIFY_EMAIL',
+            env('RESERVATION_NOTIFY_EMAIL', env('CONTACT_EMAIL', 'info@marakarental.cz'))
+            .','.env('CONTACT_EMAIL', 'info@marakarental.cz'))
+    ))))),
+
     // Transport, priced per zone around Olomouc (CZK per event: delivery and pick-up).
     // Installation, wiring and operating the gear are extra, quoted on request.
     // price null = priced individually and confirmed later.

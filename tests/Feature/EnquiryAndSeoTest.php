@@ -25,6 +25,7 @@ class EnquiryAndSeoTest extends TestCase
         ])->assertRedirect(route('home'))->assertSessionHas('enquiry_sent');
 
         Mail::assertSent(EnquiryReceived::class, fn ($m) => $m->hasTo(config('contact.owner_notify')[0])
+            && $m->hasTo(config('contact.email'))
             && $m->enquiry['name'] === 'Jana Nováková');
     }
 
