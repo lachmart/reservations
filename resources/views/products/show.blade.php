@@ -182,24 +182,39 @@
             @endif
 
             @php($__manuals = $product->getMedia('manuals'))
-            @if($__manuals->isNotEmpty())
+            @php($__itemManuals = $isBundle
+                ? $product->bundleItems->unique('id')->flatMap(fn ($child) => $child->getMedia('manuals')->map(fn ($m) => [
+                    'media' => $m,
+                    'label' => $child->getMedia('manuals')->count() > 1 ? $child->name.': '.$m->name : 'Návod k obsluze – '.$child->name,
+                ]))
+                : collect())
+            @if($__manuals->isNotEmpty() || $__itemManuals->isNotEmpty())
                 <div class="mt-8">
                     <div class="rule"></div>
                     <h2 class="mt-6 font-display text-lg font-bold text-ink">Návod k obsluze</h2>
-                    <p class="mt-1 text-sm text-muted">Jednoduchý návod v češtině: zapojení, nastavení barvy a jasu, DMX adresa a seznam kanálů.</p>
-                    <ul class="mt-3 divide-y divide-line rounded-xl border border-line">
-                        @foreach($__manuals as $__manual)
-                            <li>
-                                <a href="{{ $__manual->getUrl() }}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-[var(--accent-soft)]">
-                                    <span class="flex items-center gap-2 font-semibold text-ink">
-                                        <svg class="h-4 w-4 shrink-0 text-accent-ink dark:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
-                                        {{ $__manuals->count() > 1 ? $__manual->name : 'Návod k obsluze – '.$product->name }}
-                                    </span>
-                                    <span class="shrink-0 text-muted">PDF · {{ $__manual->human_readable_size }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <p class="mt-1 text-sm text-muted">Jednoduchý návod v češtině pro rychlé zprovoznění.</p>
+                    @php($__lists = array_filter([
+                        ['title' => null, 'items' => $__manuals->map(fn ($m) => ['media' => $m, 'label' => $__manuals->count() > 1 ? $m->name : 'Návod k obsluze – '.$product->name])],
+                        ['title' => 'Návody k jednotlivým kusům v setu', 'items' => $__itemManuals],
+                    ], fn ($l) => $l['items']->isNotEmpty()))
+                    @foreach($__lists as $__list)
+                        @if($__list['title'])
+                            <h3 class="mt-5 text-sm font-semibold text-ink">{{ $__list['title'] }}</h3>
+                        @endif
+                        <ul class="mt-3 divide-y divide-line rounded-xl border border-line">
+                            @foreach($__list['items'] as $__item)
+                                <li>
+                                    <a href="{{ $__item['media']->getUrl() }}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-[var(--accent-soft)]">
+                                        <span class="flex items-center gap-2 font-semibold text-ink">
+                                            <svg class="h-4 w-4 shrink-0 text-accent-ink dark:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                                            {{ $__item['label'] }}
+                                        </span>
+                                        <span class="shrink-0 text-muted">PDF · {{ $__item['media']->human_readable_size }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endforeach
                 </div>
             @endif
         </div>

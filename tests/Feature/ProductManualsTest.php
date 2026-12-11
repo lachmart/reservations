@@ -41,6 +41,32 @@ class ProductManualsTest extends TestCase
             ->assertSee($media->getUrl(), false);
     }
 
+    public function test_set_page_also_offers_the_manuals_of_its_items(): void
+    {
+        $mixer = Product::factory()->create(['name' => 'Allen&Heath CQ-20B']);
+        $mixer->addMedia($this->pdf('cz.pdf'))->usingName('Návod k obsluze – CQ')->toMediaCollection('manuals');
+        $mixer->addMedia($this->pdf('en.pdf'))->usingName('Originální návod výrobce (anglicky)')->toMediaCollection('manuals');
+        $speaker = Product::factory()->create(['name' => 'dB Technologies Opera 15']);
+        $speakerManual = $speaker->addMedia($this->pdf())->toMediaCollection('manuals');
+        $cable = Product::factory()->create(['name' => 'XLR kabel 10 m']);
+
+        $set = Product::factory()->create(['name' => 'Set DJ párty']);
+        $set->bundleItems()->attach($mixer->id, ['amount' => 1]);
+        $set->bundleItems()->attach($speaker->id, ['amount' => 2]);
+        $set->bundleItems()->attach($cable->id, ['amount' => 2]);
+        $setManual = $set->addMedia($this->pdf('set.pdf'))->toMediaCollection('manuals');
+
+        $this->get(route('products.show', $set))
+            ->assertOk()
+            ->assertSee('Návod k obsluze – Set DJ párty')
+            ->assertSee($setManual->getUrl())
+            ->assertSee('Návody k jednotlivým kusům v setu')
+            ->assertSee('Návod k obsluze – dB Technologies Opera 15')
+            ->assertSee($speakerManual->getUrl())
+            ->assertSee('Allen&amp;Heath CQ-20B: Originální návod výrobce (anglicky)', false)
+            ->assertDontSee('Návod k obsluze – XLR kabel 10 m');
+    }
+
     public function test_product_page_without_a_manual_has_no_manual_section(): void
     {
         $product = Product::factory()->create();
