@@ -107,6 +107,9 @@ class CategoryTreeTest extends TestCase
     public function test_product_page_breadcrumbs_include_section_and_json_ld_has_context(): void
     {
         $mic = $this->product('Shure SM58', $this->mikrofony);
+        // Product markup is only emitted for products with a photo.
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $mic->addMediaFromString($png)->usingFileName('sm58.png')->toMediaCollection('avatar');
 
         $html = $this->get(route('products.show', $mic))->assertOk()->getContent();
 

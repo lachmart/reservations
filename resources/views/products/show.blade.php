@@ -7,6 +7,9 @@
 
 @php($seoPrice = number_format((float) $product->price_per_day, 2, '.', ''))
 @push('schema')
+{{-- Google requires an image for Product/merchant listings; a product without a
+     photo gets no Product markup (only breadcrumbs) instead of an invalid item. --}}
+@if($product->displayImageUrl())
 <script type="application/ld+json">
 {!! json_encode(array_filter([
     '@@context' => 'https://schema.org',
@@ -31,6 +34,7 @@
     ],
 ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
+@endif
 <script type="application/ld+json">
 {!! json_encode([
     '@@context' => 'https://schema.org',
