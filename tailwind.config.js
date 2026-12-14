@@ -14,7 +14,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                display: ['"Bricolage Grotesque"', ...defaultTheme.fontFamily.sans],
+                display: ['Archivo', ...defaultTheme.fontFamily.sans],
                 sans: ['"Hanken Grotesk"', ...defaultTheme.fontFamily.sans],
             },
             colors: {

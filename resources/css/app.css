@@ -40,7 +40,9 @@
     font-feature-settings: "ss01", "cv01";
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 { font-family: "Bricolage Grotesque", ui-sans-serif, sans-serif; }
+  /* Archivo semi-condensed: tighter, poster-like headings. */
+  h1, h2, h3, h4 { font-family: "Archivo", ui-sans-serif, sans-serif; }
+  h1, h2, h3, h4, .font-display { font-stretch: 87.5%; }
   ::selection { background: var(--accent); color: var(--accent-ink); }
   input, select, textarea { color: var(--ink); }
 }
