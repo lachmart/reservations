@@ -57,4 +57,13 @@ class Reservation extends Model
     {
         return $this->hasMany(ReservationItem::class);
     }
+
+    protected static function booted(): void
+    {
+        // enquiries.reservation_id has no foreign key (see the enquiries
+        // migration), so clear the link here.
+        static::deleted(function (Reservation $reservation): void {
+            Enquiry::where('reservation_id', $reservation->id)->update(['reservation_id' => null]);
+        });
+    }
 }
