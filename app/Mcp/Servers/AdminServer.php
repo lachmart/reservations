@@ -18,7 +18,10 @@ use App\Mcp\Tools\DeleteCategory;
 use App\Mcp\Tools\DeleteProduct;
 use App\Mcp\Tools\DeleteReservation;
 use App\Mcp\Tools\DeleteTag;
+use App\Mcp\Tools\GetEnquiry;
 use App\Mcp\Tools\GetReservation;
+use App\Mcp\Tools\ListEnquiries;
+use App\Mcp\Tools\UpdateEnquiry;
 use App\Mcp\Tools\ListCategories;
 use App\Mcp\Tools\ListPorts;
 use App\Mcp\Tools\ListProducts;
@@ -74,6 +77,11 @@ class AdminServer extends Server
         UpdateReservation::class,
         DeleteReservation::class,
         AddReservationItem::class,
+
+        // Enquiries from the website form
+        ListEnquiries::class,
+        GetEnquiry::class,
+        UpdateEnquiry::class,
 
         // Catalog
         ListProducts::class,

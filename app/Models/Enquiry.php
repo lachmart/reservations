@@ -80,4 +80,28 @@ class Enquiry extends Model
             'status' => EnquiryStatus::Handled,
         ]);
     }
+
+    /**
+     * Every field, as the admin MCP tools report it.
+     *
+     * @return array<string, mixed>
+     */
+    public function toAdminArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'received_at' => $this->created_at?->toIso8601String(),
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'event_date' => $this->event_date?->toDateString(),
+            'event_type' => $this->event_type,
+            'event_place' => $this->event_place,
+            'status' => $this->status->value,
+            'reservation_id' => $this->reservation_id,
+            'message' => $this->message,
+            'admin_note' => $this->admin_note,
+            'page' => $this->page,
+        ];
+    }
 }
