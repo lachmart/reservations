@@ -23,7 +23,7 @@
             <section class="card">
                 <div class="card-body">
                     <h2 class="card-title">Termín rezervace</h2>
-                    <form id="cart-dates-form" method="post" action="{{ route('cart.setDates') }}" class="mt-3">
+                    <form id="cart-dates-form" method="post" action="{{ route('cart.setDates') }}" class="mt-3" data-term-live>
                         @csrf
                         <input id="start_date" type="hidden" name="start_date" value="{{ $start ? \Carbon\Carbon::parse($start)->format('Y-m-d') : '' }}">
                         <input id="end_date" type="hidden" name="end_date" value="{{ $end ? \Carbon\Carbon::parse($end)->format('Y-m-d') : '' }}">
@@ -103,7 +103,7 @@
                                 const h = () => postDatesAndRefresh().catch(()=>{});
                                 if (start && !start.__d) { start.addEventListener('change', h); start.__d = true; }
                                 if (end && !end.__d) { end.addEventListener('change', h); end.__d = true; }
-                                if (form && !form.__d) { form.addEventListener('submit', (e)=>{ e.preventDefault(); h(); }); form.__d = true; }
+                                if (form && !form.__d) { form.addEventListener('submit', (e)=>{ e.preventDefault(); postDatesAndRefresh().then(() => window.showToast && window.showToast('Termín uložen.')).catch(()=>{}); }); form.__d = true; }
                             }
                             const init = () => { bindAutoSubmit(cartRoot); bindDateChange(); };
                             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

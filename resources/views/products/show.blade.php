@@ -110,7 +110,7 @@
                     @endif
                 </div>
 
-                <form id="product-availability-form" method="get" action="{{ route('products.show', $product) }}" class="mt-3">
+                <form id="product-availability-form" method="get" action="{{ route('products.show', $product) }}" class="mt-3" data-term-live>
                     <input id="start_date" type="hidden" name="start_date" value="{{ $start ? \Carbon\Carbon::parse($start)->format('Y-m-d') : '' }}">
                     <input id="end_date" type="hidden" name="end_date" value="{{ $end ? \Carbon\Carbon::parse($end)->format('Y-m-d') : '' }}">
                     <div class="flex flex-col gap-2 rounded-xl border border-line bg-surface p-1.5 sm:flex-row sm:items-center">

@@ -71,10 +71,36 @@ function initRangePickers() {
                 if (endHidden) endHidden.value = e;
                 if (startHidden) startHidden.dispatchEvent(new Event('change', { bubbles: true }));
                 if (endHidden) endHidden.dispatchEvent(new Event('change', { bubbles: true }));
+                const form = el.closest('form');
+                if (form && form._submitAfterPick) {
+                    form._submitAfterPick = false;
+                    if (form.requestSubmit) form.requestSubmit(); else form.submit();
+                }
+            },
+            onClose(dates) {
+                const form = el.closest('form');
+                if (form && dates.length !== 2) form._submitAfterPick = false;
             },
         });
     });
 }
+
+// A term form's button pressed before any term is picked used to do nothing
+// (the AJAX handlers bail out on empty dates, a GET form just reloads).
+// Open the calendar instead. Once a range is picked, finish the submit, unless
+// the form already applies the term on change (data-term-live).
+document.addEventListener('submit', (ev) => {
+    const form = ev.target;
+    const picker = form.querySelector && form.querySelector('[data-rangepicker]');
+    if (!picker || !picker._flatpickr) return;
+    const start = form.querySelector('input[name="start_date"]');
+    const end = form.querySelector('input[name="end_date"]');
+    if (start && start.value && end && end.value) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    form._submitAfterPick = !form.hasAttribute('data-term-live');
+    picker._flatpickr.open();
+}, true);
 
 function boot() { initRangePickers(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
