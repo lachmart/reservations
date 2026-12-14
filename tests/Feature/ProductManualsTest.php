@@ -64,6 +64,8 @@ class ProductManualsTest extends TestCase
             ->assertSee('Návod k obsluze – dB Technologies Opera 15')
             ->assertSee($speakerManual->getUrl())
             ->assertSee('Allen&amp;Heath CQ-20B: Originální návod výrobce (anglicky)', false)
+            ->assertSee('Allen&amp;Heath CQ-20B: Návod k obsluze', false)
+            ->assertDontSee('Návod k obsluze – CQ')
             ->assertDontSee('Návod k obsluze – XLR kabel 10 m');
     }
 

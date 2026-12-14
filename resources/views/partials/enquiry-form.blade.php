@@ -9,7 +9,7 @@
                 Stačí datum, typ akce a přibližný počet hostů. Ozveme se s návrhem techniky a cenou, obvykle ještě týž den.
             </p>
             <p class="mt-4 text-sm text-muted">
-                Raději voláte? <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="font-semibold text-ink hover:text-accent-ink">{{ config('contact.phone') }}</a>
+                Raději voláte? <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="font-semibold text-ink hover:text-accent-ink dark:hover:text-accent">{{ config('contact.phone') }}</a>
             </p>
         </div>
 

@@ -45,6 +45,7 @@
   h1, h2, h3, h4, .font-display { font-stretch: 87.5%; }
   ::selection { background: var(--accent); color: var(--accent-ink); }
   input, select, textarea { color: var(--ink); }
+  input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
 }
 
 @layer components {

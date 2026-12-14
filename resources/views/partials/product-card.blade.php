@@ -22,12 +22,12 @@
         @if($product->category)
             <div class="text-xs font-semibold uppercase tracking-wide text-faint">{{ $product->category->name }}</div>
         @endif
-        <a href="{{ route('products.show', $product) }}" class="mt-1 line-clamp-2 font-display text-[0.98rem] font-bold leading-tight text-ink hover:text-accent-ink">{{ $product->name }}</a>
+        <a href="{{ route('products.show', $product) }}" class="mt-1 line-clamp-2 font-display text-[0.98rem] font-bold leading-tight text-ink hover:text-accent-ink dark:hover:text-accent">{{ $product->name }}</a>
 
         <div class="mt-auto flex items-end justify-between gap-2 pt-4">
             <div>
                 <div class="font-display text-lg font-extrabold text-ink">{{ $price }} <span class="text-sm font-semibold text-muted">Kč/den</span></div>
-                <div data-in-cart-row class="text-xs font-medium text-accent-ink {{ $initialCount > 0 ? '' : 'hidden' }}">V košíku: <span id="product-count-{{ $product->id }}">{{ $initialCount }}</span> ks</div>
+                <div data-in-cart-row class="text-xs font-medium text-accent-ink dark:text-accent {{ $initialCount > 0 ? '' : 'hidden' }}">V košíku: <span id="product-count-{{ $product->id }}">{{ $initialCount }}</span> ks</div>
             </div>
             <form method="post" action="{{ route('cart.add') }}" class="add-to-cart-form shrink-0">
                 @csrf

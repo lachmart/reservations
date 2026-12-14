@@ -184,6 +184,12 @@ class CartController extends Controller
         $data = $request->validate([
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
+        ], [
+            'start_date.required' => 'Vyberte začátek pronájmu.',
+            'end_date.required' => 'Vyberte konec pronájmu.',
+            'start_date.date' => 'Začátek pronájmu není platné datum.',
+            'end_date.date' => 'Konec pronájmu není platné datum.',
+            'end_date.after' => 'Konec pronájmu musí být alespoň o den později než začátek.',
         ]);
         $cart = $this->getCart($request);
         $cart['start_date'] = $data['start_date'];

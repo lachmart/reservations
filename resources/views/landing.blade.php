@@ -31,7 +31,7 @@
 @section('full')
     <section class="wrap py-12 sm:py-16">
         <div class="kicker">{{ $page['kicker'] }}</div>
-        <h1 class="mt-2 max-w-3xl text-display-xl font-extrabold text-ink">{{ $page['h1'] }}</h1>
+        <h1 class="mt-2 max-w-3xl text-display-xl font-extrabold text-ink">{{ \App\Support\Czech::nbsp($page['h1']) }}</h1>
         <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{{ $page['intro'] }}</p>
         <div class="mt-6 flex flex-wrap gap-3">
             @if($sets->count())<a href="#sety" class="btn-primary px-6">Vybrat set</a>@endif

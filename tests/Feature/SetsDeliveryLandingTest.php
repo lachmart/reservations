@@ -168,7 +168,7 @@ class SetsDeliveryLandingTest extends TestCase
         $this->get('/ozvuceni-svatby-olomouc')
             ->assertOk()
             ->assertSee('<h1', false)
-            ->assertSee('Ozvučení svatby v Olomouci a okolí')
+            ->assertSee(\App\Support\Czech::nbsp('Ozvučení svatby v Olomouci a okolí'))
             ->assertSee('Set Živá kapela')
             ->assertSee('"@type":"FAQPage"', false)
             ->assertSee('id="poptavka"', false);

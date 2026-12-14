@@ -65,8 +65,17 @@ function initRangePickers() {
             onReady(_d, _s, fp) { addMonthJump(fp); },
             onChange(dates, _str, fp) {
                 if (dates.length !== 2) return;
-                const s = fp.formatDate(dates[0], 'Y-m-d');
-                const e = fp.formatDate(dates[1], 'Y-m-d');
+                const start = dates[0];
+                let end = dates[1];
+                // The same day picked twice is a one-day rental: back the next day,
+                // like the "Zítra, 1 den" preset (the server wants end after start).
+                if (end <= start) {
+                    end = new Date(start);
+                    end.setDate(end.getDate() + 1);
+                    fp.setDate([start, end], false);
+                }
+                const s = fp.formatDate(start, 'Y-m-d');
+                const e = fp.formatDate(end, 'Y-m-d');
                 if (startHidden) startHidden.value = s;
                 if (endHidden) endHidden.value = e;
                 if (startHidden) startHidden.dispatchEvent(new Event('change', { bubbles: true }));

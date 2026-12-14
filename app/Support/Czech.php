@@ -96,6 +96,16 @@ class Czech
         return $first;
     }
 
+    /**
+     * Glue one-letter prepositions and conjunctions (v, k, s, z, o, u, a, i)
+     * to the next word with a non-breaking space, as Czech typography wants:
+     * a headline must not break as "svatby v / Olomouci".
+     */
+    public static function nbsp(string $text): string
+    {
+        return preg_replace('/(?<=^|\s)([kvszouaiKVSZOUAI])\s+/u', "$1\u{00A0}", $text);
+    }
+
     private static function endsWith(string $str, string $suffix): bool
     {
         return mb_substr($str, -mb_strlen($suffix, 'UTF-8'), null, 'UTF-8') === $suffix;

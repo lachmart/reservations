@@ -67,7 +67,7 @@
                         @endif
                         <div class="text-sm font-semibold uppercase tracking-wide text-faint">{{ optional($heroProduct->category)->name }}</div>
                         <div class="flex items-center justify-between gap-2">
-                            <div class="font-display text-lg font-bold text-ink group-hover:text-accent-ink">{{ $heroProduct->name }}</div>
+                            <div class="font-display text-lg font-bold text-ink group-hover:text-accent-ink dark:group-hover:text-accent">{{ $heroProduct->name }}</div>
                             <span class="text-muted transition-transform group-hover:translate-x-0.5">→</span>
                         </div>
                     </a>
@@ -80,7 +80,7 @@
     <section class="wrap py-14">
         <div class="flex items-end justify-between">
             <h2 class="text-display-md font-extrabold text-ink">Co si u&nbsp;nás půjčíte</h2>
-            <a href="{{ route('products.index') }}" class="hidden text-sm font-semibold text-accent-ink hover:underline sm:inline">Celý katalog →</a>
+            <a href="{{ route('products.index') }}" class="hidden text-sm font-semibold text-accent-ink dark:text-accent hover:underline sm:inline">Celý katalog →</a>
         </div>
         {{-- With an odd number of sections the first one (Sety) is a wide tile, so the rows stay full. --}}
         @php($wideFirst = $categories->count() % 2 === 1)
@@ -118,7 +118,7 @@
                             <div class="font-display text-lg font-extrabold text-ink">{{ $cat->name }}</div>
                             <div class="text-sm text-muted">{{ $cat->available_count }} položek</div>
                         </div>
-                        <span class="grid size-8 place-items-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:text-accent-ink">→</span>
+                        <span class="grid size-8 place-items-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:text-accent-ink dark:group-hover:text-accent">→</span>
                     </div>
                 </a>
             @endforeach

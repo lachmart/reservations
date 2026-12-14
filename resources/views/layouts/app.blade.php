@@ -132,12 +132,12 @@
 <body class="flex min-h-full flex-col">
     <header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur" style="background:color-mix(in oklab, var(--paper) 88%, transparent)">
         <div class="wrap flex h-16 items-center justify-between">
-            <a href="/" class="flex items-center" aria-label="Maraka rental – domů">
-                <img src="/images/logo.png" alt="Maraka rental" width="569" height="128" class="h-9 w-auto dark:hidden">
-                <img src="/images/logo-dark.png" alt="Maraka rental" width="569" height="128" class="hidden h-9 w-auto dark:block">
+            <a href="/" class="flex shrink-0 items-center" aria-label="Maraka rental – domů">
+                <img src="/images/logo.png" alt="Maraka rental" width="569" height="128" class="h-[18px] w-auto min-[360px]:h-[22px] min-[380px]:h-7 sm:h-9 dark:hidden">
+                <img src="/images/logo-dark.png" alt="Maraka rental" width="569" height="128" class="hidden h-[18px] w-auto min-[360px]:h-[22px] min-[380px]:h-7 sm:h-9 dark:block">
             </a>
             <nav class="flex items-center gap-1 self-stretch">
-                <a href="/" class="nav-link hidden sm:inline-flex">Domů</a>
+                <a href="/" class="nav-link hidden md:inline-flex">Domů</a>
                 <div class="flex items-center self-stretch" data-mega-trigger>
                     <a href="{{ route('products.index') }}" @class(['nav-link', 'pr-1' => $__menu->isNotEmpty()])>Technika</a>
                     @if($__menu->isNotEmpty())
@@ -148,14 +148,14 @@
                     @endif
                 </div>
                 <a href="{{ route('home') }}#poptavka" class="nav-link hidden sm:inline-flex">Poptávka</a>
-                <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="btn-primary ml-1 py-2" aria-label="Zavolat {{ config('contact.phone') }}">
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="btn-primary px-3 py-2 sm:ml-1 sm:px-4" aria-label="Zavolat {{ config('contact.phone') }}">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
                     <span class="hidden lg:inline">{{ config('contact.phone') }}</span>
-                    <span class="lg:hidden">Zavolat</span>
+                    <span class="hidden sm:inline lg:hidden">Zavolat</span>
                 </a>
                 @php($__cart = session('cart', []))
                 @php($__cartCount = \App\Support\CartCount::of((array) $__cart))
-                <a href="{{ route('cart.index') }}" id="nav-cart-link" class="btn-secondary ml-1 py-2" aria-label="Košík{{ $__cartCount > 0 ? ' ('.$__cartCount.' '.($__cartCount === 1 ? 'položka' : ($__cartCount < 5 ? 'položky' : 'položek')).')' : '' }}">
+                <a href="{{ route('cart.index') }}" id="nav-cart-link" class="btn-secondary px-3 py-2 sm:ml-1 sm:px-4" aria-label="Košík{{ $__cartCount > 0 ? ' ('.$__cartCount.' '.($__cartCount === 1 ? 'položka' : ($__cartCount < 5 ? 'položky' : 'položek')).')' : '' }}">
                     <svg class="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                     <span class="hidden sm:inline">Košík</span>
                     <span data-cart-count class="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-ink {{ $__cartCount > 0 ? '' : 'hidden' }}">{{ $__cartCount }}</span>
@@ -173,7 +173,7 @@
                 <div @class(['wrap grid grid-cols-2 gap-x-8 gap-y-6 py-6 md:grid-cols-4', 'lg:grid-cols-5' => $__cols >= 5])>
                     @if($__sety)
                         <div>
-                            <a href="{{ route('products.index', ['category' => $__sety->slug]) }}" class="font-display text-base font-extrabold text-ink hover:text-accent-ink">{{ $__sety->name }}</a>
+                            <a href="{{ route('products.index', ['category' => $__sety->slug]) }}" class="font-display text-base font-extrabold text-ink hover:text-accent-ink dark:hover:text-accent">{{ $__sety->name }}</a>
                             <ul class="mt-2 space-y-1">
                                 @foreach($__sets as $__p)
                                     <li>
@@ -189,7 +189,7 @@
                     @foreach($__withSubs as $__s)
                         @php($__wide = $__s->children->count() > 6)
                         <div @class(['md:col-span-2' => $__wide])>
-                            <a href="{{ route('products.index', ['category' => $__s->slug]) }}" class="font-display text-base font-extrabold text-ink hover:text-accent-ink">{{ $__s->name }}</a>
+                            <a href="{{ route('products.index', ['category' => $__s->slug]) }}" class="font-display text-base font-extrabold text-ink hover:text-accent-ink dark:hover:text-accent">{{ $__s->name }}</a>
                             <ul @class(['mt-2 space-y-1', 'md:columns-2 md:gap-x-8' => $__wide])>
                                 @foreach($__s->children as $__c)
                                     <li><a href="{{ route('products.index', ['category' => $__c->slug]) }}" class="block py-0.5 text-sm text-muted hover:text-ink">{{ $__c->name }}</a></li>
@@ -202,14 +202,14 @@
                             <div class="text-xs font-semibold uppercase tracking-wide text-faint">{{ $__withSubs->isNotEmpty() ? 'Další' : 'Kategorie' }}</div>
                             <ul class="mt-2 space-y-1.5">
                                 @foreach($__plain as $__s)
-                                    <li><a href="{{ route('products.index', ['category' => $__s->slug]) }}" class="font-display text-base font-extrabold text-ink hover:text-accent-ink">{{ $__s->name }}</a></li>
+                                    <li><a href="{{ route('products.index', ['category' => $__s->slug]) }}" class="font-display text-base font-extrabold text-ink hover:text-accent-ink dark:hover:text-accent">{{ $__s->name }}</a></li>
                                 @endforeach
                             </ul>
                         </div>
                     @endif
                 </div>
                 <div class="wrap border-t border-line py-3">
-                    <a href="{{ route('products.index') }}" class="text-sm font-semibold text-accent-ink hover:underline">Celý katalog →</a>
+                    <a href="{{ route('products.index') }}" class="text-sm font-semibold text-accent-ink dark:text-accent hover:underline">Celý katalog →</a>
                 </div>
             </div>
             <script>
@@ -290,7 +290,7 @@
             <div>
                 <div class="text-xs font-semibold uppercase tracking-wide text-faint">Kontakt</div>
                 <ul class="mt-3 space-y-2 text-sm">
-                    <li><a href="tel:{{ $phoneHref }}" class="font-semibold text-ink hover:text-accent-ink">{{ $phone }}</a></li>
+                    <li><a href="tel:{{ $phoneHref }}" class="font-semibold text-ink hover:text-accent-ink dark:hover:text-accent">{{ $phone }}</a></li>
                     <li><a href="mailto:{{ $email }}" class="text-muted hover:text-ink">{{ $email }}</a></li>
                 </ul>
             </div>

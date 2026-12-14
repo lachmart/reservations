@@ -136,7 +136,7 @@
                     Přidat do košíku
                 </button>
             </form>
-            <div data-in-cart-row class="mt-2 text-sm font-medium text-accent-ink {{ $initialCount > 0 ? '' : 'hidden' }}">V košíku: <span id="product-count-{{ $product->id }}">{{ $initialCount }}</span> ks</div>
+            <div data-in-cart-row class="mt-2 text-sm font-medium text-accent-ink dark:text-accent {{ $initialCount > 0 ? '' : 'hidden' }}">V košíku: <span id="product-count-{{ $product->id }}">{{ $initialCount }}</span> ks</div>
 
             @php($__inSets = $isBundle ? collect() : $product->bundles()->available()->get())
             @if($__inSets->isNotEmpty())
@@ -161,7 +161,7 @@
                     <ul class="mt-3 divide-y divide-line rounded-xl border border-line">
                         @foreach($product->bundleItems as $child)
                             <li class="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-                                <a href="{{ route('products.show', $child) }}" class="font-semibold text-ink hover:text-accent-ink">{{ $child->name }}</a>
+                                <a href="{{ route('products.show', $child) }}" class="font-semibold text-ink hover:text-accent-ink dark:hover:text-accent">{{ $child->name }}</a>
                                 <span class="shrink-0 text-muted">{{ (int) $child->pivot->amount }}×</span>
                             </li>
                         @endforeach
@@ -185,7 +185,8 @@
             @php($__itemManuals = $isBundle
                 ? $product->bundleItems->unique('id')->flatMap(fn ($child) => $child->getMedia('manuals')->map(fn ($m) => [
                     'media' => $m,
-                    'label' => $child->getMedia('manuals')->count() > 1 ? $child->name.': '.$m->name : 'Návod k obsluze – '.$child->name,
+                    // "Návod k obsluze – Allen&Heath CQ-20B" would repeat the product name after the prefix.
+                    'label' => $child->getMedia('manuals')->count() > 1 ? $child->name.': '.\Illuminate\Support\Str::before($m->name, ' – ') : 'Návod k obsluze – '.$child->name,
                 ]))
                 : collect())
             @if($__manuals->isNotEmpty() || $__itemManuals->isNotEmpty())

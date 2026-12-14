@@ -14,6 +14,6 @@
 
 @if($products->hasPages())
     <div class="mt-10">
-        {{ $products->links() }}
+        {{ $products->links('partials.pagination') }}
     </div>
 @endif
