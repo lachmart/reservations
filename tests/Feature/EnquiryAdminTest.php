@@ -6,6 +6,7 @@ use App\Enums\EnquiryStatus;
 use App\Filament\Resources\EnquiryResource;
 use App\Filament\Resources\EnquiryResource\Pages\EditEnquiry;
 use App\Filament\Resources\EnquiryResource\Pages\ViewEnquiry;
+use App\Filament\Resources\ReservationResource\Pages\CreateReservation;
 use App\Models\Enquiry;
 use App\Models\Reservation;
 use App\Models\User;
@@ -88,5 +89,73 @@ class EnquiryAdminTest extends TestCase
         $this->assertSame(EnquiryStatus::Rejected, $enquiry->status);
         $this->assertSame('Spam', $enquiry->admin_note);
         $this->assertSame('Jan Huryta', $enquiry->name);
+    }
+
+    public function test_new_reservation_is_prefilled_from_the_enquiry_and_linked(): void
+    {
+        $enquiry = Enquiry::factory()->create([
+            'name' => 'Jan Huryta',
+            'phone' => '775859171',
+            'email' => 'jan@example.com',
+            'event_date' => '2026-12-12',
+            'event_type' => 'Oslava / narozeniny',
+            'event_place' => 'Malá Morávka',
+            'message' => 'Potřeboval bych 2x eon compact',
+        ]);
+
+        Livewire::withQueryParams(['enquiry' => $enquiry->id])
+            ->test(CreateReservation::class)
+            ->assertSchemaStateSet([
+                'name' => 'Jan Huryta',
+                'phone' => '775859171',
+                'email' => 'jan@example.com',
+                'event_type' => 'Oslava / narozeniny',
+                'event_place' => 'Malá Morávka',
+                'note' => "Poptávka #{$enquiry->id}: Potřeboval bych 2x eon compact",
+                'start_date' => '2026-12-12 10:00:00',
+                'end_date' => '2026-12-13 10:00:00',
+            ])
+            ->fillForm(['price' => 1000])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $reservation = Reservation::sole();
+        $this->assertSame('Jan Huryta', $reservation->name);
+        $this->assertSame(1000.0, (float) $reservation->price);
+
+        $enquiry->refresh();
+        $this->assertSame($reservation->id, $enquiry->reservation_id);
+        $this->assertSame(EnquiryStatus::Handled, $enquiry->status);
+    }
+
+    public function test_an_already_converted_enquiry_does_not_prefill_a_new_reservation(): void
+    {
+        $enquiry = Enquiry::factory()->create(['name' => 'Jan Huryta']);
+        $first = $this->reservation();
+        $enquiry->markConverted($first);
+
+        Livewire::withQueryParams(['enquiry' => $enquiry->id])
+            ->test(CreateReservation::class)
+            ->assertSchemaStateSet(['name' => null])
+            ->assertSet('enquiryId', null);
+
+        $this->assertSame($first->id, $enquiry->fresh()->reservation_id);
+    }
+
+    public function test_plain_new_reservation_is_not_linked_to_any_enquiry(): void
+    {
+        $enquiry = Enquiry::factory()->create();
+
+        Livewire::test(CreateReservation::class)
+            ->fillForm([
+                'name' => 'Petr', 'phone' => '777', 'price' => 500, 'note' => 'x',
+                'start_date' => '2027-07-06 10:00:00', 'end_date' => '2027-07-07 10:00:00',
+                'is_active' => true, 'is_paid' => false,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull($enquiry->fresh()->reservation_id);
+        $this->assertSame(EnquiryStatus::New, $enquiry->fresh()->status);
     }
 }
