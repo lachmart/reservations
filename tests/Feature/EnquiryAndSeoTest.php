@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EnquiryStatus;
+use App\Filament\Resources\EnquiryResource;
 use App\Mail\EnquiryReceived;
 use App\Models\Category;
+use App\Models\Enquiry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -48,6 +51,7 @@ class EnquiryAndSeoTest extends TestCase
         ])->assertSessionHasErrors(['phone', 'email']);
 
         Mail::assertNothingSent();
+        $this->assertDatabaseCount('enquiries', 0);
     }
 
     public function test_honeypot_silently_drops_bots(): void
@@ -59,6 +63,60 @@ class EnquiryAndSeoTest extends TestCase
         ])->assertRedirect(route('home'));
 
         Mail::assertNothingSent();
+        $this->assertDatabaseCount('enquiries', 0);
+    }
+
+    private function sendEnquiry(): \Illuminate\Testing\TestResponse
+    {
+        return $this->from(route('home'))->post(route('enquiry.store'), [
+            'name' => 'Jana Nováková',
+            'phone' => '+420 777 111 222',
+            'event_date' => '2027-06-12',
+            'event_type' => 'Svatba',
+            'event_place' => 'Olomouc',
+            'message' => 'Svatba pro 120 hostů.',
+        ]);
+    }
+
+    public function test_enquiry_is_saved_and_the_mail_links_to_the_admin(): void
+    {
+        Mail::fake();
+
+        $this->sendEnquiry()->assertRedirect(route('home'))->assertSessionHas('enquiry_sent');
+
+        $enquiry = Enquiry::sole();
+        $this->assertSame('Jana Nováková', $enquiry->name);
+        $this->assertSame('+420 777 111 222', $enquiry->phone);
+        $this->assertSame('2027-06-12', $enquiry->event_date->toDateString());
+        $this->assertSame('Olomouc', $enquiry->event_place);
+        $this->assertSame('Svatba pro 120 hostů.', $enquiry->message);
+        $this->assertSame(route('home'), $enquiry->page);
+        $this->assertSame(EnquiryStatus::New, $enquiry->status);
+
+        $adminUrl = EnquiryResource::getUrl('view', ['record' => $enquiry]);
+        Mail::assertSent(EnquiryReceived::class, fn ($m) => $m->enquiry['admin_url'] === $adminUrl
+            && str_contains($m->render(), $adminUrl));
+    }
+
+    public function test_enquiry_stays_saved_when_the_mail_fails(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('mail down'));
+
+        $this->sendEnquiry()->assertRedirect(route('home'))->assertSessionHas('enquiry_sent');
+
+        $this->assertDatabaseCount('enquiries', 1);
+    }
+
+    public function test_enquiry_is_still_mailed_when_saving_fails(): void
+    {
+        Mail::fake();
+        Enquiry::creating(fn () => throw new \RuntimeException('db down'));
+
+        $this->sendEnquiry()->assertRedirect(route('home'))->assertSessionHas('enquiry_sent');
+
+        $this->assertDatabaseCount('enquiries', 0);
+        Mail::assertSent(EnquiryReceived::class, fn ($m) => $m->enquiry['name'] === 'Jana Nováková'
+            && $m->enquiry['admin_url'] === null);
     }
 
     public function test_homepage_targets_rental_searches(): void

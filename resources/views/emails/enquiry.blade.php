@@ -29,5 +29,8 @@
 @if(!empty($enquiry['page']))
     <p style="color:#64748b;font-size:12px;">Odesláno ze stránky: {{ $enquiry['page'] }}</p>
 @endif
+@if(!empty($enquiry['admin_url']))
+    <p><a href="{{ $enquiry['admin_url'] }}">Otevřít poptávku v adminu</a></p>
+@endif
 </body>
 </html>

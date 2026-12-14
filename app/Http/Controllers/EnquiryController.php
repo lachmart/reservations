@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Filament\Resources\EnquiryResource;
 use App\Mail\EnquiryReceived;
+use App\Models\Enquiry;
 use App\Services\ReservationBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +13,7 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * Lightweight "poptávka" (enquiry) for visitors who would rather ask than
- * build a cart. Sends the enquiry straight to the business inbox.
+ * build a cart. Saved for the admin, then announced to the business inbox.
  */
 class EnquiryController extends Controller
 {
@@ -32,13 +34,18 @@ class EnquiryController extends Controller
             'message.required' => 'Napište nám prosím, co na akci potřebujete.',
         ]);
 
-        $data['page'] = (string) $request->headers->get('referer', '');
+        $data['page'] = mb_substr((string) $request->headers->get('referer', ''), 0, 2048);
 
-        // Logged first so an enquiry is never lost, even if mail delivery fails.
-        Log::info('Enquiry received', $data);
+        // Saving and mailing are independent: if one fails the other still
+        // happens, so an enquiry is never lost.
+        $enquiry = $this->save($data);
+
+        Log::info('Enquiry received', $data + ['id' => $enquiry?->id]);
 
         try {
-            Mail::to(config('contact.enquiry_notify'))->send(new EnquiryReceived($data));
+            Mail::to(config('contact.enquiry_notify'))->send(new EnquiryReceived($data + [
+                'admin_url' => $enquiry ? EnquiryResource::getUrl('view', ['record' => $enquiry]) : null,
+            ]));
         } catch (\Throwable $e) {
             Log::error('Enquiry email failed: '.$e->getMessage(), ['enquiry' => $data]);
         }
@@ -46,5 +53,16 @@ class EnquiryController extends Controller
         return back()
             ->with('enquiry_sent', true)
             ->with('success', 'Děkujeme, poptávku jsme přijali. Ozveme se co nejdříve.');
+    }
+
+    private function save(array $data): ?Enquiry
+    {
+        try {
+            return Enquiry::create($data);
+        } catch (\Throwable $e) {
+            Log::error('Enquiry could not be saved: '.$e->getMessage(), ['enquiry' => $data]);
+
+            return null;
+        }
     }
 }
