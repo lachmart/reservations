@@ -55,6 +55,7 @@ class GetReservation extends BaseTool
             'source' => $reservation->source,
             'is_active' => $reservation->is_active,
             'is_paid' => $reservation->is_paid,
+            'extra_items' => $reservation->extra_items ?? [],
             'items' => $reservation->reservationItems->map(fn (ReservationItem $item) => [
                 'id' => $item->id,
                 'product_id' => $item->product_id,

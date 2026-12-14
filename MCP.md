@@ -58,6 +58,9 @@ the hosting currently blocks).
 - Reservations: `list-reservations`, `get-reservation`, `create-reservation` (items
   optional, may override `price`/`is_active`/`is_paid`, sends no e-mail),
   `update-reservation`, `delete-reservation`, `add-reservation-item`
+- Enquiries: `list-enquiries`, `get-enquiry`, `update-enquiry`; `create-reservation`
+  takes `enquiry_id` (links the enquiry and marks it handled) and `extra_items`
+  (warehouse extras, also on `update-reservation` and in `get-reservation`)
 - Catalog: `create-product`, `update-product`
 - Linked entities: `list-categories`, `create-category`, `update-category`,
   `delete-category`, `list-tags`, `create-tag`, `list-ports`, `create-port`,

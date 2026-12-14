@@ -62,6 +62,12 @@ class AdminServer extends Server
     - Price fields are decimals in the store's currency.
     - Deleting a reservation is permanent and also removes its line items.
     - Products link to tags via set-product-tags and to ports via attach-product-port.
+    - Enquiries ("poptávky") from the website form: list-enquiries, get-enquiry and
+      update-enquiry. Make a reservation from one with create-reservation and enquiry_id;
+      that links the enquiry and marks it handled.
+    - extra_items on create-reservation / update-reservation are warehouse extras that are
+      not catalog products (cables, adapters…): they show on the rental sheet and change
+      neither the price nor stock.
     TXT;
 
     /**

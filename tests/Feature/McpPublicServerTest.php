@@ -253,6 +253,26 @@ class McpPublicServerTest extends TestCase
             ->assertJsonMissingPath('error');
     }
 
+    public function test_public_reservation_rejects_admin_only_enquiry_and_extras(): void
+    {
+        $product = Product::factory()->create(['stock' => 2, 'price_per_day' => 500]);
+
+        foreach (['enquiry_id' => 1, 'extra_items' => [['name' => 'Kabel', 'amount' => 1]]] as $field => $value) {
+            $error = $this->errorText($this->callTool('create-reservation', $this->booking([
+                'items' => [['product_id' => $product->id, 'quantity' => 1]],
+                $field => $value,
+            ])));
+            $this->assertStringContainsString($field, $error);
+        }
+
+        $this->assertDatabaseCount('reservations', 0);
+
+        $schema = collect($this->rpc('tools/list')->assertOk()->json('result.tools'))
+            ->keyBy('name')['create-reservation']['inputSchema'];
+        $this->assertArrayNotHasKey('enquiry_id', $schema['properties']);
+        $this->assertArrayNotHasKey('extra_items', $schema['properties']);
+    }
+
     public function test_admin_can_create_with_items_and_override_price(): void
     {
         config(['mcp.token' => 'secret']);

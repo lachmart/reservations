@@ -22,7 +22,7 @@ use Laravel\Mcp\Response;
 class CreateReservation extends BaseTool
 {
     /** Fields only the admin server may set; the public server rejects them. */
-    protected const ADMIN_FIELDS = ['price', 'is_active', 'is_paid'];
+    protected const ADMIN_FIELDS = ['price', 'is_active', 'is_paid', 'extra_items', 'enquiry_id'];
 
     /** Reservations one client (IP) may create per window. */
     protected const RATE_LIMIT = 5;
@@ -75,6 +75,17 @@ class CreateReservation extends BaseTool
                 'price' => $schema->number()->description('Override the computed total price.'),
                 'is_active' => $schema->boolean()->description('Whether the reservation is active. Defaults to true.'),
                 'is_paid' => $schema->boolean()->description('Whether the reservation is paid. Defaults to false.'),
+                'extra_items' => $schema->array()
+                    ->description('Things from the warehouse that are not catalog products (cables, '
+                        .'adapters, tape…). Shown on the rental sheet only; they change neither the '
+                        .'price nor stock.')
+                    ->items($schema->object([
+                        'name' => $schema->string()->description('What it is, e.g. "Redukce jack 6,3 mm – XLR".')->required(),
+                        'amount' => $schema->integer()->min(1)->description('Number of pieces.')->required(),
+                    ])),
+                'enquiry_id' => $schema->integer()->description('The enquiry (list-enquiries) this '
+                    .'reservation is made from: it gets linked and marked handled. Refused if that '
+                    .'enquiry already has a reservation.'),
             ];
         }
 
@@ -98,6 +109,10 @@ class CreateReservation extends BaseTool
         }
 
         $data = $validator->validated();
+
+        if ($error = $this->precheck($data)) {
+            return Response::error($error);
+        }
 
         if (! $this->isAdmin()) {
             $key = 'mcp-create-reservation:'.request()->ip();
@@ -134,6 +149,14 @@ class CreateReservation extends BaseTool
     protected function isAdmin(): bool
     {
         return false;
+    }
+
+    /**
+     * Last check before anything is saved; return an error message to stop.
+     */
+    protected function precheck(array $data): ?string
+    {
+        return null;
     }
 
     protected function rules(): array

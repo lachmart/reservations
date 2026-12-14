@@ -45,6 +45,13 @@ class UpdateReservation extends BaseTool
                 ->description('Whether the reservation is active.'),
             'is_paid' => $schema->boolean()
                 ->description('Whether the reservation is paid.'),
+            'extra_items' => $schema->array()
+                ->description('Warehouse extras that are not catalog products: [{name, amount}]. '
+                    .'Replaces the whole list; [] clears it.')
+                ->items($schema->object([
+                    'name' => $schema->string()->required(),
+                    'amount' => $schema->integer()->min(1)->required(),
+                ])),
         ];
     }
 
@@ -66,6 +73,9 @@ class UpdateReservation extends BaseTool
             'note' => ['sometimes', 'nullable', 'string'],
             'is_active' => ['sometimes', 'boolean'],
             'is_paid' => ['sometimes', 'boolean'],
+            'extra_items' => ['sometimes', 'array'],
+            'extra_items.*.name' => ['required', 'string', 'max:255'],
+            'extra_items.*.amount' => ['required', 'integer', 'min:1'],
         ]);
 
         if ($validator->fails()) {
@@ -96,6 +106,7 @@ class UpdateReservation extends BaseTool
             'start_date' => \App\Support\LocalTime::iso($reservation->start_date),
             'end_date' => \App\Support\LocalTime::iso($reservation->end_date),
             'price' => $reservation->price,
+            'extra_items' => $reservation->extra_items ?? [],
         ]);
     }
 }

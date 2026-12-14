@@ -136,4 +136,75 @@ class McpAdminEnquiriesTest extends TestCase
 
         $this->assertSame(EnquiryStatus::New, $enquiry->fresh()->status);
     }
+
+    private function booking(array $overrides = []): array
+    {
+        return array_merge([
+            'name' => 'Jan Huryta',
+            'phone' => '775859171',
+            'start_date' => '2026-12-11 14:00',
+            'end_date' => '2026-12-13 12:00',
+            'delivery_zone' => 'pickup',
+            'price' => 1000,
+        ], $overrides);
+    }
+
+    public function test_create_reservation_from_an_enquiry_links_and_closes_it(): void
+    {
+        $enquiry = Enquiry::factory()->create();
+
+        $data = $this->payload($this->callAdmin('create-reservation', $this->booking(['enquiry_id' => $enquiry->id])));
+
+        $enquiry->refresh();
+        $this->assertSame($data['id'], $enquiry->reservation_id);
+        $this->assertSame(EnquiryStatus::Handled, $enquiry->status);
+        $this->assertSame($enquiry->id, $data['enquiry_id']);
+    }
+
+    public function test_create_reservation_refuses_a_converted_or_missing_enquiry(): void
+    {
+        $enquiry = Enquiry::factory()->create();
+        $first = $this->reservation();
+        $enquiry->markConverted($first);
+
+        $error = $this->errorText($this->callAdmin('create-reservation', $this->booking(['enquiry_id' => $enquiry->id])));
+        $this->assertStringContainsString("already linked to reservation #{$first->id}", $error);
+
+        $this->assertStringContainsString('No enquiry found', $this->errorText(
+            $this->callAdmin('create-reservation', $this->booking(['enquiry_id' => 999]))
+        ));
+
+        $this->assertDatabaseCount('reservations', 1);
+    }
+
+    public function test_extra_items_on_create_update_and_get(): void
+    {
+        $data = $this->payload($this->callAdmin('create-reservation', $this->booking([
+            'extra_items' => [['name' => 'Redukce jack 6,3 mm – XLR', 'amount' => 1]],
+        ])));
+        $this->assertSame([['name' => 'Redukce jack 6,3 mm – XLR', 'amount' => 1]], $data['extra_items']);
+        $this->assertNull($data['enquiry_id']);
+
+        $id = $data['id'];
+        $this->assertSame(
+            [['name' => 'Redukce jack 6,3 mm – XLR', 'amount' => 1]],
+            Reservation::find($id)->extra_items,
+        );
+
+        $this->payload($this->callAdmin('update-reservation', [
+            'id' => $id,
+            'extra_items' => [['name' => 'Gaffa páska', 'amount' => 2]],
+        ]));
+        $this->assertSame(
+            [['name' => 'Gaffa páska', 'amount' => 2]],
+            $this->payload($this->callAdmin('get-reservation', ['id' => $id]))['extra_items'],
+        );
+
+        $this->payload($this->callAdmin('update-reservation', ['id' => $id, 'extra_items' => []]));
+        $this->assertSame([], $this->payload($this->callAdmin('get-reservation', ['id' => $id]))['extra_items']);
+
+        $this->errorText($this->callAdmin('update-reservation', [
+            'id' => $id, 'extra_items' => [['name' => 'Bez počtu']],
+        ]));
+    }
 }
