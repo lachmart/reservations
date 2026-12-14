@@ -48,6 +48,7 @@ class AdminPanelSmokeTest extends TestCase
             'is_active' => true, 'is_paid' => false,
         ]);
         $item = ReservationItem::create(['reservation_id' => $reservation->id, 'product_id' => $product->id, 'amount' => 1]);
+        $enquiry = \App\Models\Enquiry::factory()->create();
 
         $pages = [
             '/admin',
@@ -57,6 +58,7 @@ class AdminPanelSmokeTest extends TestCase
             '/admin/products', '/admin/products/create', "/admin/products/{$product->id}/edit", "/admin/products/{$set->id}/edit",
             '/admin/reservations', '/admin/reservations/create', "/admin/reservations/{$reservation->id}", "/admin/reservations/{$reservation->id}/edit",
             '/admin/reservation-items', '/admin/reservation-items/create', "/admin/reservation-items/{$item->id}/edit",
+            '/admin/enquiries', "/admin/enquiries/{$enquiry->id}", "/admin/enquiries/{$enquiry->id}/edit",
         ];
 
         foreach ($pages as $url) {
