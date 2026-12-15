@@ -29,6 +29,8 @@ use App\Mcp\Tools\ListReservations;
 use App\Mcp\Tools\ListTags;
 use App\Mcp\Tools\SyncProductTags;
 use App\Mcp\Tools\InviteAdminUser;
+use App\Mcp\Tools\ListAdminUsers;
+use App\Mcp\Tools\DeleteAdminUser;
 use App\Mcp\Tools\UpdateCategory;
 use App\Mcp\Tools\UpdateProduct;
 use App\Mcp\Tools\UpdateReservation;
@@ -113,6 +115,8 @@ class AdminServer extends Server
         AttachProductPort::class,
 
         // Admin access
+        ListAdminUsers::class,
         InviteAdminUser::class,
+        DeleteAdminUser::class,
     ];
 }
