@@ -30,7 +30,7 @@
                 </p>
 
                 <div class="mt-8 max-w-2xl">
-                    @include('partials.term', ['variant' => 'hero', 'start' => session('cart.start_date'), 'end' => session('cart.end_date'), 'submitLabel' => 'Zobrazit dostupnou techniku'])
+                    @include('partials.term', ['variant' => 'hero', 'start' => session('cart.start_date'), 'end' => session('cart.end_date')])
                 </div>
 
                 <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-4">

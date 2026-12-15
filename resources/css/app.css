@@ -133,6 +133,28 @@
   }
   .field::placeholder { color: var(--faint); }
   .field:focus { border-color: var(--accent); }
+  /* Quantity: visible −/+ buttons around the number. Native spin arrows show
+     only on hover in Chrome and never in Safari or on phones. */
+  .stepper {
+    @apply inline-flex shrink-0 items-stretch overflow-hidden rounded-lg shadow-sm transition-colors;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .stepper:focus-within { border-color: var(--accent); }
+  .stepper-btn {
+    @apply flex w-9 select-none items-center justify-center text-lg font-semibold leading-none transition-colors focus:outline-none;
+    color: var(--muted);
+  }
+  .stepper-btn:hover, .stepper-btn:focus-visible { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+  .stepper-btn:disabled { @apply cursor-default; color: var(--faint); opacity: 0.45; background: transparent; }
+  .stepper-input {
+    @apply w-10 bg-transparent py-2.5 text-center text-sm font-semibold tabular-nums focus:outline-none;
+    color: var(--ink);
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .stepper-input::-webkit-inner-spin-button,
+  .stepper-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   /* A filter select with a value chosen, styled like a ticked chip. */
   .field-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .field-on option { background: var(--surface); color: var(--ink); font-weight: 400; }

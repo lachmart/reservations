@@ -24,9 +24,9 @@
                        class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none {{ $hero ? 'sm:text-base' : '' }}">
             </span>
         </label>
-        <button type="submit" class="btn-primary shrink-0 {{ $hero ? 'px-6 text-base' : '' }}">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>{{ $submitLabel ?? 'Zobrazit techniku' }}</span>
+        <button type="button" data-term-open class="btn-primary shrink-0 {{ $hero ? 'px-6 text-base' : '' }}">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Vybrat termín</span>
         </button>
     </div>
 

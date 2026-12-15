@@ -35,7 +35,7 @@
                                     <input type="text" data-rangepicker readonly placeholder="Vyberte termín v kalendáři" class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none">
                                 </span>
                             </label>
-                            <button class="btn-primary shrink-0" type="submit">Nastavit termín</button>
+                            <button type="button" data-term-open class="btn-primary shrink-0"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Vybrat termín</button>
                         </div>
                     </form>
                     @if(!empty($start) && !empty($end) && !empty($days))
@@ -96,14 +96,16 @@
                                 await axios.post(form.getAttribute('action'), { start_date: start.value, end_date: end.value });
                                 await refreshCartRoot();
                             }
+                            // A range picked in the calendar is saved at once (term:change from app.js).
                             function bindDateChange(){
                                 const form = document.getElementById('cart-dates-form');
-                                if (!form) return;
-                                const start = form.querySelector('#start_date'), end = form.querySelector('#end_date');
-                                const h = () => postDatesAndRefresh().catch(()=>{});
-                                if (start && !start.__d) { start.addEventListener('change', h); start.__d = true; }
-                                if (end && !end.__d) { end.addEventListener('change', h); end.__d = true; }
-                                if (form && !form.__d) { form.addEventListener('submit', (e)=>{ e.preventDefault(); postDatesAndRefresh().then(() => window.showToast && window.showToast('Termín uložen.')).catch(()=>{}); }); form.__d = true; }
+                                if (!form || form.__d) return;
+                                form.addEventListener('term:change', () => {
+                                    postDatesAndRefresh()
+                                        .then(() => window.showToast && window.showToast('Termín uložen.'))
+                                        .catch(() => window.showToast && window.showToast('Termín se nepodařilo uložit.', true));
+                                });
+                                form.__d = true;
                             }
                             const init = () => { bindAutoSubmit(cartRoot); bindDateChange(); };
                             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
@@ -125,8 +127,9 @@
                         <ul role="list" class="mt-2 divide-y divide-[color:var(--line)]">
                             @foreach($items as $row)
                                 @php($isBundle = ($row['type'] ?? 'product') === 'bundle')
-                                <li class="flex items-start justify-between gap-4 py-4">
-                                    <div class="min-w-0">
+                                {{-- On a narrow phone the quantity controls wrap below the name. --}}
+                                <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 py-4">
+                                    <div class="min-w-0 flex-1 basis-56">
                                         <div class="font-display font-bold text-ink">
                                             {{ $row['product']->name }}
                                             @if($isBundle)<span class="badge-accent ml-2">Set</span>@endif
@@ -149,7 +152,12 @@
                                     <div class="flex shrink-0 items-center gap-2">
                                         <form method="post" action="{{ $isBundle ? route('cart.updateBundle', $row['product']) : route('cart.update', $row['product']) }}" class="auto-submit-on-change">
                                             @csrf @method('PATCH')
-                                            <input type="number" min="1" name="amount" value="{{ old('amount', $row['amount']) }}" class="field w-20 text-center" aria-label="Množství">
+                                            @php($__amount = (int) old('amount', $row['amount']))
+                                            <div class="stepper" data-stepper>
+                                                <button type="button" class="stepper-btn" data-step="-1" aria-label="Ubrat kus" @disabled($__amount <= 1)>−</button>
+                                                <input type="number" min="1" name="amount" value="{{ $__amount }}" class="stepper-input" inputmode="numeric" aria-label="Množství">
+                                                <button type="button" class="stepper-btn" data-step="1" aria-label="Přidat kus">+</button>
+                                            </div>
                                         </form>
                                         <form method="post" action="{{ $isBundle ? route('cart.removeBundle', $row['product']) : route('cart.remove', $row['product']) }}">
                                             @csrf @method('DELETE')

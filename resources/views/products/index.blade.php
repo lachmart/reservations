@@ -38,7 +38,7 @@
 
     {{-- Rental term --}}
     <div class="mt-5">
-        @include('partials.term', ['variant' => 'bar', 'start' => $termStart, 'end' => $termEnd, 'submitLabel' => 'Uložit termín'])
+        @include('partials.term', ['variant' => 'bar', 'start' => $termStart, 'end' => $termEnd])
     </div>
 
     {{-- Sections, then the chosen section's subcategories --}}

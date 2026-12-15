@@ -118,7 +118,7 @@
                             <svg class="size-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
                             <input type="text" data-rangepicker readonly placeholder="Vyberte termín v kalendáři" class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none">
                         </label>
-                        <button class="btn-secondary shrink-0" type="submit">Zobrazit</button>
+                        <button type="button" data-term-open class="btn-secondary shrink-0"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Vybrat termín</button>
                     </div>
                 </form>
             </div>
@@ -130,7 +130,11 @@
             <form method="post" action="{{ route('cart.add') }}" class="add-to-cart-form mt-6 flex items-center gap-3">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
-                <input type="number" name="amount" min="1" value="1" class="field w-24 text-center" aria-label="Množství">
+                <div class="stepper self-stretch" data-stepper>
+                    <button type="button" class="stepper-btn w-10" data-step="-1" aria-label="Ubrat kus" disabled>−</button>
+                    <input type="number" name="amount" min="1" value="1" class="stepper-input" inputmode="numeric" aria-label="Množství">
+                    <button type="button" class="stepper-btn w-10" data-step="1" aria-label="Přidat kus">+</button>
+                </div>
                 <button class="btn-primary flex-1 py-3 text-base" type="submit">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                     Přidat do košíku
@@ -250,9 +254,8 @@
                         if (nb && box) box.innerHTML = nb.innerHTML;
                     } catch (_) {}
                 }
-                form.addEventListener('submit', ev => { ev.preventDefault(); refresh(); });
-                s.addEventListener('change', () => { if (s.value) e.min = s.value; refresh(); });
-                e.addEventListener('change', refresh);
+                // Picking a range in the calendar applies it at once (term:change from app.js).
+                form.addEventListener('term:change', refresh);
             }
         })();
     </script>

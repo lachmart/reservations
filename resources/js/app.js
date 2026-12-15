@@ -4,7 +4,7 @@ import { Czech } from 'flatpickr/dist/l10n/cs.js';
 
 // Range calendar: one click opens it, pick start + end with the range highlighted.
 // Writes the two dates into sibling hidden inputs [name=start_date] / [name=end_date]
-// and fires their `change` event so existing handlers (cart, product detail) refresh.
+// and fires one `term:change` event on the field (it bubbles to the form).
 // "Jump to month" select above the calendar, so a wedding a year ahead is one
 // pick away instead of a dozen arrow clicks. Covers the next 24 months.
 function addMonthJump(fp) {
@@ -55,6 +55,8 @@ function initRangePickers() {
         if (startHidden && startHidden.value) { const d = toDate(startHidden.value); if (d) initial.push(d); }
         if (endHidden && endHidden.value) { const d = toDate(endHidden.value); if (d) initial.push(d); }
 
+        const saved = () => [startHidden?.value, endHidden?.value].map(toDate).filter(Boolean);
+
         flatpickr(el, {
             mode: 'range',
             locale: Czech,
@@ -78,38 +80,73 @@ function initRangePickers() {
                 const e = fp.formatDate(end, 'Y-m-d');
                 if (startHidden) startHidden.value = s;
                 if (endHidden) endHidden.value = e;
-                if (startHidden) startHidden.dispatchEvent(new Event('change', { bubbles: true }));
-                if (endHidden) endHidden.dispatchEvent(new Event('change', { bubbles: true }));
+                // A picked term applies at once, no extra click. A data-term-live
+                // form saves it itself on this event (cart, product detail); any
+                // other term form reloads its page with the term.
                 const form = el.closest('form');
-                if (form && form._submitAfterPick) {
-                    form._submitAfterPick = false;
-                    if (form.requestSubmit) form.requestSubmit(); else form.submit();
-                }
+                el.dispatchEvent(new CustomEvent('term:change', { bubbles: true, detail: { start: s, end: e } }));
+                if (form && !form.hasAttribute('data-term-live')) form.submit();
             },
-            onClose(dates) {
-                const form = el.closest('form');
-                if (form && dates.length !== 2) form._submitAfterPick = false;
+            onClose(dates, _s, fp) {
+                // Only the start picked, then closed: no new term, so show the
+                // saved one again instead of a half range.
+                if (dates.length === 1) fp.setDate(saved().length === 2 ? saved() : [], false);
             },
         });
     });
 }
 
-// A term form's button pressed before any term is picked used to do nothing
-// (the AJAX handlers bail out on empty dates, a GET form just reloads).
-// Open the calendar instead. Once a range is picked, finish the submit, unless
-// the form already applies the term on change (data-term-live).
+// Each term form has one button, "Vybrat termín", and it always opens the
+// calendar; picking a range is what applies the term. Enter in the field does
+// the same instead of submitting.
+function openTermPicker(form) {
+    const picker = form && form.querySelector('[data-rangepicker]');
+    if (picker && picker._flatpickr) picker._flatpickr.open();
+    return !!(picker && picker._flatpickr);
+}
+document.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-term-open]');
+    if (btn && openTermPicker(btn.closest('form'))) ev.preventDefault();
+});
 document.addEventListener('submit', (ev) => {
     const form = ev.target;
-    const picker = form.querySelector && form.querySelector('[data-rangepicker]');
-    if (!picker || !picker._flatpickr) return;
-    const start = form.querySelector('input[name="start_date"]');
-    const end = form.querySelector('input[name="end_date"]');
-    if (start && start.value && end && end.value) return;
+    if (!form.querySelector || !form.querySelector('[data-rangepicker]')) return;
     ev.preventDefault();
     ev.stopPropagation();
-    form._submitAfterPick = !form.hasAttribute('data-term-live');
-    picker._flatpickr.open();
+    openTermPicker(form);
 }, true);
+
+// Quantity steppers: the −/+ buttons change the number and fire `input`, so a
+// form that saves on input (cart) saves once the clicks settle.
+function syncStepper(stepper) {
+    const input = stepper.querySelector('input[type="number"]');
+    if (!input) return;
+    const v = parseInt(input.value, 10) || 0;
+    const down = stepper.querySelector('[data-step="-1"]');
+    const up = stepper.querySelector('[data-step="1"]');
+    if (down) down.disabled = input.min !== '' && v <= Number(input.min);
+    if (up) up.disabled = input.max !== '' && v >= Number(input.max);
+}
+document.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-stepper] [data-step]');
+    if (!btn) return;
+    const stepper = btn.closest('[data-stepper]');
+    const input = stepper.querySelector('input[type="number"]');
+    if (!input) return;
+    const min = input.min !== '' ? Number(input.min) : -Infinity;
+    const max = input.max !== '' ? Number(input.max) : Infinity;
+    const cur = parseInt(input.value, 10) || 0;
+    const next = Math.min(max, Math.max(min, cur + Number(btn.dataset.step)));
+    if (next !== cur) {
+        input.value = String(next);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    syncStepper(stepper);
+});
+document.addEventListener('input', (ev) => {
+    const stepper = ev.target.closest && ev.target.closest('[data-stepper]');
+    if (stepper) syncStepper(stepper);
+});
 
 function boot() { initRangePickers(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
