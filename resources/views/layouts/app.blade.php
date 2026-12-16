@@ -286,53 +286,60 @@
         @php($phone = config('contact.phone'))
         @php($phoneHref = preg_replace('/[^0-9+]/', '', $phone))
         @php($email = config('contact.email'))
-        <div class="wrap grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="sm:col-span-2 lg:col-span-1">
+        @php($addrParts = array_map('trim', explode(',', config('contact.address'))))
+        @php($addrCity = array_pop($addrParts))
+        @php($footHead = 'text-xs font-semibold uppercase tracking-wide text-faint')
+        {{-- Five even columns on desktop: brand, contact, address, site links, event pages.
+             On a phone the two link lists sit side by side. --}}
+        <div class="wrap grid grid-cols-2 gap-x-8 gap-y-10 py-12 lg:grid-cols-[1.3fr_1fr_1fr_0.9fr_1.2fr]">
+            <div class="col-span-2 lg:col-span-1">
                 <img src="/images/logo.png" alt="Maraka rental" width="569" height="128" loading="lazy" class="h-10 w-auto dark:hidden">
                 <img src="/images/logo-dark.png" alt="Maraka rental" width="569" height="128" loading="lazy" class="hidden h-10 w-auto dark:block">
-                <p class="mt-2 max-w-xs text-sm text-muted">Pronájem profesionální zvukové a světelné techniky pro akce až do 600 osob.</p>
+                <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">Pronájem profesionální zvukové a&nbsp;světelné techniky pro akce až do 600&nbsp;osob.</p>
             </div>
-            <div>
-                <div class="text-xs font-semibold uppercase tracking-wide text-faint">Kontakt</div>
+            <div class="col-span-2 sm:col-span-1">
+                <div class="{{ $footHead }}">Kontakt</div>
                 <ul class="mt-3 space-y-2 text-sm">
                     <li><a href="tel:{{ $phoneHref }}" class="font-semibold text-ink hover:text-accent-ink dark:hover:text-accent">{{ $phone }}</a></li>
                     <li><a href="mailto:{{ $email }}" class="text-muted hover:text-ink">{{ $email }}</a></li>
+                    <li class="text-muted">{{ config('contact.hours') }}</li>
                 </ul>
             </div>
-            <div>
-                <div class="text-xs font-semibold uppercase tracking-wide text-faint">Sídlo</div>
-                @php($addrParts = array_map('trim', explode(',', config('contact.address'))))
-                @php($addrCity = array_pop($addrParts))
-                <address class="mt-3 space-y-1 text-sm not-italic text-muted">
+            <div class="col-span-2 sm:col-span-1">
+                <div class="{{ $footHead }}">Sídlo</div>
+                <address class="mt-3 space-y-2 text-sm not-italic text-muted">
                     <div class="text-ink">{{ config('contact.name') }}</div>
-                    <div>{{ implode(', ', $addrParts) }},</div>
-                    <div>{{ $addrCity }}</div>
+                    <div>{{ implode(', ', $addrParts) }}<br>{{ $addrCity }}</div>
                     <div>IČO: {{ config('contact.ico') }}</div>
-                    <div class="pt-1">{{ config('contact.hours') }}</div>
                 </address>
             </div>
-            <div>
-                <div class="text-xs font-semibold uppercase tracking-wide text-faint">Web</div>
+            <nav aria-label="Web">
+                <div class="{{ $footHead }}">Web</div>
                 <ul class="mt-3 space-y-2 text-sm text-muted">
-                    <li><a href="{{ route('products.index') }}" class="hover:text-ink">Technika</a></li>
-                    <li><a href="{{ route('cart.index') }}" class="hover:text-ink">Rezervace</a></li>
+                    <li><a href="{{ route('products.index') }}" class="hover:text-ink">Katalog techniky</a></li>
                     <li><a href="{{ route('home') }}#reference" class="hover:text-ink">Reference</a></li>
                     <li><a href="{{ route('home') }}#o-nas" class="hover:text-ink">O nás</a></li>
+                    <li><a href="{{ View::hasSection('enquiry_form') ? '' : route('home') }}#poptavka" class="hover:text-ink">Poptávka</a></li>
                     <li><a href="{{ route('ai.index') }}" class="hover:text-ink">Rezervace přes AI</a></li>
+                </ul>
+            </nav>
+            <nav aria-label="Podle akce">
+                <div class="{{ $footHead }}">Podle akce</div>
+                <ul class="mt-3 space-y-2 text-sm text-muted">
                     @foreach(config('landing.pages', []) as $__slug => $__page)
                         <li><a href="{{ url($__slug) }}" class="hover:text-ink">{{ $__page['nav_label'] }}</a></li>
                     @endforeach
-                    <li>
-                        <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-2 hover:text-ink" aria-label="Přepnout téma">
-                            <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13.65A9 9 0 1 1 10.35 2.36a7 7 0 1 0 11.29 11.29Z"/></svg>
-                            <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5a1 1 0 0 0 1-1V1h-2v3a1 1 0 0 0 1 1Zm0 14a1 1 0 0 0-1 1v3h2v-3a1 1 0 0 0-1-1Zm7-7a1 1 0 0 0 1-1h3V8h-3a1 1 0 0 0-1 1Zm-14 0a1 1 0 0 0-1-1H1v2h3a1 1 0 0 0 1-1Zm10.95-7.05 1.82-1.82-1.41-1.41-1.82 1.82 1.41 1.41ZM6.76 19.16l-1.82 1.82 1.41 1.41 1.82-1.82-1.41-1.41ZM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/></svg>
-                            <span>Přepnout téma</span>
-                        </button>
-                    </li>
                 </ul>
-            </div>
+            </nav>
         </div>
-        <div class="wrap pb-6 text-xs text-faint">&copy; {{ date('Y') }} {{ config('contact.name') }} · Maraka rental</div>
+        <div class="wrap"><div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-5 text-xs text-faint">
+            <span>&copy; {{ date('Y') }} {{ config('contact.name') }} · Maraka rental</span>
+            <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-2 hover:text-ink" aria-label="Přepnout téma">
+                <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13.65A9 9 0 1 1 10.35 2.36a7 7 0 1 0 11.29 11.29Z"/></svg>
+                <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5a1 1 0 0 0 1-1V1h-2v3a1 1 0 0 0 1 1Zm0 14a1 1 0 0 0-1 1v3h2v-3a1 1 0 0 0-1-1Zm7-7a1 1 0 0 0 1-1h3V8h-3a1 1 0 0 0-1 1Zm-14 0a1 1 0 0 0-1-1H1v2h3a1 1 0 0 0 1-1Zm10.95-7.05 1.82-1.82-1.41-1.41-1.82 1.82 1.41 1.41ZM6.76 19.16l-1.82 1.82 1.41 1.41 1.82-1.82-1.41-1.41ZM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/></svg>
+                <span>Přepnout téma</span>
+            </button>
+        </div></div>
     </footer>
 </body>
 </html>
