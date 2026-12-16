@@ -223,7 +223,7 @@ class SiteAuditFixesTest extends TestCase
         $this->assertStringContainsString('1 300 Kč', $price);
         $this->assertStringContainsString('950 Kč za den a potřebuje zásuvku', $price);
         $this->assertStringContainsString('bez subwooferu', $price);
-        $this->assertStringContainsString('hraje na baterii', $answers['Zapojíte techniku i na zahradě nebo ve stanu?']);
+        $this->assertStringContainsString('hraje na baterii', $answers['Zapojíte techniku i venku, třeba na zahradě?']);
         $this->assertStringContainsString('k setu DJ párty vám ho na přání doplníme za příplatek', $answers['Potřebuju na svatbu subwoofer?']);
     }
 

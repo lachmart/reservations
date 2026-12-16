@@ -41,7 +41,7 @@ return [
                 ['Potřebuju na svatbu subwoofer?', 'Na obřad a proslovy ne. Když se tančí na kapelu nebo DJ, ano: bez subwooferu chybí basy a hudba zní ploše. Set Živá kapela má dva subwoofery v ceně, k setu DJ párty vám ho na přání doplníme za příplatek.'],
                 ['Kolik stojí ozvučení svatby?', 'Set Svatební obřad (dva reproduktory na baterii, dva klopové a jeden drátový mikrofon) stojí 1 300 Kč za den a zásuvku nepotřebuje. Set Proslovy a hudba (reproduktor, bezdrátový mikrofon a malý mixpult) stojí 950 Kč za den a potřebuje zásuvku 230 V. Set DJ párty (dva reproduktory, mixpult a dvě světla, bez subwooferu) stojí 1 390 Kč a Set Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult a osm LED světel) 6 390 Kč za den. K tomu dovoz a odvoz: v Olomouci 600 Kč, do 25 km 1 000 Kč. Instalaci a obsluhu naceníme zvlášť.'],
                 ['Jak dlouho dopředu rezervovat?', 'Svatební sobota v sezóně bývá obsazená i rok dopředu. Termín si můžete zarezervovat online hned, jakmile znáte datum.'],
-                ['Zapojíte techniku i na zahradě nebo ve stanu?', 'Ano. Set Svatební obřad hraje na baterii, takže zásuvku nepotřebuje. Ostatní sety (proslovy, DJ i kapela) potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače přivezeme.'],
+                ['Zapojíte techniku i venku, třeba na zahradě?', 'Ano. Set Svatební obřad hraje na baterii, takže zásuvku nepotřebuje. Ostatní sety (proslovy, DJ i kapela) potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače přivezeme.'],
             ],
         ],
 
@@ -57,10 +57,10 @@ return [
             'sets_heading' => 'Hotové sety pro kapelu',
             'sets' => ['set-ziva-kapela', 'set-velky-zvuk-nexo', 'set-mixpult-sq5-stagebox'],
             'sections' => [
-                ['Kompletní zvuk a světla', 'Set Živá kapela má dva reproduktory Nexo PS10, dva subwoofery, rack se zesilovači, digitální mixpult Allen&Heath CQ-20B, bezdrátový mikrofon, šest LED světel Cameo a dva reflektory Varytec na stativech. Pokryje sál nebo stan zhruba do 200 lidí. Máte vlastní mixpult? Půjčíme i jen reproduktory.'],
+                ['Kompletní zvuk a světla', 'Set Živá kapela má dva reproduktory Nexo PS10, dva subwoofery, rack se zesilovači, digitální mixpult Allen&Heath CQ-20B, bezdrátový mikrofon, šest LED světel Cameo a dva reflektory Varytec na stativech. Pokryje sál zhruba do 200 lidí. Máte vlastní mixpult? Půjčíme i jen reproduktory.'],
                 ['Mixpult a stagebox', 'Na větší sestavy půjčujeme digitální mixpulty Allen&Heath SQ5 a CQ-20B, kompaktní XR18, který ovládáte z tabletu, a stagebox, díky kterému vede od pódia k mixpultu jen jeden kabel.'],
-                ['Mikrofony na zpěv a bicí', 'Na zpěv Shure SM58 a Beta58, na kytary a virbl SM57, na kopák Audix D6 a další mikrofony na bicí. K nim stojany a XLR kabely v různých délkách.'],
-                ['Kolik výkonu potřebujete', 'Kapele bez bicích, která hraje zhruba pro 100 lidí, stačí dva aktivní reproduktory. Kapela s bicími v sále pro 150 až 250 lidí potřebuje dva reproduktory Nexo a dva subwoofery. Na větší akci nám napište a sestavu navrhneme.'],
+                ['Mikrofony na zpěv a bicí', 'Na zpěv sE Electronics V7 a Shure SM58, na kytary a virbl SM57, na kopák Audix D6 a další mikrofony na bicí. K nim stojany a XLR kabely v různých délkách.'],
+                ['Kolik výkonu potřebujete', 'Kapele bez bicích, která hraje zhruba pro 100 lidí, stačí dva aktivní reproduktory. Do sálu až pro 250 lidí stačí dva reproduktory dB Technologies Opera Reevo 212. Na koncert venku až pro 600 lidí je set Velký zvuk Nexo. Nevíte si rady? Napište nám a sestavu navrhneme.'],
             ],
             'products_heading' => 'Technika pro kapely',
             'products' => [
@@ -72,6 +72,7 @@ return [
                 'Allen&Heath CQ-20B (rack)',
                 'XR18',
                 'Allen&Heath Stagebox',
+                'sE Electronics V7',
                 'Shure SM58',
                 'Shure SM57',
                 'Audix D6',
@@ -97,8 +98,8 @@ return [
             'sections' => [
                 ['Na proslovy a hudbu z mobilu', 'Na raut, oslavu nebo prezentaci do zhruba 60 lidí stačí jeden aktivní reproduktor dB Technologies Opera 12 na stativu. Zapojíte do něj mobil, notebook nebo mikrofon.'],
                 ['Ven bez zásuvky', 'JBL EON ONE Compact hraje na baterii, takže se hodí na zahradu, k ohni nebo na krátký proslov venku.'],
-                ['Na tanec a DJ', 'Dva větší reproduktory Opera 15 nebo Opera Reevo 212 utáhnou oslavu do zhruba 100 lidí. Na tanec s pořádnými basy přidejte subwoofer.'],
-                ['Pro kapelu a větší sál', 'Dva reproduktory Nexo PS10 se dvěma subwoofery MT18 půjčujeme v setu Živá kapela, který ozvučí sál nebo stan zhruba do 200 lidí. Na větší akci je set Velký zvuk Nexo: dva reproduktory Nexo PS15 a čtyři subwoofery MT18.'],
+                ['Na tanec a DJ', 'Dva reproduktory Opera 15 utáhnou oslavu do zhruba 100 lidí, dva výkonnější Opera Reevo 212 ozvučí i sál pro 250 lidí. Na tanec s pořádnými basy přidejte subwoofer.'],
+                ['Pro kapelu a velké akce venku', 'Dva reproduktory Nexo PS10 se dvěma subwoofery MT18 půjčujeme v setu Živá kapela, který ozvučí sál zhruba do 200 lidí. Na velkou akci venku, až pro 600 lidí, je set Velký zvuk Nexo: dva reproduktory Nexo PS15 a čtyři subwoofery MT18.'],
             ],
             'products_heading' => 'Reproduktory a stativy',
             'products' => [
@@ -196,7 +197,7 @@ return [
             'event_type' => 'Ples',
             'message_placeholder' => 'Např. maturitní ples pro 250 hostů. V 16 hodin zkouška předtančení, večer kapela s vlastními mikrofony a po půlnoci DJ. Potřebujeme zvukaře a světla na parket.',
             'sets_heading' => 'Sestavy podle programu večera',
-            'sets' => ['set-ziva-kapela', 'set-dj-party', 'set-proslovy-a-hudba', 'set-velky-zvuk-nexo'],
+            'sets' => ['set-ziva-kapela', 'set-dj-party', 'set-proslovy-a-hudba'],
             'sections' => [
                 ['Nástup a předtančení', 'U každé skladby si předem domluvíme, kdo dá pokyn ke spuštění a kde má hudba skončit. Při zkoušce v sále můžeme s tanečníky projít nástupy a sladit je se světly.'],
                 ['Moderování a tombola', 'Pro dvojici moderátorů doporučujeme dva bezdrátové mikrofony. Pokud se tombola losuje na opačném konci sálu, řekněte nám to předem, abychom při zkoušce ověřili zvuk i tam.'],

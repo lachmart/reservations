@@ -60,8 +60,8 @@ return [
         'reproboxy-pasivni' => [
             'title' => 'Pronájem reproboxů Nexo PS10 a PS15 Olomouc | Maraka rental',
             'h1' => 'Pronájem pasivních reproboxů Nexo',
-            'meta_description' => 'Výkonné pasivní reproduktory Nexo PS10 a PS15 k pronájmu pro kapely, plesy a větší sály. Se zesilovačovým rackem a subwoofery. Olomouc a okolí.',
-            'intro' => 'Pasivní reproduktory Nexo potřebují zesilovač, proto je půjčujeme i se zesilovači v racku a se subwoofery. Pro kapelu je nejjednodušší set Živá kapela, kde je všechno pohromadě.',
+            'meta_description' => 'Výkonné pasivní reproduktory Nexo PS10 a PS15 k pronájmu pro kapely a velké akce venku až pro 600 lidí. Se zesilovačovým rackem a subwoofery. Olomouc a okolí.',
+            'intro' => 'Pasivní reproduktory Nexo potřebují zesilovač, proto je půjčujeme i se zesilovači v racku a se subwoofery. Pro kapelu je nejjednodušší set Živá kapela, kde je všechno pohromadě. Na velkou akci venku, až pro 600 lidí, je set Velký zvuk Nexo.',
         ],
         'subwoofery' => [
             'title' => 'Pronájem subwooferů Olomouc | Maraka rental',
@@ -78,8 +78,8 @@ return [
         'mikrofony' => [
             'title' => 'Pronájem mikrofonů Olomouc — Shure, Sennheiser, bezdrátové | Maraka rental',
             'h1' => 'Pronájem mikrofonů',
-            'meta_description' => 'Mikrofony k pronájmu: Shure SM58 a Beta58 na zpěv, bezdrátové Sennheiser a AKG, Audix na bicí a kondenzátorové mikrofony na nástroje. Olomouc a okolí.',
-            'intro' => 'Na zpěv a proslovy Shure SM58 a Beta58, na moderování bezdrátové Sennheiser a AKG, na bicí Audix a na nástroje kondenzátorové AKG C1000 a sE8. Stativy a kabely k nim najdete v sekci Zvuk.',
+            'meta_description' => 'Mikrofony k pronájmu: sE Electronics V7 a Shure SM58 na zpěv, bezdrátové Sennheiser a AKG, Audix na bicí a kondenzátorové mikrofony na nástroje. Olomouc a okolí.',
+            'intro' => 'Na zpěv a proslovy sE Electronics V7 a Shure SM58, na moderování bezdrátové Sennheiser a AKG, na bicí Audix a na nástroje kondenzátorové AKG C1000 a sE8. Stativy a kabely k nim najdete v sekci Zvuk.',
         ],
         'pocitace' => [
             'title' => 'Pronájem notebooků se softwarem pro zvukaře | Maraka rental',
