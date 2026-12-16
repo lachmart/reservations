@@ -51,11 +51,9 @@
 @endpush
 
 @section('content')
-    @php($galleryItems = method_exists($product,'getMedia') ? $product->getMedia('product-images') : collect())
-    @php($avatarUrl = method_exists($product,'getFirstMediaUrl') ? $product->getFirstMediaUrl('avatar') : null)
-    @php($fallbackAny = method_exists($product,'getFirstMediaUrl') ? $product->getFirstMediaUrl() : null)
-    @php($galleryFirstUrl = ($galleryItems && $galleryItems->count() > 0) ? ($galleryItems->first()?->getUrl()) : null)
-    @php($mainUrl = $avatarUrl ?: ($galleryFirstUrl ?: ($fallbackAny ?: $product->displayImageUrl())))
+    {{-- Thumbnails cover every photo, the main one included, so you can always go back to it. --}}
+    @php($photos = $product->photos())
+    @php($mainUrl = $product->displayImageUrl())
     @php($datesSet = !empty($start) && !empty($end))
 
     <a href="{{ route('products.index') }}" class="text-sm font-semibold text-accent-ink hover:underline dark:text-accent">← Zpět na techniku</a>
@@ -74,11 +72,11 @@
                     </div>
                 @endif
             </div>
-            @if($galleryItems && $galleryItems->count() > 0)
+            @if($photos->count() > 1)
                 <div id="product-thumbnails" class="mt-3 flex gap-2 overflow-x-auto">
-                    @foreach($galleryItems as $m)
-                        <button type="button" class="media-tile shrink-0 overflow-hidden rounded-lg border border-line p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]" data-full-url="{{ $m->getUrl() }}">
-                            <img src="{{ $m->getUrl('preview') }}" alt="" class="size-16 rounded object-contain">
+                    @foreach($photos as $m)
+                        <button type="button" class="media-tile shrink-0 overflow-hidden rounded-lg border border-line p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] aria-[current=true]:border-accent aria-[current=true]:ring-1 aria-[current=true]:ring-accent" data-full-url="{{ $m->getUrl() }}" aria-label="Fotka {{ $loop->iteration }} z {{ $photos->count() }}" @if($loop->first) aria-current="true" @endif>
+                            <img src="{{ $m->getAvailableUrl(['preview']) }}" alt="" class="size-16 rounded object-contain">
                         </button>
                     @endforeach
                 </div>
@@ -236,7 +234,12 @@
                 viewport.addEventListener('mouseenter', e => { origin(e); img.style.transform = `scale(${scale()})`; });
                 viewport.addEventListener('mousemove', origin);
                 viewport.addEventListener('mouseleave', () => { img.style.transformOrigin = 'center'; img.style.transform = 'scale(1)'; });
-                document.querySelectorAll('#product-thumbnails [data-full-url]').forEach(b => b.addEventListener('click', () => { img.style.transform = 'scale(1)'; img.src = b.getAttribute('data-full-url'); }));
+                const thumbs = document.querySelectorAll('#product-thumbnails [data-full-url]');
+                thumbs.forEach(b => b.addEventListener('click', () => {
+                    img.style.transform = 'scale(1)';
+                    img.src = b.getAttribute('data-full-url');
+                    thumbs.forEach(t => t.setAttribute('aria-current', t === b ? 'true' : 'false'));
+                }));
             }
 
             // Availability: set term (session) + refresh box in place

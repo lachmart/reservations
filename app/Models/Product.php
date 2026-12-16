@@ -214,6 +214,19 @@ class Product extends Model implements HasMedia
     }
 
     /**
+     * All of the product's own photos, the main one first (same order as
+     * mainImageUrl), for the thumbnails on the product page.
+     *
+     * @return \Illuminate\Support\Collection<int, Media>
+     */
+    public function photos(): \Illuminate\Support\Collection
+    {
+        return collect(['avatar', 'product-images', 'default'])
+            ->flatMap(fn (string $collection) => $this->getMedia($collection))
+            ->values();
+    }
+
+    /**
      * Image to show for the product: its own photo, or for a set without one, the
      * photo of its main component (largest share of the set's value, e.g. the
      * speakers rather than a stand).
