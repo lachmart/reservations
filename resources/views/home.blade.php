@@ -49,22 +49,28 @@
         </div>
     </section>
 
-    {{-- The landing pages as plain big links: no cards, rules or arrows; the
-         underline (as in "Další technika" below) says they are links. --}}
+    {{-- The landing pages as a line-up poster: the names in the display face,
+         set inline with green slashes between them (one per line on phones,
+         no slashes). Each name stays whole on its line. The order below pairs
+         a short name with a long one, so from 640 px up the six names make
+         three lines of about the same length (measured, within ~12 %); the
+         footer keeps the config order. The faint underline says they are
+         links, as in "Další technika" below. --}}
+    @php
+        $__landing = config('landing.pages', []);
+        $__lineup = collect(['ozvuceni-svatby-olomouc', 'ozvuceni-plesu', 'ozvuceni-sportovnich-akci', 'pronajem-reproduktoru-olomouc', 'ozvuceni-firemnich-akci-a-konferenci', 'ozvuceni-kapely'])
+            ->filter(fn ($slug) => isset($__landing[$slug]))
+            ->mapWithKeys(fn ($slug) => [$slug => $__landing[$slug]])
+            ->union($__landing);
+    @endphp
     <section class="wrap pb-6 pt-16 sm:pt-20">
-        <div class="grid gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-4">
-                <h2 class="text-display-lg font-extrabold text-ink">Jak vybrat techniku</h2>
-                <p class="mt-4 max-w-sm leading-relaxed text-muted">Doporučené sestavy, ceny a rady pro pořadatele.</p>
-            </div>
-            <ul class="grid content-start gap-x-12 gap-y-5 sm:grid-cols-2 sm:gap-y-7 lg:col-span-8 lg:pt-3">
-                @foreach(config('landing.pages', []) as $__slug => $__page)
-                    <li>
-                        <a href="{{ url($__slug) }}" class="font-display text-2xl font-extrabold leading-tight text-ink underline decoration-line decoration-2 underline-offset-[0.3em] transition-colors hover:text-accent-ink hover:decoration-accent dark:hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</a>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
+        <h2 class="kicker font-sans">Jak vybrat techniku</h2>
+        <ul class="mt-5 space-y-2 font-display text-[1.9rem] sm:text-[clamp(2.1rem,1.25rem+2.9vw,3.6rem)] font-extrabold leading-[1.08] tracking-[-0.02em] text-ink sm:space-y-0 sm:leading-[1.14]">
+            @foreach($__lineup as $__slug => $__page)
+                <li class="sm:inline sm:whitespace-nowrap"><a href="{{ url($__slug) }}" class="underline decoration-line decoration-2 underline-offset-[0.12em] transition-colors hover:text-accent-ink hover:decoration-accent dark:hover:text-accent">{{ \App\Support\Czech::nbsp($__page['kicker']) }}</a>@unless($loop->last)<span class="hidden text-accent sm:inline" aria-hidden="true">&nbsp;/</span>@endunless</li>
+            @endforeach
+        </ul>
+        <p class="mt-6 max-w-xl leading-relaxed text-muted">Doporučené sestavy, ceny a rady pro pořadatele.</p>
     </section>
 
     {{-- Category tiles --}}
