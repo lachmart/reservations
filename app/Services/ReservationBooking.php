@@ -27,7 +27,7 @@ use InvalidArgumentException;
 class ReservationBooking
 {
     /** Event types offered in the cart and the enquiry form. */
-    public const EVENT_TYPES = ['Svatba', 'Oslava / narozeniny', 'Ples', 'Firemní akce', 'Koncert', 'Festival', 'Divadlo', 'Konference', 'Jiné'];
+    public const EVENT_TYPES = ['Svatba', 'Oslava / narozeniny', 'Ples', 'Firemní akce', 'Koncert', 'Festival', 'Divadlo', 'Konference', 'Sportovní akce', 'Jiné'];
 
     /**
      * Who is booking: a name plus at least a phone or an e-mail.

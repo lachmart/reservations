@@ -183,6 +183,41 @@ class SetsDeliveryLandingTest extends TestCase
             ->assertSee(url('pronajem-reproduktoru-olomouc'));
     }
 
+    public function test_home_links_to_team_references_and_ball_enquiry(): void
+    {
+        $this->seedCatalog();
+        $this->runSetsMigration();
+        $url = url('ozvuceni-plesu');
+
+        $this->get('/')->assertOk()
+            ->assertSee('id="reference"', false)
+            ->assertSee('Festival Cimbálové')
+            ->assertSee('Spolupráce s GroundSoundem')
+            ->assertSee('id="o-nas"', false)
+            ->assertSee('Martin, Radim a Kamil')
+            ->assertSee('Plesy a společenské akce')
+            ->assertSee($url);
+        $this->get('/sitemap.xml')->assertOk()->assertSee($url);
+        $this->get($url)->assertOk()
+            ->assertSee('Set DJ párty')
+            ->assertSee('value="Ples" selected', false)
+            ->assertSee('maturitní ples pro 250 hostů');
+    }
+
+    public function test_sports_page_links_to_equipment_and_prefills_the_enquiry(): void
+    {
+        $this->seedCatalog();
+        $url = url('ozvuceni-sportovnich-akci');
+
+        $this->get('/')->assertOk()->assertSee('Komentář závodu')->assertSee($url);
+        $this->get('/sitemap.xml')->assertOk()->assertSee($url);
+        $this->get($url)->assertOk()
+            ->assertSee('Velká cena Mohelnice Truck Trial')
+            ->assertSee('Sennheiser XSW 2-835 B')
+            ->assertSee('value="Sportovní akce" selected', false)
+            ->assertSee('běžecký závod');
+    }
+
     public function test_ceremony_set_reuses_the_old_bundle_and_swaps_its_contents(): void
     {
         $this->seedCatalog();

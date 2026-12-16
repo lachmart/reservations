@@ -46,9 +46,7 @@ class HomeController extends Controller
         });
         $moreCategories = $moreCategories->values();
 
-        $productCount = Product::available()->count();
-
-        return view('home', compact('sets', 'categories', 'moreCategories', 'productCount'));
+        return view('home', compact('sets', 'categories', 'moreCategories'));
     }
 
     /**

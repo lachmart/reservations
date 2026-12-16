@@ -20,41 +20,31 @@
     {{-- Hero: a night stage seen from the sound desk. Dark in both themes. --}}
     <section class="relative isolate overflow-hidden" style="background:var(--stage);color:var(--stage-ink)">
         <div class="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[60%]">
-            <img src="/images/akce/sal-1280.webp"
-                 srcset="/images/akce/sal-800.webp 800w, /images/akce/sal-1280.webp 1279w"
+            <img src="/images/akce/zvukar-1280.webp"
+                 srcset="/images/akce/zvukar-800.webp 800w, /images/akce/zvukar-1280.webp 1280w"
                  sizes="(min-width: 1024px) 60vw, 100vw"
-                 width="1279" height="963" fetchpriority="high"
-                 alt="Zaplněný sál při koncertu, v popředí zvukařský pult a světla na pódiu"
-                 class="absolute inset-0 size-full object-cover object-[50%_60%]">
+                 width="1280" height="964" fetchpriority="high"
+                 alt="Zvukař u mixážního pultu před modře nasvíceným pódiem"
+                 class="absolute inset-0 size-full object-cover object-[65%_35%]">
             {{-- Fades the photo into the stage colour: down on phones, to the left on desktop. --}}
             <div class="absolute inset-0 lg:hidden" style="background:linear-gradient(to bottom, transparent 55%, var(--stage))"></div>
             <div class="absolute inset-0 hidden lg:block" style="background:linear-gradient(to right, var(--stage) 0%, color-mix(in oklab, var(--stage) 55%, transparent) 30%, transparent 62%)"></div>
         </div>
 
         <div class="wrap relative pb-12 pt-2 sm:pb-16 lg:pb-0 lg:pt-0">
-            <div class="lg:flex lg:min-h-[min(38rem,calc(100svh-7.5rem))] lg:max-w-[34rem] lg:flex-col lg:justify-center lg:py-20 xl:max-w-[38rem]">
-                <div class="kicker" style="color:var(--accent)">Půjčovna zvuku a světel · Olomouc</div>
+            <div class="lg:flex lg:min-h-[min(34rem,calc(100svh-4rem))] lg:max-w-[34rem] lg:flex-col lg:justify-center lg:py-20 xl:max-w-[38rem]">
+                <div class="kicker" style="color:var(--accent)">Olomouc a okolí</div>
                 <h1 class="mt-4 text-[clamp(2.5rem,1.4rem+3.4vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.02em]" style="color:var(--stage-ink)">
-                    Pronájem ozvučení a&nbsp;světel pro vaši akci v&nbsp;Olomouci.
+                    Pronájem ozvučení a&nbsp;světel
                 </h1>
                 <p class="mt-5 max-w-[34rem] text-lg leading-relaxed" style="color:var(--stage-muted)">
-                    Reproboxy, mixpulty, mikrofony, světla i pódiovou techniku půjčujeme na svatby, koncerty, plesy i firemní akce. Vyberte techniku a termín a rezervujte online, nebo nám napište a sestavu navrhneme za vás.
+                    Techniku na svatbu, koncert nebo firemní akci si můžete půjčit samostatně. Zajistíme i dopravu, zapojení a obsluhu po celou dobu akce.
                 </p>
-                <div class="mt-8 flex flex-wrap gap-3">
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <a href="{{ route('products.index') }}" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>
-                    <a href="#poptavka" class="btn-stage px-6 py-3 text-base">Nezávazná poptávka</a>
+                    <a href="#poptavka" class="btn-stage px-6 py-3 text-base">Poptat zajištění akce</a>
                 </div>
             </div>
-        </div>
-
-        {{-- Plain facts instead of big numbers. --}}
-        <div class="relative border-t" style="border-color:var(--stage-line);background:color-mix(in oklab, var(--stage) 92%, black)">
-            <ul class="wrap flex flex-wrap gap-x-8 gap-y-2 py-4 text-sm" style="color:var(--stage-muted)">
-                <li><strong class="font-semibold" style="color:var(--stage-ink)">{{ $productCount }} položek</strong> skladem v Olomouci</li>
-                <li>Akce až pro <strong class="font-semibold" style="color:var(--stage-ink)">600 lidí</strong></li>
-                <li>Dovoz po Olomouci za <strong class="font-semibold" style="color:var(--stage-ink)">{{ number_format(config('contact.delivery_zones.olomouc.price'), 0, ',', ' ') }} Kč</strong></li>
-                <li>Faktura na firmu</li>
-            </ul>
         </div>
     </section>
 
@@ -62,16 +52,16 @@
     <section class="wrap pb-6 pt-16 sm:pt-20">
         <div class="grid gap-10 lg:grid-cols-12">
             <div class="lg:col-span-4">
-                <h2 class="text-display-lg font-extrabold text-ink">Na jakou akci?</h2>
-                <p class="mt-4 max-w-sm leading-relaxed text-muted">Hotové sestavy, ceny a rady pro akce, na které půjčujeme nejčastěji.</p>
+                <h2 class="text-display-lg font-extrabold text-ink">Jak vybrat techniku</h2>
+                <p class="mt-4 max-w-sm leading-relaxed text-muted">Doporučené sestavy, ceny a rady pro pořadatele.</p>
             </div>
             <ul class="grid gap-x-12 sm:grid-cols-2 lg:col-span-8">
                 @foreach(config('landing.pages', []) as $__slug => $__page)
-                    <li class="border-b border-line first:border-t sm:[&:nth-child(2)]:border-t">
+                    <li class="border-b border-line first:border-t sm:[&:nth-child(2)]:border-t sm:[&:last-child:nth-child(odd)]:col-span-2">
                         <a href="{{ url($__slug) }}" class="group flex items-start justify-between gap-6 py-6">
                             <span>
                                 <span class="block font-display text-2xl font-extrabold text-ink transition-colors group-hover:text-accent-ink dark:group-hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</span>
-                                <span class="mt-2 block max-w-xs leading-relaxed text-muted">{{ $__page['teaser'] ?? '' }}</span>
+                                <span class="mt-2 block leading-relaxed text-muted">{{ $__page['teaser'] ?? '' }}</span>
                             </span>
                             <span class="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink transition-[transform,border-color,background-color] duration-200 ease-out-quart group-hover:translate-x-1 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink" aria-hidden="true">→</span>
                         </a>
@@ -158,18 +148,48 @@
         </section>
     @endif
 
-    {{-- How it works, next to a stage lit by our moving heads --}}
-    <section class="wrap py-16 sm:py-20">
-        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
-            <div class="relative aspect-[3/2] overflow-hidden rounded-xl lg:col-span-5" style="background:var(--stage)">
-                <img src="/images/akce/svetla-800.webp"
-                     srcset="/images/akce/svetla-800.webp 800w, /images/akce/svetla-1280.webp 1279w"
-                     sizes="(min-width: 1024px) 40vw, 100vw"
-                     width="1279" height="470" loading="lazy"
-                     alt="Paprsky pohyblivých hlav nad pódiem"
+    <section id="reference" class="wrap scroll-mt-16 py-14 sm:py-16">
+        <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
+            <div class="lg:col-span-6">
+                <h2 class="text-display-md font-extrabold text-ink">Reference</h2>
+                <div class="mt-6 divide-y divide-line border-t border-line">
+                    <div class="py-5">
+                        <h3 class="text-xl font-bold text-ink">Festival Cimbálové v Šumperku</h3>
+                        <p class="mt-2 leading-relaxed text-muted">Na festivalu jsme opakovaně zajišťovali kompletní technickou produkci. Součástí příprav bylo i rozmístění mikrofonů pro cimbál a další nástroje na pódiu.</p>
+                    </div>
+                    <div class="py-5">
+                        <h3 class="text-xl font-bold text-ink">Velká cena Mohelnice Truck Trial</h3>
+                        <p class="mt-2 leading-relaxed text-muted">V Mohelnických lomech jsme se podíleli na technickém zajištění několika ročníků závodů nákladních aut v terénu.</p>
+                    </div>
+                    <div class="pt-5">
+                        <h3 class="text-xl font-bold text-ink">Spolupráce s GroundSoundem</h3>
+                        <p class="mt-2 leading-relaxed text-muted">Naši technici pomáhají GroundSoundu s technickým zajištěním olomouckých akcí. Patří mezi ně Olomoucký majáles, Academia Film Olomouc (AFO), Vánoční náplavka a Led&amp;Fest Tržnice.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="relative aspect-[4/3] overflow-hidden rounded-xl lg:col-span-6" style="background:var(--stage)">
+                <img src="/images/akce/cimbalove-800.webp"
+                     srcset="/images/akce/cimbalove-800.webp 800w, /images/akce/cimbalove-1280.webp 1280w"
+                     sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
+                     width="1280" height="964" loading="lazy"
+                     alt="Pódium s mikrofony a reproduktory připravené na festival Cimbálové"
                      class="absolute inset-0 size-full object-cover">
             </div>
-            <div class="lg:col-span-7">
+        </div>
+    </section>
+
+    {{-- How it works --}}
+    <section class="border-t border-line">
+        <div class="wrap grid items-center gap-10 py-14 lg:grid-cols-12 lg:gap-16">
+            <div class="lg:col-span-6">
+                <img src="/images/akce/podium-800.webp"
+                     srcset="/images/akce/podium-800.webp 800w, /images/akce/podium-1280.webp 1279w"
+                     sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
+                     width="1279" height="512" loading="lazy"
+                     alt="Kapela na pódiu v paprscích pohyblivých hlav"
+                     class="w-full rounded-xl">
+            </div>
+            <div class="lg:col-span-6">
                 <h2 class="text-display-md font-extrabold text-ink">Jak to probíhá</h2>
                 <ol class="mt-6 divide-y divide-line border-y border-line">
                     @foreach([
@@ -190,16 +210,18 @@
         </div>
     </section>
 
-    {{-- Events + area served: plain text that matches how people search --}}
     <section class="border-t border-line">
         <div class="wrap grid gap-10 py-16 lg:grid-cols-2">
-            <div>
-                <h2 class="text-display-md font-extrabold text-ink">Ozvučení a&nbsp;osvětlení na každou akci</h2>
+            <div id="o-nas" class="scroll-mt-24">
+                <h2 class="text-display-md font-extrabold text-ink">O nás</h2>
                 <p class="mt-4 max-w-xl leading-relaxed text-muted">
-                    Ať chystáte svatbu, narozeninovou oslavu, ples, firemní večírek, koncert nebo festival, půjčíme vám techniku, která na akci opravdu stačí. Reproboxy, mixpulty, mikrofony, světla, výrobníky mlhy, truss i elektro rozvody máme skladem v Olomouci.
+                    Za půjčovnou Maraka rental stojíme tři – Martin, Radim a Kamil. V Olomouci půjčujeme zvukovou a světelnou techniku a už řadu let se staráme o technické zajištění koncertů, festivalů a společenských akcí.
+                </p>
+                <p class="mt-4 max-w-xl leading-relaxed text-muted">
+                    Při výběru techniky nás zajímá, kde se akce koná, kolik lidí přijde a co je na programu. Pokud už máte část vybavení v sále nebo si ho přiveze kapela, navrhneme, co doplnit.
                 </p>
                 <p class="mt-6 text-sm text-muted">
-                    Působíme v Olomouci a okolí: {{ implode(', ', array_slice(config('seo.area_served'), 1, -1)) }} a celý Olomoucký kraj.
+                    Z Olomouce vyjíždíme do celého Olomouckého kraje.
                 </p>
             </div>
             <div>

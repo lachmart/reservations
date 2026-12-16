@@ -60,17 +60,17 @@
                         <select name="event_type" class="field mt-1">
                             <option value="">Vyberte…</option>
                             @foreach(\App\Services\ReservationBooking::EVENT_TYPES as $t)
-                                <option value="{{ $t }}" @selected(old('event_type') === $t)>{{ $t }}</option>
+                                <option value="{{ $t }}" @selected(old('event_type', $page['event_type'] ?? null) === $t)>{{ $t }}</option>
                             @endforeach
                         </select>
                     </label>
                     <label class="block sm:col-span-2">
                         <span class="text-sm font-semibold text-ink">Místo akce</span>
-                        <input type="text" name="event_place" value="{{ old('event_place') }}" maxlength="255" class="field mt-1" placeholder="Obec, případně název sálu">
+                        <input type="text" name="event_place" value="{{ old('event_place') }}" maxlength="255" class="field mt-1" placeholder="Obec, případně název místa">
                     </label>
                     <label class="block sm:col-span-2">
                         <span class="text-sm font-semibold text-ink">Co potřebujete? *</span>
-                        <textarea name="message" rows="4" required maxlength="3000" class="field mt-1" placeholder="Např. svatba pro 120 hostů v sále, ozvučení pro DJ a proslovy, pár světel na parket.">{{ old('message') }}</textarea>
+                        <textarea name="message" rows="4" required maxlength="3000" class="field mt-1" placeholder="{{ $page['message_placeholder'] ?? 'Např. svatba pro 120 hostů v sále, ozvučení pro DJ a proslovy, pár světel na parket.' }}">{{ old('message') }}</textarea>
                     </label>
                     <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
                         <button type="submit" class="btn-primary px-6">Odeslat poptávku</button>
