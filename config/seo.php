@@ -72,8 +72,8 @@ return [
         'mixpulty' => [
             'title' => 'Pronájem mixpultů Olomouc — Allen&Heath SQ5, CQ-20B, XR18 | Maraka rental',
             'h1' => 'Pronájem mixpultů',
-            'meta_description' => 'Digitální mixpulty Allen&Heath SQ5 a CQ-20B, XR18 ovládaný z tabletu, malý ZEDi-8 a stagebox k pronájmu. Pro kapely, konference i proslovy v Olomouci.',
-            'intro' => 'Od malého ZEDi-8 na proslovy po digitální SQ5 pro kapelu. CQ-20B a XR18 ovládáte z tabletu nebo notebooku a se stageboxem povede od pódia k mixpultu jediný kabel.',
+            'meta_description' => 'Digitální mixpulty Allen&Heath SQ5 se stageboxem a CQ-20B, XR18 ovládaný z tabletu a malý ZEDi-8 k pronájmu. Pro kapely, konference i proslovy v Olomouci.',
+            'intro' => 'Od malého ZEDi-8 na proslovy po digitální SQ5 pro kapelu. CQ-20B a XR18 ovládáte z tabletu nebo notebooku. K SQ5 půjčujeme i stagebox, takže od pódia k mixpultu vede jediný kabel.',
         ],
         'mikrofony' => [
             'title' => 'Pronájem mikrofonů Olomouc — Shure, Sennheiser, bezdrátové | Maraka rental',

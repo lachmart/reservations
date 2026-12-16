@@ -41,7 +41,7 @@ return [
                 ['Potřebuju na svatbu subwoofer?', 'Na obřad a proslovy ne. Když se tančí na kapelu nebo DJ, ano: bez subwooferu chybí basy a hudba zní ploše. Set Živá kapela má dva subwoofery v ceně, k setu DJ párty vám ho na přání doplníme za příplatek.'],
                 ['Kolik stojí ozvučení svatby?', 'Set Svatební obřad (dva reproduktory na baterii, dva klopové a jeden drátový mikrofon) stojí 1 300 Kč za den a zásuvku nepotřebuje. Set Proslovy a hudba (reproduktor, bezdrátový mikrofon a malý mixpult) stojí 950 Kč za den a potřebuje zásuvku 230 V. Set DJ párty (dva reproduktory, mixpult a dvě světla, bez subwooferu) stojí 1 390 Kč a Set Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult a osm LED světel) 6 390 Kč za den. K tomu dovoz a odvoz: v Olomouci 600 Kč, do 25 km 1 000 Kč. Instalaci a obsluhu naceníme zvlášť.'],
                 ['Jak dlouho dopředu rezervovat?', 'Svatební sobota v sezóně bývá obsazená i rok dopředu. Termín si můžete zarezervovat online hned, jakmile znáte datum.'],
-                ['Zapojíte techniku i venku, třeba na zahradě?', 'Ano. Set Svatební obřad hraje na baterii, takže zásuvku nepotřebuje. Ostatní sety (proslovy, DJ i kapela) potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače přivezeme.'],
+                ['Zapojíte techniku i venku, třeba na zahradě?', 'Ano. Set Svatební obřad hraje na baterii, takže zásuvku nepotřebuje. Ostatní sety (proslovy, DJ i kapela) potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače máme.'],
             ],
         ],
 
@@ -58,7 +58,7 @@ return [
             'sets' => ['set-ziva-kapela', 'set-velky-zvuk-nexo', 'set-mixpult-sq5-stagebox'],
             'sections' => [
                 ['Kompletní zvuk a světla', 'Set Živá kapela má dva reproduktory Nexo PS10, dva subwoofery, rack se zesilovači, digitální mixpult Allen&Heath CQ-20B, bezdrátový mikrofon, šest LED světel Cameo a dva reflektory Varytec na stativech. Pokryje sál zhruba do 200 lidí. Máte vlastní mixpult? Půjčíme i jen reproduktory.'],
-                ['Mixpult a stagebox', 'Na větší sestavy půjčujeme digitální mixpulty Allen&Heath SQ5 a CQ-20B, kompaktní XR18, který ovládáte z tabletu, a stagebox, díky kterému vede od pódia k mixpultu jen jeden kabel.'],
+                ['Mixpult a stagebox', 'Na větší sestavy půjčujeme digitální mixpulty Allen&Heath SQ5 a CQ-20B a kompaktní XR18, který ovládáte z tabletu. K SQ5 máme i stagebox, díky kterému vede od pódia k mixpultu jen jeden kabel.'],
                 ['Mikrofony na zpěv a bicí', 'Na zpěv sE Electronics V7 a Shure SM58, na kytary a virbl SM57, na kopák Audix D6 a další mikrofony na bicí. K nim stojany a XLR kabely v různých délkách.'],
                 ['Kolik výkonu potřebujete', 'Kapele bez bicích, která hraje zhruba pro 100 lidí, stačí dva aktivní reproduktory. Do sálu až pro 250 lidí stačí dva reproduktory dB Technologies Opera Reevo 212. Na koncert venku až pro 600 lidí je set Velký zvuk Nexo. Nevíte si rady? Napište nám a sestavu navrhneme.'],
             ],
