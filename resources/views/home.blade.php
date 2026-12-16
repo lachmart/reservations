@@ -17,15 +17,16 @@
 @endpush
 
 @section('full')
-    {{-- Hero: a live band and dance floor. Dark in both themes. --}}
+    {{-- Hero: our crew at the sound and light desks during a live gig, the
+         band and crowd beyond. Dark in both themes. --}}
     <section class="relative isolate overflow-hidden" style="background:var(--stage);color:var(--stage-ink)">
         <div class="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[60%]">
-            <img src="/images/akce/parket-1280.webp"
-                 srcset="/images/akce/parket-800.webp 800w, /images/akce/parket-1280.webp 1280w"
+            <img src="/images/akce/mixpult-1280.webp"
+                 srcset="/images/akce/mixpult-800.webp 800w, /images/akce/mixpult-1280.webp 1280w"
                  sizes="(min-width: 1024px) 60vw, 100vw"
-                 width="1280" height="964" fetchpriority="high"
-                 alt="Tanečníci před kapelou v modrobílých paprscích pódiových světel"
-                 class="absolute inset-0 size-full object-cover object-[50%_62%]">
+                 width="1280" height="960" fetchpriority="high"
+                 alt="Zvukař a osvětlovač u mixážních pultů během koncertu, před nimi publikum a kapela v modrých paprscích světel"
+                 class="absolute inset-0 size-full object-cover object-[50%_45%]">
             {{-- Fades the photo into the stage colour: down on phones, to the left on desktop. --}}
             <div class="absolute inset-0 lg:hidden" style="background:linear-gradient(to bottom, transparent 68%, var(--stage))"></div>
             <div class="absolute inset-0 hidden lg:block" style="background:linear-gradient(to right, var(--stage) 0%, color-mix(in oklab, var(--stage) 70%, transparent) 23%, transparent 48%)"></div>
@@ -178,11 +179,11 @@
     <section class="border-t border-line">
         <div class="wrap grid items-center gap-10 py-14 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-6">
-                <img src="/images/akce/podium-800.webp"
-                     srcset="/images/akce/podium-800.webp 800w, /images/akce/podium-1280.webp 1279w"
+                <img src="/images/akce/svetla-800.webp"
+                     srcset="/images/akce/svetla-800.webp 800w, /images/akce/svetla-1280.webp 1280w"
                      sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
-                     width="1279" height="512" loading="lazy"
-                     alt="Kapela na pódiu v paprscích pohyblivých hlav"
+                     width="1280" height="960" loading="lazy"
+                     alt="Pódium s trusy, pohyblivými hlavami a LED lištami v teplých paprscích světel"
                      class="w-full rounded-xl">
             </div>
             <div class="lg:col-span-6">
