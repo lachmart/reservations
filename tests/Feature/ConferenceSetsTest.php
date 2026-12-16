@@ -126,9 +126,10 @@ class ConferenceSetsTest extends TestCase
 
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
 
-        // The homepage's "Na jakou akci?" rows link to it.
+        // The homepage's "Jak vybrat techniku" rows link to it, by name only.
         $this->get('/')->assertOk()
             ->assertSee('href="'.$url.'" class="group', false)
-            ->assertSee('Bezdrátové mikrofony pro řečníky a sál nasvícený ve firemních barvách.');
+            ->assertSee('Firemní akce a konference')
+            ->assertDontSee('Bezdrátové mikrofony pro řečníky a sál nasvícený ve firemních barvách.');
     }
 }

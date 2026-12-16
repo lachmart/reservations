@@ -214,7 +214,7 @@ class SetsDeliveryLandingTest extends TestCase
         $this->seedCatalog();
         $url = url('ozvuceni-sportovnich-akci');
 
-        $this->get('/')->assertOk()->assertSee('Komentář závodu')->assertSee($url);
+        $this->get('/')->assertOk()->assertSee('Sportovní akce')->assertSee($url);
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
         $this->get($url)->assertOk()
             ->assertSee('Velká cena Mohelnice Truck Trial')

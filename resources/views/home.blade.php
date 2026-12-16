@@ -38,7 +38,7 @@
                     Pronájem ozvučení a&nbsp;světel v&nbsp;Olomouci
                 </h1>
                 <p class="mt-5 max-w-[34rem] text-lg leading-relaxed" style="color:var(--stage-muted)">
-                    Techniku na svatbu, koncert nebo firemní akci si můžete půjčit samostatně. Zajistíme i dopravu, zapojení a obsluhu po celou dobu akce.
+                    Techniku na svatbu, koncert nebo firemní akci si můžete půjčit a zapojit sami. Když budete chtít, dovezeme ji, zapojíme a postaráme se o ni po celou dobu akce.
                 </p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <a href="{{ route('products.index') }}" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>
@@ -58,12 +58,9 @@
             <ul class="grid gap-x-12 sm:grid-cols-2 lg:col-span-8">
                 @foreach(config('landing.pages', []) as $__slug => $__page)
                     <li class="border-b border-line first:border-t sm:[&:nth-child(2)]:border-t sm:[&:last-child:nth-child(odd)]:col-span-2">
-                        <a href="{{ url($__slug) }}" class="group flex items-start justify-between gap-6 py-6">
-                            <span>
-                                <span class="block font-display text-2xl font-extrabold text-ink transition-colors group-hover:text-accent-ink dark:group-hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</span>
-                                <span class="mt-2 block leading-relaxed text-muted">{{ $__page['teaser'] ?? '' }}</span>
-                            </span>
-                            <span class="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink transition-[transform,border-color,background-color] duration-200 ease-out-quart group-hover:translate-x-1 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink" aria-hidden="true">→</span>
+                        <a href="{{ url($__slug) }}" class="group flex items-center justify-between gap-6 py-6">
+                            <span class="font-display text-2xl font-extrabold text-ink transition-colors group-hover:text-accent-ink dark:group-hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</span>
+                            <span class="grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink transition-[transform,border-color,background-color] duration-200 ease-out-quart group-hover:translate-x-1 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink" aria-hidden="true">→</span>
                         </a>
                     </li>
                 @endforeach
