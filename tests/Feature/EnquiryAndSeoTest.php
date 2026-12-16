@@ -125,7 +125,7 @@ class EnquiryAndSeoTest extends TestCase
             ->assertOk()
             ->assertSee('<html lang="cs"', false)
             ->assertSee('<title>'.e(config('seo.home.title')).'</title>', false)
-            ->assertSee('Pronájem ozvučení a&nbsp;světel', false)
+            ->assertSee('Pronájem ozvučení a&nbsp;světel v&nbsp;Olomouci', false)
             ->assertSee('"@type":"FAQPage"', false)
             ->assertSee('id="poptavka"', false)
             ->assertSee('<a href="'.route('products.index').'" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>', false);

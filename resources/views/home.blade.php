@@ -33,9 +33,9 @@
 
         <div class="wrap relative pb-12 pt-2 sm:pb-16 lg:pb-0 lg:pt-0">
             <div class="lg:flex lg:min-h-[min(34rem,calc(100svh-4rem))] lg:max-w-[34rem] lg:flex-col lg:justify-center lg:py-20 xl:max-w-[38rem]">
-                <div class="kicker" style="color:var(--accent)">Olomouc a okolí</div>
+                <div class="kicker" style="color:var(--accent)">Půjčovna zvuku a světel</div>
                 <h1 class="mt-4 text-[clamp(2.5rem,1.4rem+3.4vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.02em]" style="color:var(--stage-ink)">
-                    Pronájem ozvučení a&nbsp;světel
+                    Pronájem ozvučení a&nbsp;světel v&nbsp;Olomouci
                 </h1>
                 <p class="mt-5 max-w-[34rem] text-lg leading-relaxed" style="color:var(--stage-muted)">
                     Techniku na svatbu, koncert nebo firemní akci si můžete půjčit samostatně. Zajistíme i dopravu, zapojení a obsluhu po celou dobu akce.
