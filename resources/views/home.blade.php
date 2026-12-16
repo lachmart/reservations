@@ -148,51 +148,34 @@
         </section>
     @endif
 
-    <section id="reference" class="wrap scroll-mt-16 py-14 sm:py-16">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-            <h2 class="text-display-md font-extrabold text-ink">Reference</h2>
-            <a href="https://www.facebook.com/marakarental" class="font-semibold text-accent-ink underline decoration-1 underline-offset-4 hover:decoration-2 dark:text-accent">Další akce a fotky na Facebooku <span aria-hidden="true">↗</span></a>
+    <section id="reference" class="wrap grid scroll-mt-16 gap-x-16 gap-y-8 py-14 sm:py-16 lg:grid-cols-[1fr_2fr] lg:grid-rows-[auto_1fr] lg:items-start">
+        <div>
+            <h2 class="text-display-lg font-extrabold text-ink">Vybrané reference</h2>
+            <p class="mt-4 max-w-xl leading-relaxed text-muted">Vedle těchto veřejných akcí zajišťujeme zvuk a světla také na svatbách, rodinných oslavách a firemních večírcích.</p>
+            <a href="https://www.facebook.com/marakarental" class="mt-4 inline-block font-semibold text-accent-ink underline underline-offset-4 hover:decoration-2 dark:text-accent">Další ukázky naší práce na Facebooku <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:gap-x-16">
-            <article>
-                <img src="/images/akce/mladec-800.webp"
-                     srcset="/images/akce/mladec-800.webp 800w, /images/akce/mladec-1280.webp 1280w"
-                     sizes="(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"
-                     width="1280" height="965" loading="lazy"
-                     alt="Kapela na venkovním pódiu v Mladči, barevné paprsky nad tanečníky"
-                     class="aspect-[2/1] w-full rounded-xl object-cover object-[50%_30%]">
-                <h3 class="mt-5 text-xl font-bold text-ink">Oslavy v Mladči</h3>
-                <p class="mt-2 leading-relaxed text-muted">Každý rok zajišťujeme zvuk a světla pro oslavy v Mladči. Dne 25. července 2026 tu místní sbor dobrovolných hasičů oslavil 140 let od založení.</p>
-            </article>
-            <article>
-                <img src="/images/akce/cimbalove-800.webp"
-                     srcset="/images/akce/cimbalove-800.webp 800w, /images/akce/cimbalove-1280.webp 1280w"
-                     sizes="(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"
-                     width="1280" height="964" loading="lazy"
-                     alt="Pódium s mikrofony a reproduktory připravené na festival Cimbálové"
-                     class="aspect-[2/1] w-full rounded-xl object-cover object-[50%_35%]">
-                <h3 class="mt-5 text-xl font-bold text-ink">Festival Cimbálové v Šumperku</h3>
-                <p class="mt-2 leading-relaxed text-muted">Pro šumperský festival Cimbálové jsme opakovaně zajišťovali kompletní technickou produkci. Na fotografii je pódium připravené před vystoupením.</p>
-            </article>
+        <ul class="divide-y divide-line border-y border-line lg:col-start-2 lg:row-span-2 lg:row-start-1">
             @foreach([
-                ['Městský ples ve Velké Bystřici', 'V lednu 2025 jsme už podruhé zajistili technickou produkci městského plesu.'],
-                ['Skautský ples v Olomouci', 'Ve Slovanském domě jsme zajistili zvuk a světla pro kapelu S Band Kamila Stratila ml. i pro navazující večerní program.'],
-                ['El Cachivache Quinteto v Olomouci', 'V Domě u parku jsme ozvučili a nasvítili večer argentinského tanga s kapelou z Buenos Aires.'],
-                ['Olše Fest v Července', 'Pro první ročník festivalu jsme zajistili osvětlení pódia.'],
-                ['Velká cena Mohelnice Truck Trial', 'Při závodech nákladních aut v terénu jsme opakovaně ozvučili celý areál Mohelnických lomů.'],
-                ['100 let SK Loštice', 'Při oslavách stého výročí založení fotbalového klubu jsme pomohli s technickým zajištěním večerního kulturního programu.'],
-                ['ZUŠ Open v Mohelnici', 'Pro mohelnickou část festivalu ZUŠ Open jsme dodali zvukovou techniku.'],
-                ['SOŠka v Litovli', 'V areálu Střední odborné školy Litovel jsme ozvučili vystoupení pěti interpretů.'],
+                ['Festival Cimbálové v Šumperku', 'Kompletní technická produkce několika ročníků'],
+                ['Velká cena Mohelnice Truck Trial', 'Ozvučení celého areálu Mohelnických lomů'],
+                ['Oslavy v Mladči', 'Každoroční ozvučení a osvětlení, v roce 2026 při 140. výročí založení SDH'],
+                ['Olše Fest v Července', 'Osvětlení pódia na prvním ročníku festivalu'],
+                ['El Cachivache Quinteto', 'Zvuk a světla pro večer argentinského tanga v olomouckém Domě u parku'],
+                ['Městský ples ve Velké Bystřici', 'Technická produkce dvou ročníků plesu'],
+                ['Skautský ples v Olomouci', 'Zvuk a světla pro S Band a navazující program ve Slovanském domě'],
+                ['100 let SK Loštice', 'Spolupráce na technickém zajištění večerního programu'],
+                ['ZUŠ Open v Mohelnici', 'Zvuková technika pro festival'],
+                ['SOŠka v Litovli', 'Ozvučení pěti interpretů v areálu školy'],
             ] as [$event, $work])
-                <article class="border-t border-line pt-5">
-                    <h3 class="text-xl font-bold text-ink">{{ $event }}</h3>
-                    <p class="mt-2 leading-relaxed text-muted">{{ $work }}</p>
-                </article>
+                <li class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[5fr_6fr] sm:items-baseline">
+                    <span class="font-display text-lg font-bold leading-tight text-ink">{{ $event }}</span>
+                    <span class="leading-snug text-muted">{{ $work }}</span>
+                </li>
             @endforeach
-        </div>
-        <div class="mt-8 border-t border-line pt-5">
+        </ul>
+        <div class="lg:col-start-1 lg:row-start-2">
             <h3 class="text-xl font-bold text-ink">Spolupráce s GroundSoundem</h3>
-            <p class="mt-2 max-w-3xl leading-relaxed text-muted">Naši technici pomáhají GroundSoundu s technickým zajištěním olomouckých akcí. Patří mezi ně Olomoucký majáles, Academia Film Olomouc (AFO), Vánoční náplavka a Led&amp;Fest Tržnice.</p>
+            <p class="mt-2 max-w-xl leading-relaxed text-muted">Pomáháme GroundSoundu s technickým zajištěním akcí v Olomouci. Patří mezi ně Olomoucký majáles, Academia Film Olomouc (AFO), Vánoční náplavka a Led&amp;Fest Tržnice.</p>
         </div>
     </section>
 
@@ -233,10 +216,10 @@
             <div id="o-nas" class="scroll-mt-24">
                 <h2 class="text-display-md font-extrabold text-ink">O nás</h2>
                 <p class="mt-4 max-w-xl leading-relaxed text-muted">
-                    Za půjčovnou Maraka rental stojíme tři – Martin, Radim a Kamil. Začínali jsme na tanečních zábavách po celém Konicku, kam jsme jezdili s kapelami Za 3 kačky a Detox Rock.
+                    Za půjčovnou Maraka rental stojíme tři – Martin, Radim a Kamil. Začínali jsme na tanečních zábavách po celém Konicku, kam jsme jezdili s kapelami Za 3 kačky, Detox Rock a No Idea.
                 </p>
                 <p class="mt-4 max-w-xl leading-relaxed text-muted">
-                    Postupně přibyly městské plesy, koncerty, festivaly a sportovní závody. Za ta léta jsme se postarali také o řadu soukromých akcí, od rodinných oslav po svatby.
+                    Postupně přibyly městské plesy, koncerty, festivaly, sportovní akce a závody. Za ta léta jsme se postarali také o řadu soukromých akcí, od rodinných oslav po svatby.
                 </p>
                 <p class="mt-6 text-sm text-muted">
                     Dnes v Olomouci provozujeme vlastní půjčovnu a s technikou vyjíždíme do celého kraje.

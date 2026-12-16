@@ -196,10 +196,10 @@ class SetsDeliveryLandingTest extends TestCase
             ->assertSee('Městský ples ve Velké Bystřici')
             ->assertSee('Olše Fest v Července')
             ->assertSee('href="https://www.facebook.com/marakarental"', false)
-            ->assertSee('Spolupráce s GroundSoundem')
+            ->assertSee('Pomáháme GroundSoundu')
             ->assertSee('id="o-nas"', false)
             ->assertSee('Martin, Radim a Kamil')
-            ->assertSee('Za 3 kačky a Detox Rock')
+            ->assertSee('Za 3 kačky, Detox Rock a No Idea')
             ->assertSee('Plesy a společenské akce')
             ->assertSee($url);
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
