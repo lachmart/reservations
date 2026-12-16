@@ -30,7 +30,7 @@ return [
                 'AKG WMS40 Mini Dual',
                 'dB Technologies Opera 12',
                 'Subwoofer MT18',
-                'Fractal Lights 9x10W',
+                'Cameo Flat Pro 12 RGBWA',
                 'Cameo Thunderwash 600 RGBW',
                 'Chauvet Proffesional Amhaze Whisper 2000W',
                 'Allen&Heath ZEDi-8',
@@ -53,7 +53,7 @@ return [
             'sets_heading' => 'Hotové sety pro kapelu',
             'sets' => ['set-ziva-kapela', 'set-velky-zvuk-nexo', 'set-mixpult-sq5-stagebox'],
             'sections' => [
-                ['Kompletní zvuk a světla', 'Set Živá kapela má dva topy Nexo PS10, dva subwoofery, zesilovačový rack, digitální mixpult Allen&Heath CQ-20B, bezdrátový mikrofon, šest LED světel Fractal a dva reflektory Varytec na stativech. Pokryje sál nebo stan zhruba do 200 lidí. Máte vlastní mixpult? Půjčíme i jen reproduktory.'],
+                ['Kompletní zvuk a světla', 'Set Živá kapela má dva topy Nexo PS10, dva subwoofery, zesilovačový rack, digitální mixpult Allen&Heath CQ-20B, bezdrátový mikrofon, šest LED světel Cameo a dva reflektory Varytec na stativech. Pokryje sál nebo stan zhruba do 200 lidí. Máte vlastní mixpult? Půjčíme i jen reproduktory.'],
                 ['Mixpult a stagebox', 'Na větší sestavy půjčujeme digitální mixpulty Allen&Heath SQ5 a CQ-20B, kompaktní XR18 ovládané z tabletu a stagebox, aby od pódia vedl jen jeden kabel.'],
                 ['Mikrofony na zpěv a bicí', 'Shure SM58 a Beta58 na zpěv, SM57 na kytary a virbl, Audix D6 na kopák a další mikrofony na bicí. Stojany a XLR kabely v různých délkách.'],
                 ['Kolik výkonu potřebujete', 'Do zhruba 100 lidí bez bicích stačí dvě aktivní bedny. Kapela s bicími v sále pro 150 až 250 lidí potřebuje dva topy a dva subwoofery. Na větší akci nám napište, sestavu navrhneme.'],

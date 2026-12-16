@@ -322,6 +322,50 @@ class SetsDeliveryLandingTest extends TestCase
         $this->get('/products/gravity-sp-5322-b')->assertStatus(301)->assertRedirect('/products/konigmeyer-213');
     }
 
+    public function test_fractal_pars_are_renamed_to_cameo_flat_pro_12_and_sets_keep_them(): void
+    {
+        $this->seedCatalog();
+        $this->runSetsMigration();
+        (require database_path('migrations/2026_11_22_000002_band_set_uses_ps10.php'))->up();
+        (require database_path('migrations/2026_11_26_000002_band_set_adds_mixer_mic_and_lights.php'))->up();
+        (require database_path('migrations/2026_11_26_000004_band_set_gets_more_lights.php'))->up();
+        (require database_path('migrations/2026_11_26_000006_band_set_becomes_ziva_kapela.php'))->up();
+        (require database_path('migrations/2026_11_26_000005_zedi8_replaces_zed6_and_dj_set_update.php'))->up();
+        (require database_path('migrations/2026_11_27_000000_add_product_ports.php'))->up();
+        $id = Product::where('name', 'Fractal Lights 9x10W')->value('id');
+        Product::whereKey($id)->update(['price_per_day' => 0]);
+
+        $migration = require database_path('migrations/2026_12_16_000000_cameo_flat_pro_12_replaces_fractal.php');
+        $migration->up();
+        $migration->up();
+
+        $light = Product::find($id);
+        $this->assertSame(['Cameo Flat Pro 12 RGBWA', 'cameo-flat-pro-12-rgbwa'], [$light->name, $light->slug]);
+        $this->assertSame([200.0, 8], [(float) $light->price_per_day, (int) $light->stock]);
+        $this->assertStringContainsString('12 × 10 W RGBWA', $light->description);
+        $this->get('/products/fractal-lights-9x10w')->assertStatus(301)->assertRedirect('/products/cameo-flat-pro-12-rgbwa');
+
+        $ports = $light->ports->map(fn ($port) => $port->name.' '.$port->gender->value)->sort()->values()->all();
+        $this->assertSame([
+            'XLR 3pin female', 'XLR 3pin male', 'XLR 5pin female', 'XLR 5pin male',
+            'powerCON vstup (modrý) male', 'powerCON výstup (šedý) male',
+        ], $ports);
+
+        $band = Product::where('slug', 'set-ziva-kapela')->firstOrFail();
+        $this->assertSame(6, (int) $band->bundleItems->firstWhere('id', $id)->pivot->amount);
+        $this->assertSame(6390.0, (float) $band->price_per_day);
+        $this->assertStringContainsString('šest LED světel Cameo a dva reflektory Varytec', $band->description);
+        $this->assertStringNotContainsString('Fractal', $band->description);
+        $djMigration = require database_path('migrations/2026_12_16_000001_dj_set_names_cameo_lights.php');
+        $djMigration->up();
+        $djMigration->up();
+        $dj = Product::where('slug', 'set-dj-party')->firstOrFail();
+        $this->assertSame(2, (int) $dj->bundleItems->firstWhere('id', $id)->pivot->amount);
+        $this->assertStringContainsString('mixpult Allen&Heath ZEDi-8 a dvě LED světla Cameo, včetně kabelů', $dj->description);
+
+        $this->get('/ozvuceni-svatby-olomouc')->assertOk()->assertSee('Cameo Flat Pro 12 RGBWA');
+    }
+
     public function test_ceremony_set_swaps_the_akg_for_dji_lavaliers_and_a_wired_mic(): void
     {
         $this->seedCatalog();
