@@ -172,7 +172,7 @@
                     Ať chystáte svatbu, narozeninovou oslavu, ples, firemní večírek, koncert nebo festival, půjčíme vám techniku, která na akci opravdu stačí. Reproboxy, mixpulty, mikrofony, světla, výrobníky mlhy, truss i elektro rozvody máme skladem v Olomouci.
                 </p>
                 <ul class="mt-6 flex flex-wrap gap-2">
-                    @foreach(['Svatby' => 'ozvuceni-svatby-olomouc', 'Oslavy a narozeniny' => null, 'Plesy' => null, 'Firemní akce' => null, 'Koncerty' => 'ozvuceni-kapely', 'Festivaly' => null, 'Divadlo' => null, 'Konference' => null] as $event => $__link)
+                    @foreach(['Svatby' => 'ozvuceni-svatby-olomouc', 'Oslavy a narozeniny' => null, 'Plesy' => null, 'Firemní akce' => 'ozvuceni-firemnich-akci-a-konferenci', 'Koncerty' => 'ozvuceni-kapely', 'Festivaly' => null, 'Divadlo' => null, 'Konference' => 'ozvuceni-firemnich-akci-a-konferenci'] as $event => $__link)
                         @if($__link)
                             <li><a href="{{ url($__link) }}" class="chip hover:text-ink">{{ $event }} →</a></li>
                         @else
