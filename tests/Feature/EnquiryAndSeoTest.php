@@ -127,7 +127,19 @@ class EnquiryAndSeoTest extends TestCase
             ->assertSee('<title>'.e(config('seo.home.title')).'</title>', false)
             ->assertSee('Pronájem ozvučení a&nbsp;světel', false)
             ->assertSee('"@type":"FAQPage"', false)
-            ->assertSee('id="poptavka"', false);
+            ->assertSee('id="poptavka"', false)
+            ->assertSee('<a href="'.route('products.index').'" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>', false);
+    }
+
+    public function test_gear_rented_only_with_our_crew_is_mentioned_in_the_faq_and_the_enquiry_form(): void
+    {
+        $note = 'profesionální techniku, kterou na webu nenajdete';
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('"name":"Máte i techniku, která není na webu?"', false)
+            ->assertSee($note);
+        $this->get(route('products.index'))->assertOk()->assertSee($note);
     }
 
     public function test_category_page_uses_search_copy(): void

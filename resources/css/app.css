@@ -18,6 +18,11 @@
      Kept light in BOTH themes so every image reads as an intentional catalog tile. */
   --media: oklch(0.995 0.002 165);
   --media-line: oklch(0.9 0.008 170);
+  /* Stage: the homepage hero, a night stage in both themes (so not overridden in .dark). */
+  --stage: oklch(0.19 0.024 200);
+  --stage-ink: oklch(0.97 0.008 160);
+  --stage-muted: oklch(0.8 0.018 180);
+  --stage-line: oklch(0.38 0.026 195);
 }
 
 .dark {
@@ -69,6 +74,14 @@
     border: 1px solid var(--line);
   }
   .btn-secondary:hover { border-color: var(--accent); }
+  /* Outline button on the dark stage band. */
+  .btn-stage {
+    @apply btn;
+    color: var(--stage-ink);
+    border: 1px solid var(--stage-line);
+    --tw-ring-offset-color: var(--stage);
+  }
+  .btn-stage:hover { border-color: var(--accent); }
   .btn-ghost { @apply btn; color: var(--ink); }
   .btn-ghost:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); }
   .btn-danger { @apply btn; background: transparent; border: 1px solid var(--line); color: oklch(0.56 0.17 28); }

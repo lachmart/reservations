@@ -8,8 +8,12 @@
             <p class="mt-3 leading-relaxed text-muted">
                 Stačí datum, typ akce a přibližný počet hostů. Ozveme se s návrhem techniky a cenou, obvykle ještě týž den.
             </p>
+            <p class="mt-3 leading-relaxed text-muted">
+                Na větší akce máme i profesionální techniku, kterou na webu nenajdete. Půjčujeme ji jen s naší obsluhou a sestavu připravíme individuálně podle vaší akce.
+            </p>
             <p class="mt-4 text-sm text-muted">
                 Raději voláte? <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="font-semibold text-ink hover:text-accent-ink dark:hover:text-accent">{{ config('contact.phone') }}</a>
+                <br>Nebo napište na <a href="mailto:{{ config('contact.email') }}" class="font-semibold text-ink hover:text-accent-ink dark:hover:text-accent">{{ config('contact.email') }}</a>
             </p>
         </div>
 

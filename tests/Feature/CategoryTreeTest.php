@@ -87,7 +87,7 @@ class CategoryTreeTest extends TestCase
         $this->product('XR18 mixer', $this->mixpulty);
 
         $response = $this->get('/')->assertOk();
-        $tiles = $this->between($response, 'Co si u&nbsp;nás půjčíte', 'Oblíbená technika');
+        $tiles = $this->between($response, 'Co si u&nbsp;nás půjčíte', 'Jak to probíhá');
 
         $this->assertStringContainsString('3 položek', $tiles);
         $this->assertStringNotContainsString('category=mikrofony', $tiles);
@@ -174,10 +174,11 @@ class CategoryTreeTest extends TestCase
         // … and not again in the "Další" column.
         $this->assertSame(1, substr_count($menu, 'category=sety'));
 
-        // On the homepage Sety is the first tile, wide because there are three sections.
-        $tiles = $this->between($response, 'Co si u&nbsp;nás půjčíte', 'Oblíbená technika');
+        // On the homepage Sety is the first tile; Distro is not a main section, so
+        // it is a plain link under the tiles.
+        $tiles = $this->between($response, 'Co si u&nbsp;nás půjčíte', 'Jak to probíhá');
         $this->assertLessThan(strpos($tiles, 'category=zvuk'), strpos($tiles, 'category=sety'));
-        $this->assertMatchesRegularExpression('#category=sety"\s+class="[^"]*col-span-2#', $tiles);
+        $this->assertLessThan(strpos($tiles, 'category=distro'), strpos($tiles, 'Další technika'));
 
         $migration->down();
         $this->assertSame($zvuk->id, $sety->fresh()->parent_id);

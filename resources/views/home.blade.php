@@ -17,62 +17,67 @@
 @endpush
 
 @section('full')
-    {{-- Hero --}}
-    <section class="relative overflow-hidden border-b border-line">
-        <div class="wrap grid gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:items-center">
-            <div class="lg:col-span-7">
-                <div class="kicker">Půjčovna zvuku a světel · Olomouc</div>
-                <h1 class="mt-4 max-w-2xl text-display-xl font-extrabold text-ink">
-                    Pronájem ozvučení a&nbsp;světel<br class="hidden sm:block"> pro vaši <span class="text-brand">akci</span><br class="hidden sm:block"> v&nbsp;Olomouci.
+    {{-- Hero: a night stage seen from the sound desk. Dark in both themes. --}}
+    <section class="relative isolate overflow-hidden" style="background:var(--stage);color:var(--stage-ink)">
+        <div class="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[60%]">
+            <img src="/images/akce/sal-1280.webp"
+                 srcset="/images/akce/sal-800.webp 800w, /images/akce/sal-1280.webp 1279w"
+                 sizes="(min-width: 1024px) 60vw, 100vw"
+                 width="1279" height="963" fetchpriority="high"
+                 alt="Zaplněný sál při koncertu, v popředí zvukařský pult a světla na pódiu"
+                 class="absolute inset-0 size-full object-cover object-[50%_60%]">
+            {{-- Fades the photo into the stage colour: down on phones, to the left on desktop. --}}
+            <div class="absolute inset-0 lg:hidden" style="background:linear-gradient(to bottom, transparent 55%, var(--stage))"></div>
+            <div class="absolute inset-0 hidden lg:block" style="background:linear-gradient(to right, var(--stage) 0%, color-mix(in oklab, var(--stage) 55%, transparent) 30%, transparent 62%)"></div>
+        </div>
+
+        <div class="wrap relative pb-12 pt-2 sm:pb-16 lg:pb-0 lg:pt-0">
+            <div class="lg:flex lg:min-h-[min(38rem,calc(100svh-7.5rem))] lg:max-w-[34rem] lg:flex-col lg:justify-center lg:py-20 xl:max-w-[38rem]">
+                <div class="kicker" style="color:var(--accent)">Půjčovna zvuku a světel · Olomouc</div>
+                <h1 class="mt-4 text-[clamp(2.5rem,1.4rem+3.4vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.02em]" style="color:var(--stage-ink)">
+                    Pronájem ozvučení a&nbsp;světel pro vaši akci v&nbsp;Olomouci.
                 </h1>
-                <p class="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-                    Půjčujeme profesionální ozvučení, světla a pódiovou techniku na svatby, koncerty, plesy i firemní akce v Olomouci a okolí. Vyberte termín a rezervujte online, nebo nám pošlete poptávku a set sestavíme za vás.
+                <p class="mt-5 max-w-[34rem] text-lg leading-relaxed" style="color:var(--stage-muted)">
+                    Reproboxy, mixpulty, mikrofony, světla i pódiovou techniku půjčujeme na svatby, koncerty, plesy i firemní akce. Vyberte techniku a termín a rezervujte online, nebo nám napište a sestavu navrhneme za vás.
                 </p>
-
-                <div class="mt-8 max-w-2xl">
-                    @include('partials.term', ['variant' => 'hero', 'start' => session('cart.start_date'), 'end' => session('cart.end_date')])
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('products.index') }}" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>
+                    <a href="#poptavka" class="btn-stage px-6 py-3 text-base">Nezávazná poptávka</a>
                 </div>
-
-                <dl class="mt-10 flex flex-wrap gap-x-10 gap-y-4">
-                    <div>
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-faint">Položek k zapůjčení</dt>
-                        <dd class="font-display text-2xl font-extrabold text-ink">{{ $productCount }}+</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-faint">Akce až pro</dt>
-                        <dd class="font-display text-2xl font-extrabold text-ink">600 osob</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-faint">Rezervace</dt>
-                        <dd class="font-display text-2xl font-extrabold text-ink">Online</dd>
-                    </div>
-                </dl>
             </div>
+        </div>
 
-            <div class="lg:col-span-5">
-                @php($heroProduct = $featured->first())
-                @php($heroImg = $heroProduct ? $heroProduct->displayImageUrl() : null)
-                @if($heroProduct)
-                    <a href="{{ route('products.show', $heroProduct) }}" class="group relative mx-auto block max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card transition-[transform,box-shadow] duration-200 ease-out-quart hover:-translate-y-0.5 hover:shadow-lift lg:ml-auto">
-                        <div class="flex items-center justify-between">
-                            <span class="badge-accent">Doporučujeme</span>
-                            <span class="text-xs text-faint">Připraveno na scénu</span>
-                        </div>
-                        @if($heroImg)
-                            <div class="media-tile my-6 overflow-hidden rounded-xl border border-line">
-                                <img src="{{ $heroImg }}" alt="{{ $heroProduct->name }}" class="mx-auto h-56 w-full object-contain p-4 transition-transform duration-300 ease-out-quart group-hover:scale-[1.03]">
-                            </div>
-                        @else
-                            <div class="my-6 grid h-56 place-items-center text-faint">Katalog techniky</div>
-                        @endif
-                        <div class="text-sm font-semibold uppercase tracking-wide text-faint">{{ optional($heroProduct->category)->name }}</div>
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="font-display text-lg font-bold text-ink group-hover:text-accent-ink dark:group-hover:text-accent">{{ $heroProduct->name }}</div>
-                            <span class="text-muted transition-transform group-hover:translate-x-0.5">→</span>
-                        </div>
-                    </a>
-                @endif
+        {{-- Plain facts instead of big numbers. --}}
+        <div class="relative border-t" style="border-color:var(--stage-line);background:color-mix(in oklab, var(--stage) 92%, black)">
+            <ul class="wrap flex flex-wrap gap-x-8 gap-y-2 py-4 text-sm" style="color:var(--stage-muted)">
+                <li><strong class="font-semibold" style="color:var(--stage-ink)">{{ $productCount }} položek</strong> skladem v Olomouci</li>
+                <li>Akce až pro <strong class="font-semibold" style="color:var(--stage-ink)">600 lidí</strong></li>
+                <li>Dovoz po Olomouci za <strong class="font-semibold" style="color:var(--stage-ink)">{{ number_format(config('contact.delivery_zones.olomouc.price'), 0, ',', ' ') }} Kč</strong></li>
+                <li>Faktura na firmu</li>
+            </ul>
+        </div>
+    </section>
+
+    {{-- The landing pages, as big typographic rows rather than more cards. --}}
+    <section class="wrap pb-6 pt-16 sm:pt-20">
+        <div class="grid gap-10 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+                <h2 class="text-display-lg font-extrabold text-ink">Na jakou akci?</h2>
+                <p class="mt-4 max-w-sm leading-relaxed text-muted">Hotové sestavy, ceny a rady pro akce, na které půjčujeme nejčastěji.</p>
             </div>
+            <ul class="grid gap-x-12 sm:grid-cols-2 lg:col-span-8">
+                @foreach(config('landing.pages', []) as $__slug => $__page)
+                    <li class="border-b border-line first:border-t sm:[&:nth-child(2)]:border-t">
+                        <a href="{{ url($__slug) }}" class="group flex items-start justify-between gap-6 py-6">
+                            <span>
+                                <span class="block font-display text-2xl font-extrabold text-ink transition-colors group-hover:text-accent-ink dark:group-hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</span>
+                                <span class="mt-2 block max-w-xs leading-relaxed text-muted">{{ $__page['teaser'] ?? '' }}</span>
+                            </span>
+                            <span class="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink transition-[transform,border-color,background-color] duration-200 ease-out-quart group-hover:translate-x-1 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 
@@ -123,21 +128,29 @@
                 </a>
             @endforeach
         </div>
+        @if($moreCategories->count())
+            <p class="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-muted">
+                <span class="text-sm font-semibold uppercase tracking-wide text-faint">Další technika</span>
+                @foreach($moreCategories as $cat)
+                    <a href="{{ route('products.index', ['category' => $cat->slug]) }}" class="font-display text-lg font-bold text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent">{{ $cat->name }} <span class="text-sm font-medium text-faint">{{ $cat->available_count }}</span></a>
+                @endforeach
+            </p>
+        @endif
     </section>
 
-    {{-- Featured gear --}}
-    @if($featured->count())
+    {{-- Ready-made sets: one per typical event --}}
+    @if($sets->count())
         <section class="border-y border-line" style="background:color-mix(in oklab, var(--ink) 3%, var(--paper))">
-            <div class="wrap py-14">
-                <div class="flex items-end justify-between">
+            <div class="wrap py-16">
+                <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <div class="kicker">Vybavení</div>
-                        <h2 class="mt-2 text-display-md font-extrabold text-ink">Oblíbená technika</h2>
+                        <h2 class="text-display-md font-extrabold text-ink">Hotové sety na akci</h2>
+                        <p class="mt-2 max-w-xl text-muted">Cena je za den za celý set, se stativy a kabely. Co v setu je, najdete v detailu.</p>
                     </div>
-                    <a href="{{ route('products.index') }}" class="btn-secondary">Zobrazit vše</a>
+                    <a href="{{ route('products.index', ['category' => 'sety']) }}" class="btn-secondary">Všechny sety</a>
                 </div>
-                <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                    @foreach($featured as $product)
+                <div class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    @foreach($sets as $product)
                         @include('partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
@@ -145,21 +158,35 @@
         </section>
     @endif
 
-    {{-- How it works --}}
-    <section class="wrap py-16">
-        <h2 class="text-display-md font-extrabold text-ink">Rezervace ve třech krocích</h2>
-        <div class="mt-8 grid gap-8 sm:grid-cols-3">
-            @foreach([
-                ['01', 'Vyberte termín', 'Zadejte datum od–do a uvidíte, co je na váš termín skladem.'],
-                ['02', 'Sestavte set', 'Přidejte reproboxy, mikrofony, světla i kabeláž do košíku.'],
-                ['03', 'Odešlete rezervaci', 'Vyplňte kontakt a my se vám ozveme s potvrzením a cenou.'],
-            ] as [$n, $t, $d])
-                <div>
-                    <div class="font-display text-4xl font-extrabold text-brand">{{ $n }}</div>
-                    <h3 class="mt-3 font-display text-xl font-bold text-ink">{{ $t }}</h3>
-                    <p class="mt-2 max-w-xs leading-relaxed text-muted">{{ $d }}</p>
-                </div>
-            @endforeach
+    {{-- How it works, next to a stage lit by our moving heads --}}
+    <section class="wrap py-16 sm:py-20">
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+            <div class="relative aspect-[3/2] overflow-hidden rounded-xl lg:col-span-5" style="background:var(--stage)">
+                <img src="/images/akce/svetla-800.webp"
+                     srcset="/images/akce/svetla-800.webp 800w, /images/akce/svetla-1280.webp 1279w"
+                     sizes="(min-width: 1024px) 40vw, 100vw"
+                     width="1279" height="470" loading="lazy"
+                     alt="Paprsky pohyblivých hlav nad pódiem"
+                     class="absolute inset-0 size-full object-cover">
+            </div>
+            <div class="lg:col-span-7">
+                <h2 class="text-display-md font-extrabold text-ink">Jak to probíhá</h2>
+                <ol class="mt-6 divide-y divide-line border-y border-line">
+                    @foreach([
+                        ['Vyberte techniku a termín', 'Cena je za den. Zadejte termín a uvidíte, co je na něj volné.'],
+                        ['Odešlete rezervaci, nebo poptávku', 'Ozveme se s potvrzením a cenou, obvykle ještě týž den. Nic se neplatí předem online.'],
+                        ['Dovezeme, zapojíme, odvezeme', 'Dovoz po Olomouci stojí '.number_format(config('contact.delivery_zones.olomouc.price'), 0, ',', ' ').' Kč. Instalaci i zvukaře na celou akci naceníme zvlášť.'],
+                    ] as $i => [$t, $d])
+                        <li class="grid grid-cols-[3rem_1fr] gap-x-4 py-5 sm:grid-cols-[4rem_1fr]">
+                            <span class="font-display text-2xl font-extrabold tabular-nums text-faint sm:text-3xl">{{ sprintf('%02d', $i + 1) }}</span>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-ink">{{ $t }}</h3>
+                                <p class="mt-1 leading-relaxed text-muted">{{ $d }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
         </div>
     </section>
 
@@ -171,15 +198,6 @@
                 <p class="mt-4 max-w-xl leading-relaxed text-muted">
                     Ať chystáte svatbu, narozeninovou oslavu, ples, firemní večírek, koncert nebo festival, půjčíme vám techniku, která na akci opravdu stačí. Reproboxy, mixpulty, mikrofony, světla, výrobníky mlhy, truss i elektro rozvody máme skladem v Olomouci.
                 </p>
-                <ul class="mt-6 flex flex-wrap gap-2">
-                    @foreach(['Svatby' => 'ozvuceni-svatby-olomouc', 'Oslavy a narozeniny' => null, 'Plesy' => null, 'Firemní akce' => 'ozvuceni-firemnich-akci-a-konferenci', 'Koncerty' => 'ozvuceni-kapely', 'Festivaly' => null, 'Divadlo' => null, 'Konference' => 'ozvuceni-firemnich-akci-a-konferenci'] as $event => $__link)
-                        @if($__link)
-                            <li><a href="{{ url($__link) }}" class="chip hover:text-ink">{{ $event }} →</a></li>
-                        @else
-                            <li class="chip">{{ $event }}</li>
-                        @endif
-                    @endforeach
-                </ul>
                 <p class="mt-6 text-sm text-muted">
                     Působíme v Olomouci a okolí: {{ implode(', ', array_slice(config('seo.area_served'), 1, -1)) }} a celý Olomoucký kraj.
                 </p>
@@ -204,41 +222,7 @@
         </div>
     </section>
 
-    <div class="wrap pb-16">
+    <div class="wrap pb-20">
         @include('partials.enquiry-form')
     </div>
-
-    {{-- Contact CTA --}}
-    @php($phone = config('contact.phone'))
-    @php($phoneHref = preg_replace('/[^0-9+]/', '', $phone))
-    @php($email = config('contact.email'))
-    <section class="wrap pb-20">
-        <div class="grid gap-8 rounded-2xl px-8 py-10 sm:px-10 lg:grid-cols-2 lg:items-center" style="background:var(--ink)">
-            <div>
-                <div class="kicker" style="color:var(--accent)">Poradíme vám</div>
-                <h2 class="mt-3 font-display text-display-md font-extrabold" style="color:var(--paper)">Nevíte, co na akci potřebujete?</h2>
-                <p class="mt-3 max-w-md leading-relaxed" style="color:color-mix(in oklab, var(--paper) 72%, transparent)">Zavolejte nebo napište — pomůžeme se sestavením ozvučení i osvětlení na míru vaší akci a prostoru.</p>
-            </div>
-            <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
-                <a href="tel:{{ $phoneHref }}" class="group flex items-center gap-3 rounded-xl px-5 py-4 transition-colors" style="background:color-mix(in oklab, var(--paper) 10%, transparent)">
-                    <span class="grid size-11 shrink-0 place-items-center rounded-full" style="background:var(--accent);color:var(--accent-ink)">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
-                    </span>
-                    <span>
-                        <span class="block text-xs font-semibold uppercase tracking-wide" style="color:color-mix(in oklab, var(--paper) 60%, transparent)">Zavolejte</span>
-                        <span class="block whitespace-nowrap font-display text-lg font-bold" style="color:var(--paper)">{{ $phone }}</span>
-                    </span>
-                </a>
-                <a href="mailto:{{ $email }}" class="group flex items-center gap-3 rounded-xl px-5 py-4 transition-colors" style="background:color-mix(in oklab, var(--paper) 10%, transparent)">
-                    <span class="grid size-11 shrink-0 place-items-center rounded-full" style="background:var(--accent);color:var(--accent-ink)">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-                    </span>
-                    <span>
-                        <span class="block text-xs font-semibold uppercase tracking-wide" style="color:color-mix(in oklab, var(--paper) 60%, transparent)">Napište</span>
-                        <span class="block whitespace-nowrap font-display text-lg font-bold" style="color:var(--paper)">{{ $email }}</span>
-                    </span>
-                </a>
-            </div>
-        </div>
-    </section>
 @endsection

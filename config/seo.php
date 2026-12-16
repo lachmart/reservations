@@ -105,6 +105,11 @@ return [
             'a' => 'Máme techniku pro akce od pár desítek hostů až po koncerty a plesy do 600 osob.',
         ],
         [
+            'q' => 'Máte i techniku, která není na webu?',
+            'a' => 'Ano. Na větší akce máme i profesionální techniku, kterou na webu nenabízíme, protože ji půjčujeme jen s naší obsluhou. Sestavu i cenu připravíme individuálně podle prostoru, programu a počtu hostů.',
+            'link' => ['url' => '/#poptavka', 'label' => 'Nezávazná poptávka'],
+        ],
+        [
             'q' => 'Jak rezervace funguje?',
             'a' => 'Vyberte termín, přidejte techniku do košíku a odešlete rezervaci, nebo nám jen pošlete poptávku. Ozveme se s potvrzením a cenou — nic se neplatí předem online.',
         ],

@@ -126,7 +126,9 @@ class ConferenceSetsTest extends TestCase
 
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
 
-        $home = $this->get('/')->assertOk();
-        $this->assertSame(2, substr_count($home->getContent(), 'href="'.$url.'" class="chip'));
+        // The homepage's "Na jakou akci?" rows link to it.
+        $this->get('/')->assertOk()
+            ->assertSee('href="'.$url.'" class="group', false)
+            ->assertSee('Bezdrátové mikrofony pro řečníky a sál nasvícený ve firemních barvách.');
     }
 }

@@ -8,33 +8,47 @@ use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
+    /** The sets shown on the homepage, one per typical event, in this order. */
+    private const HOME_SETS = ['set-proslovy-a-hudba', 'set-dj-party', 'set-svatebni-obrad', 'set-ziva-kapela'];
+
+    /** Sections that get a photo tile; the rest are listed as plain links. */
+    private const MAIN_SECTIONS = ['sety', 'zvuk', 'svetla', 'stage'];
+
     public function index(): View
     {
-        // Ready-made sets first (they cover the typical events), then flagship
-        // gear: products that have a photo, then most valuable.
-        $featured = Product::query()
+        // Four ready-made sets: the hand-picked ones first, topped up with other
+        // sets (photographed, then most valuable) when some are missing.
+        $sets = Product::query()
             ->available()
+            ->whereHas('bundleItems')
             ->with(['category.parent', 'media', 'bundleItems.media'])
-            ->withCount(['media', 'bundleItems'])
-            ->orderByDesc('bundle_items_count')
+            ->withCount('media')
             ->orderByDesc('media_count')
             ->orderByDesc('price_per_day')
-            ->limit(8)
-            ->get();
+            ->get()
+            ->sortBy(function (Product $p) {
+                $pos = array_search($p->slug, self::HOME_SETS, true);
 
-        // The sections in menu order (counting their subcategories), with a
-        // representative photo for each tile.
-        $categories = Category::menu()
-            ->map(function (Category $c) {
-                $c->sample_images = $this->categoryImages($c);
-                $c->sample_image = $c->sample_images[0] ?? null;
+                return $pos === false ? count(self::HOME_SETS) : $pos;
+            })
+            ->take(4)
+            ->values();
 
-                return $c;
-            });
+        // The sections in menu order (counting their subcategories). The main
+        // ones get a tile with a representative photo, the others a text link.
+        [$categories, $moreCategories] = Category::menu()
+            ->partition(fn (Category $c) => in_array($c->slug, self::MAIN_SECTIONS, true));
+        $categories = $categories->values()->map(function (Category $c) {
+            $c->sample_images = $this->categoryImages($c);
+            $c->sample_image = $c->sample_images[0] ?? null;
+
+            return $c;
+        });
+        $moreCategories = $moreCategories->values();
 
         $productCount = Product::available()->count();
 
-        return view('home', compact('featured', 'categories', 'productCount'));
+        return view('home', compact('sets', 'categories', 'moreCategories', 'productCount'));
     }
 
     /**
