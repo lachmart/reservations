@@ -224,7 +224,7 @@ class SiteAuditFixesTest extends TestCase
         $this->assertStringContainsString('950 Kč za den a potřebuje zásuvku', $price);
         $this->assertStringContainsString('bez subwooferu', $price);
         $this->assertStringContainsString('hraje na baterii', $answers['Zapojíte techniku i na zahradě nebo ve stanu?']);
-        $this->assertStringContainsString('Set DJ párty subwoofer nemá', $answers['Potřebuju na svatbu subwoofer?']);
+        $this->assertStringContainsString('k setu DJ párty vám ho na přání doplníme za příplatek', $answers['Potřebuju na svatbu subwoofer?']);
     }
 
     // --- Product photos -----------------------------------------------------
@@ -262,6 +262,30 @@ class SiteAuditFixesTest extends TestCase
         $this->assertSame($speakerPhoto->getUrl(), $set->fresh()->displayImageUrl());
         $this->get(route('products.index'))->assertSee($speakerPhoto->getUrl('card'), false);
         $this->assertNotSame($micPhoto->getUrl('card'), $set->fresh()->cardImageUrl());
+    }
+
+    public function test_avif_photos_keep_their_original_on_cards(): void
+    {
+        if (! function_exists('imageavif')) {
+            $this->markTestSkipped('GD without AVIF.');
+        }
+        Storage::fake('public');
+        // A transparent AVIF, like the Shure SM58 photo that got a black box.
+        $im = imagecreatetruecolor(1000, 1000);
+        imagesavealpha($im, true);
+        imagefill($im, 0, 0, imagecolorallocatealpha($im, 0, 0, 0, 127));
+        $path = tempnam(sys_get_temp_dir(), 'avif').'.avif';
+        imageavif($im, $path);
+
+        $product = Product::factory()->create(['price_per_day' => 100, 'stock' => 3]);
+        $media = $product->addMedia($path)->toMediaCollection('avatar');
+
+        $this->assertFalse($media->fresh()->hasGeneratedConversion('card'));
+        $this->assertSame($media->getUrl(), $product->fresh()->cardImageUrl());
+
+        // Even if a card copy was made before (production), the original is shown.
+        $media->markAsConversionGenerated('card')->save();
+        $this->assertSame($media->getUrl(), $product->fresh()->cardImageUrl());
     }
 
     public function test_images_task_makes_missing_card_photos(): void

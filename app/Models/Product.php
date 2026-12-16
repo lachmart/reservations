@@ -248,8 +248,21 @@ class Product extends Model implements HasMedia
      */
     public function cardImageUrl(): ?string
     {
-        return $this->displayImage()?->getAvailableUrl(['card']);
+        $media = $this->displayImage();
+        if (! $media) {
+            return null;
+        }
+
+        return in_array($media->mime_type, self::NO_CARD_COPY, true)
+            ? $media->getUrl()
+            : $media->getAvailableUrl(['card']);
     }
+
+    /**
+     * Photo types that get no "card" copy: they are small already, and the
+     * hosting's GD writes AVIF without transparency (a black box round the item).
+     */
+    private const NO_CARD_COPY = ['image/avif', 'image/webp'];
 
     /** The photo behind displayImageUrl(): own, or the main component's for a set. */
     public function displayImage(): ?Media
@@ -346,13 +359,15 @@ class Product extends Model implements HasMedia
             ->fit(Fit::Contain, 50, 50)
             ->nonQueued();
         // Product cards and homepage tiles: at most 800 px, never upscaled.
-        $this
-            ->addMediaConversion('card')
-            ->performOnCollections(...$photoCollections)
-            ->keepOriginalImageFormat()
-            ->fit(Fit::Max, 800, 800)
-            ->quality(82)
-            ->nonQueued();
+        if (! in_array($media?->mime_type, self::NO_CARD_COPY, true)) {
+            $this
+                ->addMediaConversion('card')
+                ->performOnCollections(...$photoCollections)
+                ->keepOriginalImageFormat()
+                ->fit(Fit::Max, 800, 800)
+                ->quality(82)
+                ->nonQueued();
+        }
         $this->addMediaConversion('thumb')
             ->performOnCollections(...$photoCollections)
             ->keepOriginalImageFormat()

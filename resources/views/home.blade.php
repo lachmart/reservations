@@ -38,7 +38,7 @@
                     Pronájem ozvučení a&nbsp;světel v&nbsp;Olomouci
                 </h1>
                 <p class="mt-5 max-w-[34rem] text-lg leading-relaxed" style="color:var(--stage-muted)">
-                    Techniku na svatbu, koncert nebo firemní akci si můžete půjčit a zapojit sami. Když budete chtít, dovezeme ji, zapojíme a postaráme se o ni po celou dobu akce.
+                    Na svatbu, koncert i&nbsp;firemní akci. Půjčte si jen techniku, nebo nechte zvuk a&nbsp;světla na nás: přivezeme je, zapojíme a&nbsp;postaráme se o&nbsp;ně až do konce akce.
                 </p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <a href="{{ route('products.index') }}" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>
@@ -48,20 +48,18 @@
         </div>
     </section>
 
-    {{-- The landing pages, as big typographic rows rather than more cards. --}}
+    {{-- The landing pages as plain big links: no cards, rules or arrows; the
+         underline (as in "Další technika" below) says they are links. --}}
     <section class="wrap pb-6 pt-16 sm:pt-20">
         <div class="grid gap-10 lg:grid-cols-12">
             <div class="lg:col-span-4">
                 <h2 class="text-display-lg font-extrabold text-ink">Jak vybrat techniku</h2>
                 <p class="mt-4 max-w-sm leading-relaxed text-muted">Doporučené sestavy, ceny a rady pro pořadatele.</p>
             </div>
-            <ul class="grid gap-x-12 sm:grid-cols-2 lg:col-span-8">
+            <ul class="grid content-start gap-x-12 gap-y-5 sm:grid-cols-2 sm:gap-y-7 lg:col-span-8 lg:pt-3">
                 @foreach(config('landing.pages', []) as $__slug => $__page)
-                    <li class="border-b border-line first:border-t sm:[&:nth-child(2)]:border-t sm:[&:last-child:nth-child(odd)]:col-span-2">
-                        <a href="{{ url($__slug) }}" class="group flex items-center justify-between gap-6 py-6">
-                            <span class="font-display text-2xl font-extrabold text-ink transition-colors group-hover:text-accent-ink dark:group-hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</span>
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink transition-[transform,border-color,background-color] duration-200 ease-out-quart group-hover:translate-x-1 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink" aria-hidden="true">→</span>
-                        </a>
+                    <li>
+                        <a href="{{ url($__slug) }}" class="font-display text-2xl font-extrabold leading-tight text-ink underline decoration-line decoration-2 underline-offset-[0.3em] transition-colors hover:text-accent-ink hover:decoration-accent dark:hover:text-accent sm:text-[1.7rem]">{{ $__page['kicker'] }}</a>
                     </li>
                 @endforeach
             </ul>
@@ -153,11 +151,11 @@
         </div>
         <ul class="divide-y divide-line border-y border-line lg:col-start-2 lg:row-span-2 lg:row-start-1">
             @foreach([
-                ['Festival Cimbálové v Šumperku', 'Kompletní technická produkce několika ročníků'],
                 ['Velká cena Mohelnice Truck Trial', 'Ozvučení celého areálu Mohelnických lomů'],
                 ['Oslavy v Mladči', 'Každoroční ozvučení a osvětlení, v roce 2026 při 140. výročí založení SDH'],
                 ['Olše Fest v Července', 'Osvětlení pódia na prvním ročníku festivalu'],
                 ['El Cachivache Quinteto', 'Zvuk a světla pro večer argentinského tanga v olomouckém Domě u parku'],
+                ['Festival Cimbálové v Šumperku', 'Kompletní technická produkce několika ročníků'],
                 ['Městský ples ve Velké Bystřici', 'Technická produkce dvou ročníků plesu'],
                 ['Skautský ples v Olomouci', 'Zvuk a světla pro S Band a navazující program ve Slovanském domě'],
                 ['100 let SK Loštice', 'Spolupráce na technickém zajištění večerního programu'],

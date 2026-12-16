@@ -218,7 +218,8 @@ class SetsDeliveryLandingTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
         $this->get($url)->assertOk()
             ->assertSee('Velká cena Mohelnice Truck Trial')
-            ->assertSee('Sennheiser XSW 2-835 B')
+            ->assertSee('dB Technologies Opera 15')
+            ->assertDontSee('AKG WMS40 Mini Dual')
             ->assertSee('value="Sportovní akce" selected', false)
             ->assertSee('běžecký závod');
     }

@@ -128,7 +128,7 @@ class ConferenceSetsTest extends TestCase
 
         // The homepage's "Jak vybrat techniku" rows link to it, by name only.
         $this->get('/')->assertOk()
-            ->assertSee('href="'.$url.'" class="group', false)
+            ->assertSee('href="'.$url.'" class="font-display', false)
             ->assertSee('Firemní akce a konference')
             ->assertDontSee('Bezdrátové mikrofony pro řečníky a sál nasvícený ve firemních barvách.');
     }
