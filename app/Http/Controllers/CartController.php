@@ -431,7 +431,7 @@ class CartController extends Controller
         return back()->with('success', $message);
     }
 
-    public function remove(Request $request, Product $product): RedirectResponse
+    public function remove(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $cart = $this->getCart($request);
         // Only remove standalone quantity; keep quantities contributed by bundles
@@ -443,14 +443,23 @@ class CartController extends Controller
         }
         $this->putCart($request, $cart);
 
+        // The cart page removes items over AJAX so the half-filled checkout form stays.
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'ok', 'message' => 'Položka byla odebrána.', 'cart_count' => CartCount::of($cart)]);
+        }
+
         return back()->with('success', 'Položka byla odebrána.');
     }
 
-    public function removeBundle(Request $request, Product $product): RedirectResponse
+    public function removeBundle(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         // $product is the bundle product
         $cart = $this->getCart($request);
         if (! isset($cart['bundles'][$product->id])) {
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'Set není v košíku.'], 404);
+            }
+
             return back()->withErrors(['item' => 'Set není v košíku.']);
         }
         $bundleQty = (int) $cart['bundles'][$product->id];
@@ -469,12 +478,20 @@ class CartController extends Controller
         unset($cart['bundles'][$product->id]);
         $this->putCart($request, $cart);
 
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'ok', 'message' => 'Set byl odebrán.', 'cart_count' => CartCount::of($cart)]);
+        }
+
         return back()->with('success', 'Set byl odebrán.');
     }
 
-    public function clear(Request $request): RedirectResponse
+    public function clear(Request $request): RedirectResponse|JsonResponse
     {
         $request->session()->forget('cart');
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'ok', 'message' => 'Košík byl vyprázdněn.', 'cart_count' => 0]);
+        }
 
         return back()->with('success', 'Košík byl vyprázdněn.');
     }

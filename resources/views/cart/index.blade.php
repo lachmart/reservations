@@ -8,13 +8,15 @@
             <a href="{{ route('products.index') }}" class="text-sm font-semibold text-accent-ink hover:underline dark:text-accent">← Pokračovat v prohlížení</a>
             <h1 class="mt-2 text-display-md font-extrabold text-ink">Rezervace</h1>
         </div>
-        @if(count($items) > 0)
-            <form method="post" action="{{ route('cart.clear') }}" onsubmit="return confirm('Opravdu vyprázdnit košík?');">
-                @csrf
-                @method('DELETE')
-                <button class="btn-ghost text-sm" type="submit">Vyprázdnit košík</button>
-            </form>
-        @endif
+        <div data-cart-part="clear">
+            @if(count($items) > 0)
+                <form method="post" action="{{ route('cart.clear') }}" onsubmit="return confirm('Opravdu vyprázdnit košík?');" data-cart-clear>
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn-ghost text-sm" type="submit">Vyprázdnit košík</button>
+                </form>
+            @endif
+        </div>
     </div>
 
     <div id="cart-root" class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -38,84 +40,20 @@
                             <button type="button" data-term-open class="btn-primary shrink-0"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Vybrat termín</button>
                         </div>
                     </form>
-                    @if(!empty($start) && !empty($end) && !empty($days))
-                        <p class="mt-3 text-sm text-muted">Zvolený termín: <span class="font-semibold text-ink">{{ \Carbon\Carbon::parse($start)->format('d.m.Y') }} → {{ \Carbon\Carbon::parse($end)->format('d.m.Y') }}</span> · {{ $days }} {{ $days == 1 ? 'den' : ($days < 5 ? 'dny' : 'dní') }}</p>
-                    @else
-                        <p class="mt-3 text-sm text-muted">Zadejte termín, ať vidíte dostupnost a cenu.</p>
-                    @endif
-                    @error('start_date')<p class="mt-2 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
-                    @error('end_date')<p class="mt-1 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
-                    <script>
-                        (function(){
-                            const cartRoot = document.getElementById('cart-root');
-                            if (!cartRoot) return;
-
-                            async function ajaxUpdateAmount(form){
-                                const url = form.getAttribute('action');
-                                const method = (form.querySelector('input[name="_method"]')?.value || form.getAttribute('method') || 'post').toLowerCase();
-                                const amountInput = form.querySelector('input[name="amount"]');
-                                const payload = { amount: amountInput ? parseInt(amountInput.value || '1', 10) : 1 };
-                                try {
-                                    const resp = await axios({ url, method: method === 'patch' ? 'patch' : method, data: payload, headers: { 'Accept': 'application/json' } });
-                                    if (resp?.data) {
-                                        const d = resp.data;
-                                        if (amountInput) {
-                                            if (d.product_is_bundle && typeof d.bundle_amount !== 'undefined') amountInput.value = d.bundle_amount;
-                                            else if (!d.product_is_bundle && typeof d.standalone_amount !== 'undefined') amountInput.value = d.standalone_amount;
-                                        }
-                                        const badge = document.querySelector('#nav-cart-link [data-cart-count]');
-                                        if (badge) { badge.textContent = String(d.cart_count || 0); badge.classList.toggle('hidden', !((d.cart_count||0) > 0)); }
-                                        await refreshCartRoot();
-                                        window.showToast && window.showToast(d.message || 'Množství bylo aktualizováno.');
-                                    }
-                                } catch (e) { window.showToast && window.showToast('Nepodařilo se aktualizovat množství.', true); }
-                            }
-                            async function refreshCartRoot(){
-                                const res = await fetch(window.location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                                const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-                                const newRoot = doc.getElementById('cart-root');
-                                if (newRoot) { cartRoot.innerHTML = newRoot.innerHTML; bindAutoSubmit(cartRoot); bindDateChange(); window.initRangePickers && window.initRangePickers(); window.updateDeliveryTotal && window.updateDeliveryTotal(); }
-                            }
-                            function bindAutoSubmit(root){
-                                root.querySelectorAll('form.auto-submit-on-change').forEach(form => {
-                                    const input = form.querySelector('input[type="number"][name="amount"]');
-                                    if (input && !input.__b) {
-                                        let timer = null, last = input.value, inFlight = false;
-                                        const trigger = () => { if (inFlight) return; inFlight = true; ajaxUpdateAmount(form).finally(() => inFlight = false); };
-                                        input.addEventListener('input', () => { if (input.value === last) return; last = input.value; clearTimeout(timer); timer = setTimeout(trigger, 400); });
-                                        input.addEventListener('change', () => { clearTimeout(timer); trigger(); });
-                                        form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); trigger(); });
-                                        input.__b = true;
-                                    }
-                                });
-                            }
-                            async function postDatesAndRefresh(){
-                                const form = document.getElementById('cart-dates-form');
-                                const start = form.querySelector('#start_date'), end = form.querySelector('#end_date');
-                                if (!(start && start.value && end && end.value)) return;
-                                await axios.post(form.getAttribute('action'), { start_date: start.value, end_date: end.value });
-                                await refreshCartRoot();
-                            }
-                            // A range picked in the calendar is saved at once (term:change from app.js).
-                            function bindDateChange(){
-                                const form = document.getElementById('cart-dates-form');
-                                if (!form || form.__d) return;
-                                form.addEventListener('term:change', () => {
-                                    postDatesAndRefresh()
-                                        .then(() => window.showToast && window.showToast('Termín uložen.'))
-                                        .catch(() => window.showToast && window.showToast('Termín se nepodařilo uložit.', true));
-                                });
-                                form.__d = true;
-                            }
-                            const init = () => { bindAutoSubmit(cartRoot); bindDateChange(); };
-                            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-                        })();
-                    </script>
+                    <div data-cart-part="term">
+                        @if(!empty($start) && !empty($end) && !empty($days))
+                            <p class="mt-3 text-sm text-muted">Zvolený termín: <span class="font-semibold text-ink">{{ \Carbon\Carbon::parse($start)->format('d.m.Y') }} → {{ \Carbon\Carbon::parse($end)->format('d.m.Y') }}</span> · {{ \App\Support\Czech::plural((int) $days, 'den', 'dny', 'dní') }}</p>
+                        @else
+                            <p class="mt-3 text-sm text-muted">Zadejte termín, ať vidíte dostupnost a cenu.</p>
+                        @endif
+                        @error('start_date')<p class="mt-2 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
+                        @error('end_date')<p class="mt-1 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
+                    </div>
                 </div>
             </section>
 
             {{-- Items --}}
-            <section class="card">
+            <section class="card" data-cart-part="items">
                 <div class="card-body">
                     <h2 class="card-title">Položky</h2>
                     @if(count($items) === 0)
@@ -145,7 +83,7 @@
                                         @endif
                                         @if(!empty($days))
                                             <div class="mt-1.5 text-sm font-semibold text-ink">Mezisoučet: {{ number_format((float) ($row['subtotal'] ?? 0), 0, ',', ' ') }} Kč
-                                                <span class="text-xs font-normal text-faint">({{ $row['amount'] }} × {{ $days }} {{ $days == 1 ? 'den' : 'dny' }})</span>
+                                                <span class="text-xs font-normal text-faint">({{ $row['amount'] }} × {{ \App\Support\Czech::plural((int) $days, 'den', 'dny', 'dní') }})</span>
                                             </div>
                                         @endif
                                     </div>
@@ -159,7 +97,7 @@
                                                 <button type="button" class="stepper-btn" data-step="1" aria-label="Přidat kus">+</button>
                                             </div>
                                         </form>
-                                        <form method="post" action="{{ $isBundle ? route('cart.removeBundle', $row['product']) : route('cart.remove', $row['product']) }}">
+                                        <form method="post" action="{{ $isBundle ? route('cart.removeBundle', $row['product']) : route('cart.remove', $row['product']) }}" data-cart-remove>
                                             @csrf @method('DELETE')
                                             <button class="btn-danger px-2.5" type="submit" aria-label="Odstranit">
                                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
@@ -176,7 +114,7 @@
 
         {{-- Sidebar --}}
         <div class="space-y-6">
-            <section class="card">
+            <section class="card" data-cart-part="summary">
                 <div class="card-body">
                     <h2 class="card-title">Souhrn</h2>
                     @if(!empty($days) && !is_null($total))
@@ -241,7 +179,7 @@
                             <span><span class="font-semibold">Chci i instalaci a zapojení, případně obsluhu</span><br><span class="text-muted">Za příplatek, cenu potvrdíme podle rozsahu.</span></span>
                         </label>
                         <div><label class="label" for="checkout-note">Poznámka</label><textarea id="checkout-note" name="note" class="field" rows="3" maxlength="1000">{{ old('note') }}</textarea></div>
-                        <button class="btn-primary w-full py-3" type="submit" {{ count($items) === 0 ? 'disabled' : '' }}>Odeslat rezervaci</button>
+                        <button class="btn-primary w-full py-3" type="submit" data-checkout-submit @disabled(count($items) === 0)>Odeslat rezervaci</button>
                         <p class="text-center text-xs text-faint">Ozveme se vám s potvrzením a konečnou cenou včetně dovozu.</p>
                         @error('cart')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
                         @error('dates')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
@@ -251,7 +189,122 @@
             </section>
         </div>
     </div>
-    {{-- Delivery estimate in the summary; outside the AJAX-refreshed part so it always runs. --}}
+    {{-- Changes to the items or the term are saved over AJAX; then only the
+         parts marked data-cart-part are re-rendered, so what the customer has
+         typed into the checkout form (and its choices) stays put. --}}
+    <script>
+        (function () {
+            const root = document.getElementById('cart-root');
+            if (!root) return;
+            const toast = (msg, err) => window.showToast && window.showToast(msg, err);
+            const setBadge = (count) => {
+                const b = document.querySelector('#nav-cart-link [data-cart-count]');
+                if (b) { b.textContent = String(count || 0); b.classList.toggle('hidden', !((count || 0) > 0)); }
+            };
+
+            // Saves run one after another; the page refreshes once nothing is
+            // waiting, so a quick run of clicks never shows a stale amount.
+            let chain = Promise.resolve();
+            let running = 0;
+            const timers = new Map();
+            const idle = () => running === 0 && timers.size === 0;
+            function run(op) {
+                running++;
+                chain = chain.then(op).catch(() => {}).finally(() => { running--; if (idle()) refresh(); });
+            }
+
+            let seq = 0;
+            async function refresh() {
+                const mine = ++seq;
+                let html;
+                try {
+                    const res = await fetch(window.location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+                    html = await res.text();
+                } catch (e) { return; }
+                // A newer refresh or another change came in meanwhile: it will refresh again.
+                if (mine !== seq || !idle()) return;
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                document.querySelectorAll('[data-cart-part]').forEach((part) => {
+                    const fresh = doc.querySelector('[data-cart-part="' + part.dataset.cartPart + '"]');
+                    if (fresh) part.innerHTML = fresh.innerHTML;
+                });
+                const submit = document.querySelector('[data-checkout-submit]');
+                const freshSubmit = doc.querySelector('[data-checkout-submit]');
+                if (submit && freshSubmit) submit.disabled = freshSubmit.disabled;
+                syncTerm(doc);
+                window.updateDeliveryTotal && window.updateDeliveryTotal();
+            }
+
+            // The calendar shows the term the server has (emptying the cart forgets it).
+            function syncTerm(doc) {
+                const start = document.getElementById('start_date'), end = document.getElementById('end_date');
+                const freshStart = doc.getElementById('start_date'), freshEnd = doc.getElementById('end_date');
+                if (!start || !end || !freshStart || !freshEnd) return;
+                if (start.value === freshStart.value && end.value === freshEnd.value) return;
+                start.value = freshStart.value;
+                end.value = freshEnd.value;
+                const fp = document.querySelector('#cart-dates-form [data-rangepicker]')?._flatpickr;
+                const toDate = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+                if (fp) fp.setDate(start.value && end.value ? [toDate(start.value), toDate(end.value)] : [], false);
+            }
+
+            function saveAmount(form) {
+                const input = form.querySelector('input[name="amount"]');
+                const amount = Math.max(1, parseInt(input && input.value, 10) || 1);
+                return axios.patch(form.getAttribute('action'), { amount }, { headers: { Accept: 'application/json' } })
+                    .then((r) => { setBadge(r.data.cart_count); toast(r.data.message || 'Množství bylo upraveno.'); })
+                    .catch((e) => toast((e.response && e.response.data && e.response.data.message) || 'Nepodařilo se upravit množství.', true));
+            }
+            function schedule(form, delay) {
+                const key = form.getAttribute('action');
+                clearTimeout(timers.get(key));
+                timers.set(key, setTimeout(() => { timers.delete(key); run(() => saveAmount(form)); }, delay));
+            }
+
+            root.addEventListener('input', (e) => {
+                const form = e.target.closest('form.auto-submit-on-change');
+                if (form && e.target.name === 'amount') schedule(form, 400);
+            });
+            root.addEventListener('change', (e) => {
+                const form = e.target.closest('form.auto-submit-on-change');
+                if (form && e.target.name === 'amount') schedule(form, 0);
+            });
+            root.addEventListener('submit', (e) => {
+                const form = e.target;
+                if (form.matches('form.auto-submit-on-change')) { e.preventDefault(); schedule(form, 0); return; }
+                if (form.matches('form[data-cart-remove]')) {
+                    e.preventDefault();
+                    form.querySelector('button')?.setAttribute('disabled', '');
+                    run(() => axios.delete(form.getAttribute('action'), { headers: { Accept: 'application/json' } })
+                        .then((r) => { setBadge(r.data.cart_count); toast(r.data.message || 'Položka byla odebrána.'); })
+                        .catch(() => toast('Položku se nepodařilo odebrat.', true)));
+                }
+            });
+
+            // "Vyprázdnit košík" sits above the cart; its confirm() runs first and a
+            // "Cancel" there has already prevented the submit.
+            document.addEventListener('submit', (e) => {
+                const form = e.target;
+                if (!form.matches || !form.matches('form[data-cart-clear]') || e.defaultPrevented) return;
+                e.preventDefault();
+                form.querySelector('button')?.setAttribute('disabled', '');
+                run(() => axios.delete(form.getAttribute('action'), { headers: { Accept: 'application/json' } })
+                    .then((r) => { setBadge(r.data.cart_count); toast(r.data.message || 'Košík byl vyprázdněn.'); })
+                    .catch(() => toast('Košík se nepodařilo vyprázdnit.', true)));
+            });
+
+            // A range picked in the calendar is saved at once (term:change from app.js).
+            const datesForm = document.getElementById('cart-dates-form');
+            datesForm && datesForm.addEventListener('term:change', (e) => {
+                const { start, end } = e.detail || {};
+                if (!start || !end) return;
+                run(() => axios.post(datesForm.getAttribute('action'), { start_date: start, end_date: end }, { headers: { Accept: 'application/json' } })
+                    .then(() => toast('Termín uložen.'))
+                    .catch(() => toast('Termín se nepodařilo uložit.', true)));
+            });
+        })();
+    </script>
+    {{-- Delivery estimate in the summary; the summary is re-rendered after each change. --}}
     <script>
         (function () {
             const fmt = (n) => Math.round(n).toLocaleString('cs-CZ') + ' Kč';
@@ -267,14 +320,8 @@
                 out.textContent = d > 0 ? fmt(d) : 'zdarma';
                 grand.textContent = fmt(rental + d);
             }
-            // The cart re-renders via innerHTML (scripts don't re-run), so
-            // expose update() and bind the listener only once.
             window.updateDeliveryTotal = update;
-            if (!window.__deliveryBound) {
-                window.__deliveryBound = true;
-                document.addEventListener('change', (e) => { if (e.target.name === 'delivery_zone') window.updateDeliveryTotal(); });
-                document.addEventListener('DOMContentLoaded', () => window.updateDeliveryTotal());
-            }
+            document.addEventListener('change', (e) => { if (e.target.name === 'delivery_zone') update(); });
             update();
         })();
     </script>

@@ -1,4 +1,6 @@
-{{-- Quick enquiry ("poptávka"). Anchor #poptavka is linked from the header. --}}
+{{-- Quick enquiry ("poptávka"). Anchor #poptavka is linked from the header,
+     which points to this page's form thanks to the section below. --}}
+@section('enquiry_form', '1')
 @php($enquiryErrors = $errors->hasAny(['name', 'phone', 'email', 'event_date', 'event_type', 'event_place', 'message']))
 <section id="poptavka" class="scroll-mt-24 {{ $class ?? '' }}">
     <div class="grid gap-8 rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-10 lg:grid-cols-5">

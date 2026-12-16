@@ -203,10 +203,15 @@ class Product extends Model implements HasMedia
      */
     public function mainImageUrl(): ?string
     {
+        return $this->mainImage()?->getUrl();
+    }
+
+    /** The product's main photo (see mainImageUrl), or null. */
+    public function mainImage(): ?Media
+    {
         foreach (['avatar', 'product-images', 'default'] as $collection) {
-            $url = $this->getFirstMediaUrl($collection);
-            if (! empty($url)) {
-                return $url;
+            if ($media = $this->getFirstMedia($collection)) {
+                return $media;
             }
         }
 
@@ -233,8 +238,24 @@ class Product extends Model implements HasMedia
      */
     public function displayImageUrl(): ?string
     {
-        if ($url = $this->mainImageUrl()) {
-            return $url;
+        return $this->displayImage()?->getUrl();
+    }
+
+    /**
+     * The same picture sized for product cards and homepage tiles (the "card"
+     * conversion, a few dozen kB instead of a multi-MB original). Falls back to
+     * the original while the conversion hasn't been generated yet.
+     */
+    public function cardImageUrl(): ?string
+    {
+        return $this->displayImage()?->getAvailableUrl(['card']);
+    }
+
+    /** The photo behind displayImageUrl(): own, or the main component's for a set. */
+    public function displayImage(): ?Media
+    {
+        if ($media = $this->mainImage()) {
+            return $media;
         }
 
         $byWeight = $this->bundleItems->sortByDesc(
@@ -242,8 +263,8 @@ class Product extends Model implements HasMedia
         );
 
         foreach ($byWeight as $child) {
-            if ($url = $child->mainImageUrl()) {
-                return $url;
+            if ($media = $child->mainImage()) {
+                return $media;
             }
         }
 
@@ -323,6 +344,14 @@ class Product extends Model implements HasMedia
             ->performOnCollections(...$photoCollections)
             ->keepOriginalImageFormat()
             ->fit(Fit::Contain, 50, 50)
+            ->nonQueued();
+        // Product cards and homepage tiles: at most 800 px, never upscaled.
+        $this
+            ->addMediaConversion('card')
+            ->performOnCollections(...$photoCollections)
+            ->keepOriginalImageFormat()
+            ->fit(Fit::Max, 800, 800)
+            ->quality(82)
             ->nonQueued();
         $this->addMediaConversion('thumb')
             ->performOnCollections(...$photoCollections)

@@ -74,7 +74,7 @@ class HomeController extends Controller
             ->with(['media', 'category.parent', 'bundleItems.media'])
             ->orderByDesc('price_per_day')
             ->get()
-            ->filter(fn (Product $p) => $p->displayImageUrl());
+            ->filter(fn (Product $p) => $p->displayImage());
 
         $showcase = self::CATEGORY_SHOWCASE[$category->slug] ?? [];
         $ordered = $products->sortBy(function (Product $p) use ($showcase) {
@@ -87,7 +87,7 @@ class HomeController extends Controller
         $kinds = [];
         foreach ($ordered as $p) {
             $kind = $p->placeholderKind();
-            $url = $p->displayImageUrl();
+            $url = $p->cardImageUrl();
             if (in_array($url, $urls, true) || (! in_array($p->slug, $showcase, true) && in_array($kind, $kinds, true))) {
                 continue;
             }

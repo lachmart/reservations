@@ -20,13 +20,15 @@
         // {{ }} below doesn't escape it twice ("Allen&amp;amp;Heath").
         $seoTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: 'Maraka rental — půjčovna ozvučení a světel Olomouc';
         $seoDesc = html_entity_decode(trim($__env->yieldContent('meta_description')), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: 'Půjčovna profesionální zvukové a světelné techniky pro akce až do 600 osob v Olomouci a okolí. Vyberte termín, sestavte si vybavení a rezervujte online.';
-        $seoCanonical = trim($__env->yieldContent('canonical')) ?: request()->url();
+        // Same for the canonical URL: "?category=zvuk&page=2" must not come out as "&amp;amp;".
+        $seoCanonical = html_entity_decode(trim($__env->yieldContent('canonical')), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: request()->url();
         $seoImage = trim($__env->yieldContent('og_image'));
         $seoType = trim($__env->yieldContent('og_type')) ?: 'website';
     @endphp
     <title>{{ $seoTitle }}</title>
     <meta name="description" content="{{ $seoDesc }}">
     <link rel="canonical" href="{{ $seoCanonical }}">
+    @hasSection('robots')<meta name="robots" content="@yield('robots')">@endif
 
     {{-- Open Graph / social sharing --}}
     <meta property="og:site_name" content="Maraka rental">
@@ -149,7 +151,8 @@
                 </div>
                 <a href="{{ route('home') }}#reference" class="nav-link hidden lg:inline-flex">Reference</a>
                 <a href="{{ route('home') }}#o-nas" class="nav-link hidden lg:inline-flex">O nás</a>
-                <a href="{{ route('home') }}#poptavka" class="nav-link hidden sm:inline-flex">Poptávka</a>
+                {{-- To the page's own enquiry form when it has one (it sets the section), else the homepage's. --}}
+                <a href="{{ View::hasSection('enquiry_form') ? '' : route('home') }}#poptavka" class="nav-link hidden sm:inline-flex">Poptávka</a>
                 <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="btn-primary px-3 py-2 sm:ml-1 sm:px-4" aria-label="Zavolat {{ config('contact.phone') }}">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
                     <span class="hidden lg:inline">{{ config('contact.phone') }}</span>

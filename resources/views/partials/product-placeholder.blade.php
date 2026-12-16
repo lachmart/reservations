@@ -1,10 +1,11 @@
 {{--
-    Icon shown in place of a product photo that hasn't been uploaded yet.
+    Icon shown where a product has no photo. It is a generic drawing of the kind
+    of gear, never presented as a photo of the item, and promises nothing.
     Params: $kind (from Product::placeholderKind()), $size (Tailwind size class), $label (optional caption).
 --}}
 @php($kind = $kind ?? 'generic')
 @php($size = $size ?? 'size-14')
-<div class="absolute inset-0 flex flex-col items-center justify-center gap-2" role="img" aria-label="{{ $label ?? 'Fotka bude doplněna' }}">
+<div class="absolute inset-0 flex flex-col items-center justify-center gap-2" role="img" aria-label="{{ $label ?? 'Ilustrační ikona, bez fotografie' }}">
     <svg class="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="color:color-mix(in oklab, #3a3530 45%, var(--media))">
         @switch($kind)
             @case('mic')

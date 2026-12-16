@@ -40,7 +40,7 @@ class ProductController extends Controller
         $termStart = $cart['start_date'] ?? $start;
         $termEnd = $cart['end_date'] ?? $end;
 
-        $query = Product::query()->available()->with(['category.parent', 'tags', 'bundleItems.media'])->withCount(['media', 'bundleItems']);
+        $query = Product::query()->available()->with(['category.parent', 'tags', 'media', 'bundleItems.media'])->withCount(['media', 'bundleItems']);
 
         if ($category) {
             // A section lists its subcategories' products too.

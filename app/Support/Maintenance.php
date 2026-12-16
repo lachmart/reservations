@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Product;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -20,6 +21,7 @@ class Maintenance
         'migrate' => 'Spustit migrace databáze',
         'optimize' => 'Obnovit cache (konfigurace, šablony)',
         'storage-link' => 'Propojit úložiště fotek (public/storage)',
+        'images' => 'Vytvořit zmenšené fotky pro katalog (chybějící)',
     ];
 
     /**
@@ -46,7 +48,7 @@ class Maintenance
 
         $steps = match ($task) {
             'deploy' => ['migrate', 'optimize', 'storage-link'],
-            'migrate', 'optimize', 'storage-link', 'import-database', 'test-mail' => [$task],
+            'migrate', 'optimize', 'storage-link', 'images', 'import-database', 'test-mail' => [$task],
             default => throw new \InvalidArgumentException("Unknown maintenance task [{$task}]."),
         };
 
@@ -139,6 +141,21 @@ class Maintenance
         }
 
         return [true, implode("\n", $out)];
+    }
+
+    /**
+     * Card-sized copies of product photos uploaded before the "card" conversion
+     * existed (new uploads get one straight away). Only missing ones are made, so
+     * if the hosting cuts a long run short, running it again carries on.
+     */
+    private function stepImages(): array
+    {
+        return $this->artisan('media-library:regenerate', [
+            'modelType' => Product::class,
+            '--only' => ['card'],
+            '--only-missing' => true,
+            '--force' => true,
+        ]);
     }
 
     private function stepStorageLink(): array

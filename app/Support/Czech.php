@@ -106,6 +106,21 @@ class Czech
         return preg_replace('/(?<=^|\s)([kvszouaiKVSZOUAI])\s+/u', "$1\u{00A0}", $text);
     }
 
+    /**
+     * "1 položka", "2 položky", "5 položek": the number with the noun form
+     * Czech uses for it (1; 2–4; 0 and 5+).
+     */
+    public static function plural(int $n, string $one, string $few, string $many): string
+    {
+        $word = match (true) {
+            $n === 1 => $one,
+            $n >= 2 && $n <= 4 => $few,
+            default => $many,
+        };
+
+        return $n.' '.$word;
+    }
+
     private static function endsWith(string $str, string $suffix): bool
     {
         return mb_substr($str, -mb_strlen($suffix, 'UTF-8'), null, 'UTF-8') === $suffix;

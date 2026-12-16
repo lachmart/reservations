@@ -67,8 +67,9 @@
                         <img id="product-main-image" src="{{ $mainUrl }}" alt="{{ $product->name }}" class="absolute inset-0 size-full cursor-zoom-in object-contain p-8 transition-transform duration-300 ease-out">
                     </div>
                 @else
-                    <div class="relative aspect-square">
-                        @include('partials.product-placeholder', ['kind' => $product->placeholderKind(), 'size' => 'size-28', 'label' => 'Fotka bude doplněna'])
+                    {{-- No photo: a compact illustrative icon instead of a big empty square. --}}
+                    <div class="relative h-40 sm:h-48">
+                        @include('partials.product-placeholder', ['kind' => $product->placeholderKind(), 'size' => 'size-16', 'label' => 'Ilustrační ikona'])
                     </div>
                 @endif
             </div>

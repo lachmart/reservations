@@ -2,7 +2,16 @@
 
 @php
     $seoCat = $category;
-    $seoCanonical = $seoCat ? route('products.index', ['category' => $seoCat->slug]) : route('products.index');
+    // Plain paging is its own page (page=N canonical to itself, page 1 to the clean URL).
+    // A search, sort, tag filter or term only reshuffles the same catalog, so it points
+    // to the clean list; search results are kept out of the index altogether.
+    $seoFiltered = ($q ?? '') !== '' || ! empty($selectedTags) || ($sort ?? 'featured') !== 'featured'
+        || request()->filled('start_date') || request()->filled('end_date');
+    $seoParams = $seoCat ? ['category' => $seoCat->slug] : [];
+    if (! $seoFiltered && $products->currentPage() > 1 && $products->currentPage() <= $products->lastPage()) {
+        $seoParams['page'] = $products->currentPage();
+    }
+    $seoCanonical = route('products.index', $seoParams);
     $seoCopy = $seoCat ? config('seo.categories.'.$seoCat->slug) : null;
     $seoH1 = $seoCopy['h1'] ?? ($seoCat ? 'Pronájem: '.$seoCat->name : 'Pronájem zvukové a světelné techniky');
     $isSub = $seoCat && $seoCat->parent_id && $section;
@@ -12,6 +21,7 @@
     ? ('Pronájem: ' . $seoCat->name . ' pro akce v Olomouci a okolí. Vyberte termín a rezervujte online z ' . \App\Models\Product::inCategory($seoCat)->available()->count() . ' položek.')
     : 'Kompletní katalog zvukové a světelné techniky k zapůjčení — reproboxy, mikrofony, mixpulty, světla i kabeláž. Olomouc a okolí.'))
 @section('canonical', $seoCanonical)
+@if(($q ?? '') !== '')@section('robots', 'noindex, follow')@endif
 
 @section('content')
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -29,7 +39,7 @@
             @endif
         </div>
         <p class="text-sm text-muted">
-            {{ $products->total() }} položek
+            <span id="products-count" aria-live="polite">{{ \App\Support\Czech::plural($products->total(), 'položka', 'položky', 'položek') }}</span>
             @if($termStart && $termEnd)
                 · termín {{ \Carbon\Carbon::parse($termStart)->format('d.m.Y') }} → {{ \Carbon\Carbon::parse($termEnd)->format('d.m.Y') }}
             @endif
@@ -43,7 +53,8 @@
 
     {{-- Sections, then the chosen section's subcategories --}}
     <nav class="mt-6" aria-label="Kategorie techniky">
-        <div class="flex gap-1 overflow-x-auto border-b border-line">
+        {{-- Wraps on a phone, so every section is in view without a sideways swipe. --}}
+        <div class="flex flex-wrap gap-x-1 border-b border-line">
             <a href="{{ route('products.index') }}" @class(['tab', 'tab-on' => ! $category]) aria-current="{{ $category ? 'false' : 'page' }}">Vše</a>
             @foreach($menu as $s)
                 @php($on = $section?->id === $s->id)
@@ -74,7 +85,7 @@
                 <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                 <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="{{ $category ? 'Hledat v kategorii '.$category->name.'…' : 'Hledat techniku…' }}" class="field pl-9" autocomplete="off" aria-label="Hledat">
             </div>
-            <select name="sort" class="field sm:w-48" aria-label="Řazení">
+            <select name="sort" class="field sm:w-48" aria-label="Řazení" autocomplete="off">
                 <option value="featured" @selected(($sort ?? 'featured') === 'featured')>Doporučené</option>
                 <option value="price_asc" @selected($sort === 'price_asc')>Nejlevnější</option>
                 <option value="price_desc" @selected($sort === 'price_desc')>Nejdražší</option>
@@ -98,31 +109,54 @@
             const form = document.getElementById('products-filter-form');
             const list = document.getElementById('products-list');
             const loading = document.getElementById('products-loading');
+            const count = document.getElementById('products-count');
             if (!form || !list) return;
 
-            let timer = null;
-            function debounce(fn, d) { return function () { clearTimeout(timer); timer = setTimeout(fn, d); }; }
+            // Search and sort reload only the list (and the count above it); the URL
+            // follows, so Back/Forward, a reload and a shared link show the same thing.
+            function formParams() {
+                const params = new URLSearchParams();
+                for (const [k, v] of new FormData(form)) if (v !== '') params.append(k, v);
+                return params;
+            }
 
+            const here = () => location.href.split('#')[0];
+            let shown = here();
+            let seq = 0, controller = null;
             async function fetchList(url) {
+                const mine = ++seq;
+                shown = new URL(url, location.href).href.split('#')[0];
+                if (controller) controller.abort();
+                controller = new AbortController();
                 loading.classList.remove('hidden');
                 list.style.opacity = '0.5';
                 try {
-                    const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                    list.innerHTML = await res.text();
-                } catch (e) { /* keep current */ }
+                    const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store', signal: controller.signal });
+                    if (!res.ok) throw new Error(res.status);
+                    const html = await res.text();
+                    // An older, slower answer never overwrites a newer one.
+                    if (mine !== seq) return;
+                    list.innerHTML = html;
+                    const label = list.querySelector('[data-products-count]');
+                    if (count && label) count.textContent = label.textContent;
+                } catch (e) {
+                    if (mine !== seq) return; /* aborted for a newer request */
+                }
                 loading.classList.add('hidden');
                 list.style.opacity = '1';
             }
 
+            let timer = null;
             function update() {
-                const params = new URLSearchParams(new FormData(form));
-                const url = form.action + '?' + params.toString();
-                if (window.history.pushState) window.history.pushState({}, '', url);
+                clearTimeout(timer);
+                const qs = formParams().toString();
+                const url = form.action + (qs ? '?' + qs : '');
+                if (url !== location.href) history.pushState({ products: true }, '', url);
                 fetchList(url);
             }
 
             form.addEventListener('submit', function (e) { e.preventDefault(); update(); });
-            form.querySelectorAll('input[name="q"]').forEach(el => el.addEventListener('input', debounce(update, 350)));
+            form.querySelector('input[name="q"]')?.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(update, 350); });
             form.querySelectorAll('select').forEach(el => el.addEventListener('change', update));
 
             // AJAX pagination
@@ -131,12 +165,38 @@
                 if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
                 e.preventDefault();
                 const href = a.getAttribute('href');
-                if (window.history.pushState) window.history.pushState({}, '', href);
+                history.pushState({ products: true }, '', href);
                 fetchList(href);
                 window.scrollTo({ top: list.offsetTop - 90, behavior: 'smooth' });
             });
 
-            window.addEventListener('popstate', function () { fetchList(location.href); });
+            // Back/Forward: put the search and sort from the URL back into the fields too.
+            window.addEventListener('popstate', function () {
+                if (here() === shown) return; // only the #anchor changed
+                clearTimeout(timer);
+                const p = new URLSearchParams(location.search);
+                const q = form.querySelector('input[name="q"]');
+                const sort = form.querySelector('select[name="sort"]');
+                if (q) q.value = p.get('q') || '';
+                if (sort) sort.value = p.get('sort') || 'featured';
+                fetchList(location.href);
+            });
+
+            // A picked term reloads the page (app.js submits the term form). Hand it the
+            // current search, sort and filters rather than the ones the page loaded with.
+            document.addEventListener('term:change', function (e) {
+                const termForm = e.target.closest && e.target.closest('form.js-term');
+                if (!termForm || termForm.method.toLowerCase() !== 'get') return;
+                termForm.querySelectorAll('input[type="hidden"]').forEach(function (i) {
+                    if (i.name !== 'start_date' && i.name !== 'end_date') i.remove();
+                });
+                for (const [k, v] of formParams()) {
+                    if (k === 'start_date' || k === 'end_date') continue;
+                    const i = document.createElement('input');
+                    i.type = 'hidden'; i.name = k; i.value = v;
+                    termForm.appendChild(i);
+                }
+            });
         })();
     </script>
 @endsection

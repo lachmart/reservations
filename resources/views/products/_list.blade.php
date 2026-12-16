@@ -1,3 +1,5 @@
+{{-- Read by the catalog script after an AJAX reload to update the count in the heading. --}}
+<span hidden data-products-count>{{ \App\Support\Czech::plural($products->total(), 'položka', 'položky', 'položek') }}</span>
 <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
     @forelse($products as $product)
         @include('partials.product-card', ['product' => $product])

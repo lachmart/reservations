@@ -15,7 +15,8 @@
 #   3. lftp mirror per app folder. It deletes only inside the app folders, never
 #      storage/ (photos, logs, sessions), public/storage, .env or anything the
 #      hosting keeps in the web root.
-#   4. POST $SITE_URL/_maintenance/deploy (migrations, caches, storage link)
+#   4. POST $SITE_URL/_maintenance/deploy (migrations, caches, storage link),
+#      then /_maintenance/images (card-sized product photos still missing)
 #
 # The whole project goes into FTP_PATH (the web root); the root .htaccess sends
 # every request into public/, so the hosting's web root doesn't have to be public/.
@@ -192,6 +193,10 @@ maint() {
 
 [[ -n "${MOVE_DUMP:-}" ]] && maint import-database
 maint deploy
+# Card-sized photos; only missing ones are made, so a cut-short run is not fatal.
+info "Server task: images…"
+curl -fsS ${CURL_EXTRA[@]+"${CURL_EXTRA[@]}"} -X POST -H "X-Maintenance-Token: ${MAINTENANCE_TOKEN}" "${CHECK_URL}/_maintenance/images" \
+  || info "Server task 'images' did not finish; run it again from Admin → Údržba."
 
 code=$(curl -s ${CURL_EXTRA[@]+"${CURL_EXTRA[@]}"} -o /dev/null -w '%{http_code}' "${CHECK_URL}/")
 [[ "$code" == 200 ]] || die "Home page answers ${code}."

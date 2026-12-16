@@ -40,6 +40,21 @@
 @once
 <script>
 (function () {
+    // Start and end (the return day) of a quick-pick term, counted from `today`.
+    // Rentals start tomorrow at the earliest, so "Víkend" is the next Friday
+    // after today (on a Thursday tomorrow, on a Friday a week later) to Sunday.
+    window.termPresetRange = function (preset, today) {
+        var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        if (preset === 'weekend') {
+            var toFri = (5 - start.getDay() + 7) % 7 || 7;
+            start.setDate(start.getDate() + toFri);
+            var sunday = new Date(start); sunday.setDate(sunday.getDate() + 2);
+            return [start, sunday];
+        }
+        start.setDate(start.getDate() + 1);
+        var end = new Date(start); end.setDate(end.getDate() + parseInt(preset, 10));
+        return [start, end];
+    };
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest('form.js-term [data-preset]');
         if (!btn) return;
@@ -47,15 +62,8 @@
         var picker = form.querySelector('[data-rangepicker]');
         if (!picker || !picker._flatpickr) return;
         var p = btn.getAttribute('data-preset');
-        var start = new Date(); start.setDate(start.getDate() + 1);
-        var end = new Date(start);
-        if (p === 'weekend') {
-            var toFri = (5 - start.getDay() + 7) % 7; if (toFri === 0) toFri = 7;
-            start = new Date(); start.setDate(start.getDate() + toFri);
-            end = new Date(start); end.setDate(start.getDate() + 2);
-        } else {
-            end.setDate(start.getDate() + parseInt(p, 10));
-        }
+        var range = window.termPresetRange(p, new Date());
+        var start = range[0], end = range[1];
         // Pass Date objects (not strings) so Flatpickr doesn't mis-parse them
         // against its d.m.Y display format.
         picker._flatpickr.setDate([start, end], true);
