@@ -93,12 +93,12 @@ return [
     'faq' => [
         [
             'q' => 'Kolik stojí pronájem ozvučení na svatbu nebo oslavu?',
-            'a' => 'Cena se počítá za den. Hotové sety stojí: Proslovy a hudba z mobilu 950 Kč, Svatební obřad (dva reproduktory na baterii, klopové mikrofony DJI a drátový mikrofon) 1 300 Kč, DJ párty s mixpultem a světly 1 390 Kč, Mixpult SQ5 se stageboxem 2 790 Kč, Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult, bezdrátový mikrofon a osm světel) 6 390 Kč a Velký zvuk Nexo (dva reproduktory Nexo PS15 a čtyři subwoofery) 6 490 Kč. Dovoz a odvoz stojí v Olomouci 600 Kč, do 25 km 1 000 Kč. Instalaci, zapojení nebo obsluhu technikem naceníme zvlášť. Košík vám spočítá celkovou cenu za celý termín včetně dopravy.',
+            'a' => 'Cena se počítá za den. Hotové sety stojí: Proslovy a hudba z mobilu {cena:set-proslovy-a-hudba}, Svatební obřad (dva reproduktory na baterii, klopové mikrofony DJI a drátový mikrofon) {cena:set-svatebni-obrad}, DJ párty s mixpultem a světly {cena:set-dj-party}, Mixpult SQ5 se stageboxem {cena:set-mixpult-sq5-stagebox}, Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult, bezdrátový mikrofon a osm světel) {cena:set-ziva-kapela} a Velký zvuk Nexo (dva reproduktory Nexo PS15 a čtyři subwoofery) {cena:set-velky-zvuk-nexo}. Dovoz a odvoz stojí v Olomouci {doprava:olomouc}, do 25 km {doprava:okoli}. Instalaci, zapojení nebo obsluhu technikem naceníme zvlášť. Košík vám spočítá celkovou cenu za celý termín včetně dopravy.',
             'link' => ['url' => '/ozvuceni-svatby-olomouc', 'label' => 'Sety pro svatby a oslavy'],
         ],
         [
             'q' => 'Dovezete a zapojíte techniku?',
-            'a' => 'Ano. Dovoz a odvoz stojí v Olomouci 600 Kč, do 25 km (Šternberk, Prostějov, Přerov, Litovel) 1 000 Kč, do 50 km 1 600 Kč, dál podle domluvy. Instalaci a zapojení, případně obsluhu technikem po celou akci, naceníme zvlášť podle rozsahu. Menší sety si můžete vyzvednout i sami.',
+            'a' => 'Ano. Dovoz a odvoz stojí v Olomouci {doprava:olomouc}, do 25 km (Šternberk, Prostějov, Přerov, Litovel) {doprava:okoli}, do 50 km {doprava:region}, dál podle domluvy. Instalaci a zapojení, případně obsluhu technikem po celou akci, naceníme zvlášť podle rozsahu. Menší sety si můžete vyzvednout i sami.',
         ],
         [
             'q' => 'Pro kolik lidí ozvučení zvládne?',

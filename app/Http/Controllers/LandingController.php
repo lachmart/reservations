@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Support\PriceText;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -29,6 +30,9 @@ class LandingController extends Controller
             'name',
             $page['products'] ?? [],
         );
+
+        // FAQ answers name prices as {cena:…}/{doprava:…}, filled from the price list.
+        $page['faq'] = PriceText::faq($page['faq'] ?? [], 1);
 
         $others = collect(config('landing.pages'))
             ->except($landing)

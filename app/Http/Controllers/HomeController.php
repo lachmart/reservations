@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\PriceText;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -46,7 +47,10 @@ class HomeController extends Controller
         });
         $moreCategories = $moreCategories->values();
 
-        return view('home', compact('sets', 'categories', 'moreCategories'));
+        // FAQ answers name prices as {cena:…}/{doprava:…}, filled from the price list.
+        $faq = PriceText::faq(config('seo.faq', []), 'a');
+
+        return view('home', compact('sets', 'categories', 'moreCategories', 'faq'));
     }
 
     /**

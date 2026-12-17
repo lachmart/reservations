@@ -7,7 +7,7 @@
 {!! json_encode([
     '@@context' => 'https://schema.org',
     '@type' => 'FAQPage',
-    'mainEntity' => collect(config('seo.faq'))->map(fn ($f) => [
+    'mainEntity' => collect($faq)->map(fn ($f) => [
         '@type' => 'Question',
         'name' => $f['q'],
         'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
@@ -230,15 +230,15 @@
             <div>
                 <h2 class="text-display-md font-extrabold text-ink">Časté otázky</h2>
                 <div class="mt-4 divide-y divide-line border-y border-line">
-                    @foreach(config('seo.faq') as $faq)
+                    @foreach($faq as $__faq)
                         <details class="group py-4">
                             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display font-bold text-ink">
-                                {{ $faq['q'] }}
+                                {{ $__faq['q'] }}
                                 <span class="text-muted transition-transform group-open:rotate-45">+</span>
                             </summary>
-                            <p class="mt-2 leading-relaxed text-muted">{{ $faq['a'] }}</p>
-                            @isset($faq['link'])
-                                <a href="{{ url($faq['link']['url']) }}" class="mt-2 inline-block text-sm font-semibold text-accent-ink hover:underline dark:text-accent">{{ $faq['link']['label'] }} →</a>
+                            <p class="mt-2 leading-relaxed text-muted">{{ $__faq['a'] }}</p>
+                            @isset($__faq['link'])
+                                <a href="{{ url($__faq['link']['url']) }}" class="mt-2 inline-block text-sm font-semibold text-accent-ink hover:underline dark:text-accent">{{ $__faq['link']['label'] }} →</a>
                             @endisset
                         </details>
                     @endforeach

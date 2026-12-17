@@ -81,9 +81,14 @@
     </script>
     @stack('schema')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    {{-- crossorigin: the font CSS is then fetched with CORS (Google sends
+         Access-Control-Allow-Origin: *), so scripts may read its rules.
+         flatpickr reads cssRules of the first stylesheet outside a try when
+         it centres the calendar on narrow phones (~320 px), and a no-CORS
+         cross-origin sheet threw "SecurityError: Cannot access rules". --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87.5,500..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87.5,500..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
     @vite(['resources/css/app.css','resources/js/app.js'])
 
     <script>

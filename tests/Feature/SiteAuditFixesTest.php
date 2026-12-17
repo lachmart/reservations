@@ -210,6 +210,13 @@ class SiteAuditFixesTest extends TestCase
 
     public function test_wedding_page_tells_the_battery_set_from_the_mains_one(): void
     {
+        // The FAQ's prices come from the catalogue ({cena:…}); without the sets
+        // the price answer is left out, so put them in.
+        $sety = Category::factory()->create(['name' => 'Sety', 'slug' => 'sety']);
+        foreach (['set-svatebni-obrad' => 1300, 'set-proslovy-a-hudba' => 950, 'set-dj-party' => 1390, 'set-ziva-kapela' => 6390] as $slug => $price) {
+            Product::factory()->create(['name' => $slug, 'slug' => $slug, 'price_per_day' => $price, 'stock' => 1, 'category_id' => $sety->id]);
+        }
+
         $html = $this->get('/ozvuceni-svatby-olomouc')->assertOk()->getContent();
         preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
         $faq = collect($m[1])->map(fn ($json) => json_decode($json, true))
@@ -220,8 +227,8 @@ class SiteAuditFixesTest extends TestCase
         $price = $answers['Kolik stojí ozvučení svatby?'];
         $this->assertStringNotContainsString('od 950', $price);
         $this->assertStringContainsString('Set Svatební obřad', $price);
-        $this->assertStringContainsString('1 300 Kč', $price);
-        $this->assertStringContainsString('950 Kč za den a potřebuje zásuvku', $price);
+        $this->assertStringContainsString("1\u{00A0}300\u{00A0}Kč", $price);
+        $this->assertStringContainsString("950\u{00A0}Kč za den a potřebuje zásuvku", $price);
         $this->assertStringContainsString('bez subwooferu', $price);
         $this->assertStringContainsString('hraje na baterii', $answers['Zapojíte techniku i venku, třeba na zahradě?']);
         $this->assertStringContainsString('k setu DJ párty vám ho na přání doplníme za příplatek', $answers['Potřebuju na svatbu subwoofer?']);

@@ -39,7 +39,7 @@ return [
             ],
             'faq' => [
                 ['Potřebuju na svatbu subwoofer?', 'Na obřad a proslovy ne. Když se tančí na kapelu nebo DJ, ano: bez subwooferu chybí basy a hudba zní ploše. Set Živá kapela má dva subwoofery v ceně, k setu DJ párty vám ho na přání doplníme za příplatek.'],
-                ['Kolik stojí ozvučení svatby?', 'Set Svatební obřad (dva reproduktory na baterii, dva klopové a jeden drátový mikrofon) stojí 1 300 Kč za den a zásuvku nepotřebuje. Set Proslovy a hudba (reproduktor, bezdrátový mikrofon a malý mixpult) stojí 950 Kč za den a potřebuje zásuvku 230 V. Set DJ párty (dva reproduktory, mixpult a dvě světla, bez subwooferu) stojí 1 390 Kč a Set Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult a osm LED světel) 6 390 Kč za den. K tomu dovoz a odvoz: v Olomouci 600 Kč, do 25 km 1 000 Kč. Instalaci a obsluhu naceníme zvlášť.'],
+                ['Kolik stojí ozvučení svatby?', 'Set Svatební obřad (dva reproduktory na baterii, dva klopové a jeden drátový mikrofon) stojí {cena:set-svatebni-obrad} za den a zásuvku nepotřebuje. Set Proslovy a hudba (reproduktor, bezdrátový mikrofon a malý mixpult) stojí {cena:set-proslovy-a-hudba} za den a potřebuje zásuvku 230 V. Set DJ párty (dva reproduktory, mixpult a dvě světla, bez subwooferu) stojí {cena:set-dj-party} a Set Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult a osm LED světel) {cena:set-ziva-kapela} za den. K tomu dovoz a odvoz: v Olomouci {doprava:olomouc}, do 25 km {doprava:okoli}. Instalaci a obsluhu naceníme zvlášť.'],
                 ['Jak dlouho dopředu rezervovat?', 'Svatební sobota v sezóně bývá obsazená i rok dopředu. Termín si můžete zarezervovat online hned, jakmile znáte datum.'],
                 ['Zapojíte techniku i venku, třeba na zahradě?', 'Ano. Set Svatební obřad hraje na baterii, takže zásuvku nepotřebuje. Ostatní sety (proslovy, DJ i kapela) potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače máme.'],
             ],
@@ -79,7 +79,7 @@ return [
                 'Sennheiser e609',
             ],
             'faq' => [
-                ['Dovezete a zapojíte PA i pro kapelu?', 'Ano. Dovoz a odvoz stojí v Olomouci 600 Kč, do 25 km 1 000 Kč. Postavení a zapojení PA, případně zvukaře na celou akci, naceníme zvlášť.'],
+                ['Dovezete a zapojíte PA i pro kapelu?', 'Ano. Dovoz a odvoz stojí v Olomouci {doprava:olomouc}, do 25 km {doprava:okoli}. Postavení a zapojení PA, případně zvukaře na celou akci, naceníme zvlášť.'],
                 ['Půjčíte i odposlechy?', 'Ano. Jako odposlechy poslouží aktivní reproduktory dB Technologies Opera. Kolik jich budete potřebovat, záleží na sestavě, tak nám napište.'],
                 ['Můžeme si techniku vyzvednout sami?', 'Ano, v Olomouci. V košíku zvolte vyzvednutí osobně.'],
             ],
@@ -115,7 +115,7 @@ return [
                 'Konig&Meyer 213',
             ],
             'faq' => [
-                ['Kolik stojí pronájem reproduktoru?', 'Aktivní reproduktor dB Technologies Opera 12 stojí 500 Kč za den. Set Proslovy a hudba, kde je k němu stativ, bezdrátový mikrofon a mixpult, stojí 950 Kč za den.'],
+                ['Kolik stojí pronájem reproduktoru?', 'Aktivní reproduktor dB Technologies Opera 12 stojí {cena:db-technologies-opera-12} za den. Set Proslovy a hudba, kde je k němu stativ, bezdrátový mikrofon a mixpult, stojí {cena:set-proslovy-a-hudba} za den.'],
                 ['Potřebuju k reproduktoru zesilovač?', 'K aktivním reproduktorům dB Technologies a JBL ne, zesilovač mají v sobě. Pasivní reproduktory Nexo zesilovač potřebují, proto je půjčujeme i se zesilovači.'],
                 ['Jak se počítá den?', 'Každých započatých 24 hodin je jeden den. Vyzvednutí v pátek a vrácení v neděli ve stejnou hodinu jsou dva dny.'],
             ],
@@ -156,11 +156,11 @@ return [
                 'JBL Eon Compact One',
             ],
             'faq' => [
-                ['Kolik stojí ozvučení konference?', 'Set Konference základ se dvěma reproduktory, mixpultem a třemi bezdrátovými mikrofony stojí 1 590 Kč za den, Set Konference komplet se světly ve firemních barvách 3 590 Kč za den. K tomu dovoz a odvoz: v Olomouci 600 Kč, do 25 km 1 000 Kč. Instalaci a obsluhu naceníme zvlášť.'],
+                ['Kolik stojí ozvučení konference?', 'Set Konference základ se dvěma reproduktory, mixpultem a třemi bezdrátovými mikrofony stojí {cena:set-konference-zaklad} za den, Set Konference komplet se světly ve firemních barvách {cena:set-konference-komplet} za den. K tomu dovoz a odvoz: v Olomouci {doprava:olomouc}, do 25 km {doprava:okoli}. Instalaci a obsluhu naceníme zvlášť.'],
                 ['Vystavíte fakturu na firmu?', 'Ano, fakturu vystavíme na IČO vaší firmy. Nejsme plátci DPH, takže ceny na webu jsou konečné.'],
                 ['Kolik mikrofonů můžeme mít?', 'Oba sety Konference mají tři bezdrátové ruční mikrofony. Potřebujete jich víc, nebo klopový mikrofon pro řečníka, který chodí po pódiu? Napište nám, sestavu doplníme.'],
                 ['Může u toho být technik po celou akci?', 'Ano. Zvukaře, který se od začátku do konce postará o mikrofony, hudbu i světla, vám naceníme podle délky programu.'],
-                ['Půjčíte i notebook na prezentaci?', 'Ano. Notebook s Windows 11 nebo s macOS stojí 300 Kč za den a zvuk z něj pustíte do mixpultu v setu.'],
+                ['Půjčíte i notebook na prezentaci?', 'Ano. Notebook s Windows 11 stojí {cena:lenovo-thinkpad-t480-windows-11} a MacBook s macOS {cena:macbook-pro-macos} za den. Zvuk z notebooku pustíte do mixpultu v setu.'],
             ],
         ],
 
