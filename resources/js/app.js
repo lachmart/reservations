@@ -2,9 +2,6 @@ import './bootstrap';
 import flatpickr from 'flatpickr';
 import { Czech } from 'flatpickr/dist/l10n/cs.js';
 
-// Range calendar: one click opens it, pick start + end with the range highlighted.
-// Writes the two dates into sibling hidden inputs [name=start_date] / [name=end_date]
-// and fires one `term:change` event on the field (it bubbles to the form).
 // "Jump to month" select above the calendar, so a wedding a year ahead is one
 // pick away instead of a dozen arrow clicks. Covers the next 24 months.
 function addMonthJump(fp) {
@@ -38,59 +35,121 @@ function addMonthJump(fp) {
     sync();
 }
 
+// The term is the days of the event: one day, or the first and the last (both
+// included). It is written into the hidden first_day / last_day inputs of the
+// form, and one `term:change` event fires on the field (it bubbles to the form).
+// One day needs no second click: "Jen tento den" in the calendar, or closing it
+// after one pick. See App\Support\Term for how the server stores and bills it.
+const DAY_NAMES = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const toDate = (s) => {
+    const p = String(s || '').split('-').map(Number);
+    return p.length === 3 && p.every(Boolean) ? new Date(p[0], p[1] - 1, p[2]) : null;
+};
+const daysBetween = (first, last) => Math.round((last - first) / 864e5) + 1;
+const daysLabel = (n) => `${n} ${n === 1 ? 'den' : (n >= 2 && n <= 4 ? 'dny' : 'dní')}`;
+const dayLabel = (d, withYear) => `${DAY_NAMES[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.${withYear ? ` ${d.getFullYear()}` : ''}`;
+// "so 12. 7. 2027 · 1 den", "pá 9. 7. – ne 11. 7. 2027 · 3 dny" (as Term::label()).
+function termLabel(first, last) {
+    const n = daysBetween(first, last);
+    const range = n === 1 ? dayLabel(first, true) : `${dayLabel(first, first.getFullYear() !== last.getFullYear())} – ${dayLabel(last, true)}`;
+    return `${range} · ${daysLabel(n)}`;
+}
+
+function termFields(el) {
+    const scope = el.closest('[data-term-scope]') || el.closest('form') || document;
+    return { first: scope.querySelector('input[name="first_day"]'), last: scope.querySelector('input[name="last_day"]') };
+}
+
+// Apply a term to a picker field: fill the inputs, show it, tell the page.
+function applyTerm(el, first, last) {
+    if (last < first) [first, last] = [last, first];
+    const fp = el._flatpickr;
+    const { first: f, last: l } = termFields(el);
+    const key = `${ymd(first)}/${ymd(last)}`;
+    if (fp) fp.setDate([first, last], false);
+    el.value = termLabel(first, last);
+    if (el.dataset.applied === key) return;
+    el.dataset.applied = key;
+    if (f) f.value = ymd(first);
+    if (l) l.value = ymd(last);
+    const form = el.closest('form');
+    el.dispatchEvent(new CustomEvent('term:change', { bubbles: true, detail: { first: ymd(first), last: ymd(last) } }));
+    // A data-term-live form saves the term itself (cart, product detail);
+    // any other term form reloads its page with it.
+    if (form && !form.hasAttribute('data-term-live')) form.submit();
+}
+window.applyTerm = applyTerm;
+
+function addOneDayFooter(fp, el) {
+    if (fp.calendarContainer.querySelector('.fp-term-foot')) return;
+    const foot = document.createElement('div');
+    foot.className = 'fp-term-foot';
+    foot.setAttribute('aria-live', 'polite');
+    const text = document.createElement('span');
+    const one = document.createElement('button');
+    one.type = 'button';
+    one.className = 'fp-term-one';
+    one.textContent = 'Jen tento den';
+    one.addEventListener('click', () => {
+        const d = fp.selectedDates[0];
+        if (!d) return;
+        applyTerm(el, d, d);
+        fp.close();
+    });
+    foot.append(text, one);
+    fp.calendarContainer.append(foot);
+    fp._termFoot = { foot, text };
+    syncFooter(fp);
+}
+function syncFooter(fp) {
+    if (!fp._termFoot) return;
+    const { foot, text } = fp._termFoot;
+    const picking = fp.selectedDates.length === 1;
+    foot.hidden = !picking;
+    if (picking) text.textContent = `${dayLabel(fp.selectedDates[0], false)} · 1 den. Víc dní? Klikněte na poslední den akce.`;
+}
+
 function initRangePickers() {
     document.querySelectorAll('[data-rangepicker]').forEach((el) => {
         if (el._flatpickr) return;
-        const scope = el.closest('[data-term-scope]') || el.closest('form') || document;
-        const startHidden = scope.querySelector('input[name="start_date"]');
-        const endHidden = scope.querySelector('input[name="end_date"]');
-
-        // Hidden inputs store Y-m-d; build real Date objects so Flatpickr (which
-        // displays d.m.Y) reflects an already-selected term instead of the placeholder.
-        const toDate = (s) => {
-            const p = String(s).split('-').map(Number);
-            return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]) : null;
-        };
-        const initial = [];
-        if (startHidden && startHidden.value) { const d = toDate(startHidden.value); if (d) initial.push(d); }
-        if (endHidden && endHidden.value) { const d = toDate(endHidden.value); if (d) initial.push(d); }
-
-        const saved = () => [startHidden?.value, endHidden?.value].map(toDate).filter(Boolean);
+        const fields = termFields(el);
+        const saved = () => [toDate(fields.first?.value), toDate(fields.last?.value)];
+        const [first, last] = saved();
+        // A Date, not a string: flatpickr would parse a string with dateFormat (d.m.Y).
+        const now = new Date();
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
 
         flatpickr(el, {
             mode: 'range',
             locale: Czech,
             dateFormat: 'd.m.Y',
-            minDate: 'today',
+            // Today is arranged by phone (the form says so); online from tomorrow.
+            minDate: tomorrow,
             showMonths: window.matchMedia('(min-width: 700px)').matches ? 2 : 1,
-            defaultDate: initial.length === 2 ? initial : null,
-            onReady(_d, _s, fp) { addMonthJump(fp); },
-            onChange(dates, _str, fp) {
-                if (dates.length !== 2) return;
-                const start = dates[0];
-                let end = dates[1];
-                // The same day picked twice is a one-day rental: back the next day,
-                // like the "Zítra, 1 den" preset (the server wants end after start).
-                if (end <= start) {
-                    end = new Date(start);
-                    end.setDate(end.getDate() + 1);
-                    fp.setDate([start, end], false);
-                }
-                const s = fp.formatDate(start, 'Y-m-d');
-                const e = fp.formatDate(end, 'Y-m-d');
-                if (startHidden) startHidden.value = s;
-                if (endHidden) endHidden.value = e;
-                // A picked term applies at once, no extra click. A data-term-live
-                // form saves it itself on this event (cart, product detail); any
-                // other term form reloads its page with the term.
-                const form = el.closest('form');
-                el.dispatchEvent(new CustomEvent('term:change', { bubbles: true, detail: { start: s, end: e } }));
-                if (form && !form.hasAttribute('data-term-live')) form.submit();
+            defaultDate: first && last ? [first, last] : null,
+            onReady(_d, _s, fp) {
+                addMonthJump(fp);
+                addOneDayFooter(fp, el);
+                if (first && last) { el.value = termLabel(first, last); el.dataset.applied = `${ymd(first)}/${ymd(last)}`; }
             },
+            onValueUpdate(dates) {
+                // Flatpickr writes "d.m.Y až d.m.Y"; show the event days instead
+                // (one picked day reads as the one-day term it becomes on close).
+                if (dates.length === 2) el.value = termLabel(dates[0], dates[1]);
+                if (dates.length === 1) el.value = termLabel(dates[0], dates[0]);
+            },
+            onChange(dates, _str, fp) {
+                syncFooter(fp);
+                if (dates.length === 2) { applyTerm(el, dates[0], dates[1]); fp.close(); }
+            },
+            onOpen(_d, _s, fp) { syncFooter(fp); },
             onClose(dates, _s, fp) {
-                // Only the start picked, then closed: no new term, so show the
-                // saved one again instead of a half range.
-                if (dates.length === 1) fp.setDate(saved().length === 2 ? saved() : [], false);
+                // One day picked and the calendar closed: a one-day event.
+                if (dates.length === 1) { applyTerm(el, dates[0], dates[0]); return; }
+                const [f, l] = saved();
+                if (dates.length === 0 && f && l) fp.setDate([f, l], false);
+                if (f && l) el.value = termLabel(f, l);
             },
         });
     });

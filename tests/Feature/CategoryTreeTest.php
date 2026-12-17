@@ -89,7 +89,7 @@ class CategoryTreeTest extends TestCase
         $response = $this->get('/')->assertOk();
         $tiles = $this->between($response, 'Co si u&nbsp;nás půjčíte', 'Jak to probíhá');
 
-        $this->assertStringContainsString('3 položek', $tiles);
+        $this->assertStringContainsString('3 položky', $tiles);
         $this->assertStringNotContainsString('category=mikrofony', $tiles);
     }
 

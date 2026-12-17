@@ -6,13 +6,15 @@
     // A search, sort, tag filter or term only reshuffles the same catalog, so it points
     // to the clean list; search results are kept out of the index altogether.
     $seoFiltered = ($q ?? '') !== '' || ! empty($selectedTags) || ($sort ?? 'featured') !== 'featured'
-        || request()->filled('start_date') || request()->filled('end_date');
+        || request()->filled('first_day') || request()->filled('last_day');
     $seoParams = $seoCat ? ['category' => $seoCat->slug] : [];
     if (! $seoFiltered && $products->currentPage() > 1 && $products->currentPage() <= $products->lastPage()) {
         $seoParams['page'] = $products->currentPage();
     }
     $seoCanonical = route('products.index', $seoParams);
     $seoCopy = $seoCat ? config('seo.categories.'.$seoCat->slug) : null;
+    // A guide page for the section, also on its subcategories (Zvuk → reproduktory).
+    $seoGuide = $seoCopy['guide'] ?? ($seoCat?->parent ? config('seo.categories.'.$seoCat->parent->slug.'.guide') : null);
     $seoH1 = $seoCopy['h1'] ?? ($seoCat ? 'Pronájem: '.$seoCat->name : 'Pronájem zvukové a světelné techniky');
     $isSub = $seoCat && $seoCat->parent_id && $section;
 @endphp
@@ -37,18 +39,22 @@
             @if(!empty($seoCopy['intro']))
                 <p class="mt-3 max-w-2xl leading-relaxed text-muted">{{ $seoCopy['intro'] }}</p>
             @endif
+            @if($seoGuide)
+                <a href="{{ url($seoGuide['url']) }}" class="mt-3 inline-block font-semibold text-accent-ink underline underline-offset-4 hover:decoration-2 dark:text-accent">{{ $seoGuide['label'] }} →</a>
+            @endif
         </div>
         <p class="text-sm text-muted">
             <span id="products-count" aria-live="polite">{{ \App\Support\Czech::plural($products->total(), 'položka', 'položky', 'položek') }}</span>
-            @if($termStart && $termEnd)
-                · termín {{ \Carbon\Carbon::parse($termStart)->format('d.m.Y') }} → {{ \Carbon\Carbon::parse($termEnd)->format('d.m.Y') }}
+            · ceny za den akce, konečné, nejsme plátci DPH
+            @if($term)
+                · termín akce {{ $term->label() }} ({{ $term->daysLabel() }})
             @endif
         </p>
     </div>
 
     {{-- Rental term --}}
     <div class="mt-5">
-        @include('partials.term', ['variant' => 'bar', 'start' => $termStart, 'end' => $termEnd])
+        @include('partials.term', ['term' => $term])
     </div>
 
     {{-- Sections, then the chosen section's subcategories --}}
@@ -78,8 +84,10 @@
     <form id="products-filter-form" method="get" action="{{ route('products.index') }}" class="mt-6">
         @if($category)<input type="hidden" name="category" value="{{ $category->slug }}">@endif
         @foreach($selectedTags ?? [] as $tagId)<input type="hidden" name="tags[]" value="{{ $tagId }}">@endforeach
-        @if($termStart)<input type="hidden" name="start_date" value="{{ \Carbon\Carbon::parse($termStart)->format('Y-m-d') }}">@endif
-        @if($termEnd)<input type="hidden" name="end_date" value="{{ \Carbon\Carbon::parse($termEnd)->format('Y-m-d') }}">@endif
+        @if($term)
+            <input type="hidden" name="first_day" value="{{ $term->firstDay()->toDateString() }}">
+            <input type="hidden" name="last_day" value="{{ $term->lastDay()->toDateString() }}">
+        @endif
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div class="relative flex-1">
                 <svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -188,10 +196,10 @@
                 const termForm = e.target.closest && e.target.closest('form.js-term');
                 if (!termForm || termForm.method.toLowerCase() !== 'get') return;
                 termForm.querySelectorAll('input[type="hidden"]').forEach(function (i) {
-                    if (i.name !== 'start_date' && i.name !== 'end_date') i.remove();
+                    if (i.name !== 'first_day' && i.name !== 'last_day') i.remove();
                 });
                 for (const [k, v] of formParams()) {
-                    if (k === 'start_date' || k === 'end_date') continue;
+                    if (k === 'first_day' || k === 'last_day') continue;
                     const i = document.createElement('input');
                     i.type = 'hidden'; i.name = k; i.value = v;
                     termForm.appendChild(i);

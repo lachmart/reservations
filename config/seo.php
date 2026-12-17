@@ -24,6 +24,8 @@ return [
             'h1' => 'Pronájem ozvučení',
             'meta_description' => 'Půjčte si ozvučení na svatbu, koncert, ples nebo firemní akci v Olomouci a okolí. Aktivní reproboxy, subwoofery, digitální mixpulty a mikrofony. Rezervace online.',
             'intro' => 'Ozvučení pro malou oslavu i koncert pro 600 lidí: aktivní reproboxy dB Technologies a JBL, výkonné reproduktory Nexo se subwoofery, digitální mixpulty Allen&Heath a Behringer, mikrofony i kabely. Nevíte, kolik výkonu potřebujete? Zavolejte nám a sestavu navrhneme podle sálu a počtu hostů.',
+            // Also shown on the Zvuk subcategories (reproboxy, subwoofery…).
+            'guide' => ['url' => '/pronajem-reproduktoru-olomouc', 'label' => 'Jak vybrat reproduktor a kolik stojí'],
         ],
         'svetla' => [
             'title' => 'Pronájem světel a osvětlení Olomouc — LED, wash, výrobníky mlhy | Maraka rental',
@@ -32,8 +34,8 @@ return [
             'intro' => 'Světla na pódium, do sálu i ven. Půjčujeme barevná i bílá LED světla, divadelní reflektory, výrobník mlhy (hazer) a světelné pulty Avolites s DMX kabely. Poradíme s výběrem i s nastavením.',
         ],
         'stage' => [
-            'title' => 'Pronájem stage techniky — truss, stojany, konstrukce | Maraka rental',
-            'h1' => 'Pronájem stage techniky a konstrukcí',
+            'title' => 'Pronájem pódiové techniky — truss, stojany, konstrukce | Maraka rental',
+            'h1' => 'Pronájem pódiové techniky a konstrukcí',
             'meta_description' => 'Půjčovna pódiové techniky v Olomouci: truss konstrukce, zdvižné stojany a příslušenství pro zavěšení světel a ozvučení na akcích.',
             'intro' => 'Truss konstrukce a zdvižné stojany, na které pověsíte světla i reproduktory. Hodí se ke zvuku a světlům na koncert, ples nebo firemní akci.',
         ],
@@ -93,12 +95,32 @@ return [
     'faq' => [
         [
             'q' => 'Kolik stojí pronájem ozvučení na svatbu nebo oslavu?',
-            'a' => 'Cena se počítá za den. Hotové sety stojí: Proslovy a hudba z mobilu {cena:set-proslovy-a-hudba}, Svatební obřad (dva reproduktory na baterii, klopové mikrofony DJI a drátový mikrofon) {cena:set-svatebni-obrad}, DJ párty s mixpultem a světly {cena:set-dj-party}, Mixpult SQ5 se stageboxem {cena:set-mixpult-sq5-stagebox}, Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult, bezdrátový mikrofon a osm světel) {cena:set-ziva-kapela} a Velký zvuk Nexo (dva reproduktory Nexo PS15 a čtyři subwoofery) {cena:set-velky-zvuk-nexo}. Dovoz a odvoz stojí v Olomouci {doprava:olomouc}, do 25 km {doprava:okoli}. Instalaci, zapojení nebo obsluhu technikem naceníme zvlášť. Košík vám spočítá celkovou cenu za celý termín včetně dopravy.',
+            'a' => 'Platíte za dny akce. Hotové sety stojí za den: Proslovy a hudba z mobilu {cena:set-proslovy-a-hudba}, Svatební obřad (dva reproduktory na baterii, klopové mikrofony DJI a drátový mikrofon) {cena:set-svatebni-obrad}, DJ párty s mixpultem a světly {cena:set-dj-party}, Mixpult SQ5 se stageboxem {cena:set-mixpult-sq5-stagebox}, Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult, bezdrátový mikrofon a osm světel) {cena:set-ziva-kapela} a Velký zvuk Nexo (dva reproduktory Nexo PS15 a čtyři subwoofery) {cena:set-velky-zvuk-nexo}. Dopravu si vyberete zvlášť, instalaci a obsluhu naceníme jen na přání. Ceny jsou konečné, nejsme plátci DPH.',
             'link' => ['url' => '/ozvuceni-svatby-olomouc', 'label' => 'Sety pro svatby a oslavy'],
         ],
         [
+            'q' => 'Jak se počítají dny?',
+            'a' => 'Podle dnů akce. Sobotní oslava je jeden den, i když techniku vyzvednete v pátek a vrátíte v neděli: Set Proslovy a hudba tedy vyjde na {cena:set-proslovy-a-hudba}. Akce od pátku do neděle jsou tři dny. Předání a vrácení s vámi domluvíme a neúčtujeme je.',
+        ],
+        [
+            'q' => 'Kde si techniku vyzvednu?',
+            'a' => 'Techniku vydáváme ze dvou skladů v Olomouci, vždy po domluvě. Kde a kdy si ji vyzvednete, upřesníme po rezervaci. Na přání ji dovezeme a po akci odvezeme.',
+        ],
+        [
             'q' => 'Dovezete a zapojíte techniku?',
-            'a' => 'Ano. Dovoz a odvoz stojí v Olomouci {doprava:olomouc}, do 25 km (Šternberk, Prostějov, Přerov, Litovel) {doprava:okoli}, do 50 km {doprava:region}, dál podle domluvy. Instalaci a zapojení, případně obsluhu technikem po celou akci, naceníme zvlášť podle rozsahu. Menší sety si můžete vyzvednout i sami.',
+            'a' => 'Ano. Dovoz a odvoz stojí v Olomouci {doprava:olomouc}, do 25 km (Šternberk, Prostějov, Přerov, Litovel) {doprava:okoli}, do 50 km {doprava:region}, dál podle domluvy. Instalaci a zapojení, případně obsluhu technikem po celou akci, naceníme zvlášť podle rozsahu.',
+        ],
+        [
+            'q' => 'Zvládnu techniku zapojit sám?',
+            'a' => 'Ano. Při předání vám techniku ukážeme a vysvětlíme zapojení. K části vybavení máme jednoduché návody v češtině, najdete je u produktu. Když během akce něco nehraje, zavolejte nám.',
+        ],
+        [
+            'q' => 'Půjčíte techniku ještě dnes?',
+            'a' => 'Podle toho, co je volné. Zavolejte nám a výdej domluvíme. Online lze rezervovat od zítřka.',
+        ],
+        [
+            'q' => 'Jak se platí?',
+            'a' => 'Ceny jsou konečné, nejsme plátci DPH. Platit můžete hotově, nebo převodem na fakturu s QR kódem. Zálohu ani vratnou kauci nevybíráme.',
         ],
         [
             'q' => 'Pro kolik lidí ozvučení zvládne?',
@@ -111,7 +133,7 @@ return [
         ],
         [
             'q' => 'Jak rezervace funguje?',
-            'a' => 'Vyberte termín, přidejte techniku do košíku a odešlete rezervaci, nebo nám jen pošlete poptávku. Ozveme se s potvrzením a cenou. Předem online nic neplatíte.',
+            'a' => 'Vyberte dny akce, přidejte techniku do košíku a odešlete rezervaci, nebo nám jen pošlete poptávku. Ozveme se s potvrzením a domluvíme předání. Předem nic neplatíte.',
         ],
     ],
 ];

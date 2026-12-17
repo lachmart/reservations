@@ -34,7 +34,7 @@ return [
                 'Subwoofer MT18',
                 'Cameo Flat Pro 12 RGBWA',
                 'Cameo Thunderwash 600 RGBW',
-                'Chauvet Proffesional Amhaze Whisper 2000W',
+                'Chauvet Professional Amhaze Whisper 2000W',
                 'Allen&Heath ZEDi-8',
             ],
             'faq' => [
@@ -42,6 +42,42 @@ return [
                 ['Kolik stojí ozvučení svatby?', 'Set Svatební obřad (dva reproduktory na baterii, dva klopové a jeden drátový mikrofon) stojí {cena:set-svatebni-obrad} za den a zásuvku nepotřebuje. Set Proslovy a hudba (reproduktor, bezdrátový mikrofon a malý mixpult) stojí {cena:set-proslovy-a-hudba} za den a potřebuje zásuvku 230 V. Set DJ párty (dva reproduktory, mixpult a dvě světla, bez subwooferu) stojí {cena:set-dj-party} a Set Živá kapela (dva reproduktory Nexo, dva subwoofery, mixpult a osm LED světel) {cena:set-ziva-kapela} za den. K tomu dovoz a odvoz: v Olomouci {doprava:olomouc}, do 25 km {doprava:okoli}. Instalaci a obsluhu naceníme zvlášť.'],
                 ['Jak dlouho dopředu rezervovat?', 'Svatební sobota v sezóně bývá obsazená i rok dopředu. Termín si můžete zarezervovat online hned, jakmile znáte datum.'],
                 ['Zapojíte techniku i venku, třeba na zahradě?', 'Ano. Set Svatební obřad hraje na baterii, takže zásuvku nepotřebuje. Ostatní sety (proslovy, DJ i kapela) potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače máme.'],
+            ],
+        ],
+
+        'ozvuceni-oslav-a-vecirku' => [
+            'title' => 'Ozvučení oslavy a večírku: pronájem reproduktoru Olomouc | Maraka rental',
+            'meta_description' => 'Pronájem ozvučení na narozeniny, rodinnou oslavu nebo večírek v Olomouci. Reproduktor s mikrofonem na proslovy, hudba z mobilu, set na tanec se světly. Platíte za den akce.',
+            'kicker' => 'Oslavy a večírky',
+            'nav_label' => 'Oslavy a večírky',
+            'h1' => 'Ozvučení oslavy a večírku v Olomouci',
+            'intro' => 'Na narozeniny, rodinnou oslavu nebo večírek s přáteli. Set vyberte podle toho, co na oslavě bude: proslovy a hudba k jídlu, oslava venku bez zásuvky, nebo tanec do noci. Platíte za den akce a při předání vám techniku ukážeme a vysvětlíme zapojení.',
+            'event_type' => 'Oslava / narozeniny',
+            'message_placeholder' => 'Např. 50. narozeniny v sobotu v sále pro 60 hostů: proslovy, hudba z mobilu k jídlu a večer tanec.',
+            'sets_heading' => 'Hotové sety na oslavu',
+            'sets' => ['set-proslovy-a-hudba', 'set-svatebni-obrad', 'set-dj-party'],
+            'sections' => [
+                ['Proslovy a hudba z mobilu', 'Set Proslovy a hudba je aktivní reproduktor na stativu, bezdrátový mikrofon a malý mixpult. Poslouží na přípitek, proslovy i hudbu k jídlu. Mobil zapojíte kabelem do mixpultu. Chcete hudbu pouštět bez kabelu? Doplníme Bluetooth přijímač Klark Teknik. Set potřebuje zásuvku 230 V.'],
+                ['Venku a bez zásuvky', 'Na zahradu, k ohništi nebo na chatu, kde není elektřina, se hodí Set Svatební obřad. Má dva reproduktory JBL na baterii, drátový mikrofon a dva bezdrátové klopové mikrofony. Ostatní sety potřebují zásuvku 230 V poblíž. Prodlužovací kabely a rozbočovače máme. Techniku mějte pod střechou nebo pod stanem.'],
+                ['Tanec', 'Set DJ párty má dva aktivní reproduktory, mixpult a dvě LED světla, aby parket nebyl po setmění potmě. Do mixpultu zapojíte mobil, notebook i DJ kontrolér. Subwoofer v setu není. Kdo chce víc basů, tomu ho doplníme za příplatek.'],
+                ['Kolik zaplatíte', 'Příklad: sobotní oslava se Setem Proslovy a hudba a vyzvednutím v Olomouci je jeden den akce, tedy {cena:set-proslovy-a-hudba}. Techniku si můžete vyzvednout už v pátek a vrátit v neděli. Předání domluvíme a neúčtujeme ho. Ceny jsou konečné, nejsme plátci DPH. Dovoz a odvoz po Olomouci stojí {doprava:olomouc}.'],
+                ['Jak to probíhá', 'Vyberte den oslavy a set a odešlete rezervaci, nebo nám napište poptávku. Ozveme se a domluvíme předání. Při předání vám techniku ukážeme a vysvětlíme zapojení. Kdyby během oslavy něco nehrálo, zavolejte nám.'],
+            ],
+            'products_heading' => 'Doplňky na oslavu',
+            'products' => [
+                'Klark Teknik DW 20BR (Bluetooth přijímač)',
+                'AKG WMS40 Mini Dual',
+                'Sennheiser XSW 2-835 B',
+                'dB Technologies Opera 12',
+                'JBL Eon Compact One',
+                'Cameo Flat Pro 12 RGBWA',
+                'Chauvet Professional Amhaze Whisper 2000W',
+            ],
+            'faq' => [
+                ['Kolik stojí ozvučení oslavy?', 'Set Proslovy a hudba stojí {cena:set-proslovy-a-hudba} za den, Set Svatební obřad na baterii {cena:set-svatebni-obrad} a Set DJ párty se světly {cena:set-dj-party}. Platíte za dny akce: sobotní oslava je jeden den, i když techniku vyzvednete v pátek a vrátíte v neděli. Dovoz a odvoz po Olomouci stojí {doprava:olomouc}, instalaci a obsluhu naceníme zvlášť.'],
+                ['Zvládneme techniku zapojit sami?', 'Ano. Při předání vám vše ukážeme a vysvětlíme zapojení. K části techniky máme i návody v PDF. Kdyby během oslavy něco nehrálo, zavolejte nám.'],
+                ['Pustíme hudbu z mobilu?', 'Ano, kabelem do mixpultu v setu. Bez kabelu přes Bluetooth přijímač Klark Teknik, který k setu doplníme.'],
+                ['Můžeme si techniku vyzvednout ještě dnes?', 'Podle toho, co je volné. Zavolejte nám a domluvíme se. Online lze rezervovat od zítřka.'],
             ],
         ],
 
@@ -117,7 +153,7 @@ return [
             'faq' => [
                 ['Kolik stojí pronájem reproduktoru?', 'Aktivní reproduktor dB Technologies Opera 12 stojí {cena:db-technologies-opera-12} za den. Set Proslovy a hudba, kde je k němu stativ, bezdrátový mikrofon a mixpult, stojí {cena:set-proslovy-a-hudba} za den.'],
                 ['Potřebuju k reproduktoru zesilovač?', 'K aktivním reproduktorům dB Technologies a JBL ne, zesilovač mají v sobě. Pasivní reproduktory Nexo zesilovač potřebují, proto je půjčujeme i se zesilovači.'],
-                ['Jak se počítá den?', 'Každých započatých 24 hodin je jeden den. Vyzvednutí v pátek a vrácení v neděli ve stejnou hodinu jsou dva dny.'],
+                ['Jak se počítá den?', 'Platíte za dny akce. Sobotní oslava je jeden den, i když techniku vyzvednete v pátek a vrátíte v neděli. Akce od pátku do neděle jsou tři dny. Předání a vrácení domluvíme a neúčtujeme.'],
             ],
         ],
 
@@ -207,7 +243,7 @@ return [
             'products_heading' => 'Mikrofony a světla na ples',
             'products' => ['AKG WMS40 Mini Dual', 'Sennheiser XSW 2-835 B', 'Cameo Flat Pro 12 RGBWA', 'Cameo Thunderwash 600 RGBW'],
             'faq' => [
-                ['Kolik stojí ozvučení plesu?', 'U sestav vidíte denní cenu za pronájem techniky. Pro nabídku s dopravou, instalací a obsluhou nám napište místo, termín, počet hostů, čas první zkoušky a plánovaný konec plesu.'],
+                ['Kolik stojí ozvučení plesu?', 'U sestav vidíte cenu samotné techniky za den. Kompletní zajištění menšího plesu, tedy technika, doprava, instalace a obsluha po celý večer, vychází orientačně na 10 000–20 000 Kč. Záleží na délce programu a na tom, kolik lidí je na akci potřeba. Přesnou nabídku připravíme, když nám napíšete místo, termín, počet hostů, čas první zkoušky a plánovaný konec plesu.'],
                 ['V sále už jsou reproduktory. Můžeme je využít?', 'Pošlete nám seznam vybavení od správce sálu nebo fotografie techniky s označením modelů. Posoudíme, co využijeme pro mluvené slovo a co bude potřeba doplnit pro hudbu.'],
                 ['Můžeme si půjčit jen světla?', 'Ano. Pokud kapela nebo DJ zajišťují vlastní zvuk, můžete si půjčit jen světla na pódium, parket nebo nasvícení stěn.'],
             ],

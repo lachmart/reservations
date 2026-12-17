@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\CartTerm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -27,18 +28,11 @@ class ProductController extends Controller
         $sort = $request->input('sort', 'featured');
         $q = trim((string) $request->input('q', ''));
 
-        // Rental term: if provided (from the term widget) remember it site-wide.
-        $start = $request->input('start_date');
-        $end = $request->input('end_date');
-        if ($start && $end && strtotime($start) !== false && strtotime($end) !== false && strtotime($end) > strtotime($start)) {
-            $cart = $request->session()->get('cart', []);
-            $cart['start_date'] = $start;
-            $cart['end_date'] = $end;
-            $request->session()->put('cart', $cart);
+        // The event days, if picked in the term widget, are remembered site-wide.
+        if ($picked = CartTerm::fromRequest($request)) {
+            CartTerm::remember($request, $picked);
         }
-        $cart = $request->session()->get('cart', []);
-        $termStart = $cart['start_date'] ?? $start;
-        $termEnd = $cart['end_date'] ?? $end;
+        $term = CartTerm::current($request);
 
         $query = Product::query()->available()->with(['category.parent', 'tags', 'media', 'bundleItems.media'])->withCount(['media', 'bundleItems']);
 
@@ -107,8 +101,7 @@ class ProductController extends Controller
             'selectedTags' => $tagIds,
             'sort' => $sort,
             'q' => $q,
-            'termStart' => $termStart,
-            'termEnd' => $termEnd,
+            'term' => $term,
         ]);
     }
 
@@ -117,18 +110,13 @@ class ProductController extends Controller
      */
     public function show(Product $product): View
     {
-        $start = request()->query('start_date');
-        $end = request()->query('end_date');
-
-        // If not provided in query, use dates from session cart (remembered across the site)
-        if (!$start || !$end) {
-            $cart = request()->session()->get('cart', []);
-            $start = $start ?: ($cart['start_date'] ?? null);
-            $end = $end ?: ($cart['end_date'] ?? null);
-        }
+        // The event days from the query (the term widget), else the cart's term.
+        $term = CartTerm::fromRequest(request()) ?? CartTerm::current(request());
+        $start = $term?->startString();
+        $end = $term?->endString();
 
         $available = null;
-        if ($start && $end) {
+        if ($term) {
             // If the product is a bundle, its availability is limited by its components
             if (method_exists($product, 'isBundle') && $product->isBundle()) {
                 $possibleCounts = [];
@@ -144,6 +132,6 @@ class ProductController extends Controller
                 $available = $product->availableForRange($start, $end);
             }
         }
-        return view('products.show', compact('product', 'available', 'start', 'end'));
+        return view('products.show', compact('product', 'available', 'term'));
     }
 }

@@ -1,72 +1,90 @@
+{{-- The term picker: the days of the event, first and last included.
+     Catalog: a GET form to the catalog that reloads it with the term.
+     Live ($action given): a form the page saves itself on term:change
+     (cart, product detail). See app.js and App\Support\Term. --}}
 @php
-    $variant = $variant ?? 'bar';
-    $startVal = $start ? \Illuminate\Support\Carbon::parse($start)->format('Y-m-d') : '';
-    $endVal = $end ? \Illuminate\Support\Carbon::parse($end)->format('Y-m-d') : '';
-    $hero = $variant === 'hero';
+    /** @var \App\Support\Term|null $term */
+    $term = $term ?? null;
+    $action = $action ?? null;
+    $compact = $compact ?? false;
+    $firstVal = $term?->firstDay()->toDateString() ?? '';
+    $lastVal = $term?->lastDay()->toDateString() ?? '';
+    $phone = config('contact.phone');
 @endphp
-<form method="get" action="{{ route('products.index') }}" class="js-term" data-term-scope>
-    @foreach(request()->except(['start_date','end_date','page']) as $k => $v)
-        @if(is_array($v))
-            @foreach($v as $vv)<input type="hidden" name="{{ $k }}[]" value="{{ $vv }}">@endforeach
-        @else
-            <input type="hidden" name="{{ $k }}" value="{{ $v }}">
-        @endif
-    @endforeach
-    <input type="hidden" name="start_date" value="{{ $startVal }}">
-    <input type="hidden" name="end_date" value="{{ $endVal }}">
+<form method="{{ $action ? 'post' : 'get' }}" action="{{ $action ?? route('products.index') }}" class="js-term" data-term-scope @if($action) data-term-live @endif>
+    @if($action)
+        @csrf
+    @else
+        @foreach(request()->except(['first_day', 'last_day', 'start_date', 'end_date', 'page']) as $k => $v)
+            @if(is_array($v))
+                @foreach($v as $vv)<input type="hidden" name="{{ $k }}[]" value="{{ $vv }}">@endforeach
+            @else
+                <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+            @endif
+        @endforeach
+    @endif
+    <input type="hidden" name="first_day" value="{{ $firstVal }}">
+    <input type="hidden" name="last_day" value="{{ $lastVal }}">
 
-    <div class="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-2 shadow-card sm:flex-row sm:items-stretch">
+    <div @class([
+        'flex flex-col gap-2 border border-line p-2 sm:flex-row sm:items-stretch',
+        'rounded-xl bg-surface p-1.5' => $compact,
+        'rounded-2xl bg-surface shadow-card' => ! $compact,
+    ])>
         <label class="flex flex-1 cursor-pointer items-center gap-3 rounded-xl px-3 py-2">
-            <svg class="size-5 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <svg class="size-5 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span class="min-w-0 flex-1">
-                <span class="block text-[0.65rem] font-semibold uppercase tracking-wide text-faint">Termín pronájmu</span>
-                <input type="text" data-rangepicker readonly placeholder="Vyberte termín v kalendáři"
-                       class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none {{ $hero ? 'sm:text-base' : '' }}">
+                <span class="block text-[0.65rem] font-semibold uppercase tracking-wide text-faint">Termín akce</span>
+                <input type="text" data-rangepicker readonly placeholder="Vyberte den nebo dny akce"
+                       value="{{ $term ? $term->label().' · '.$term->daysLabel() : '' }}"
+                       aria-label="Termín akce: den, nebo první a poslední den akce"
+                       class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none">
             </span>
         </label>
-        <button type="button" data-term-open class="btn-primary shrink-0 {{ $hero ? 'px-6 text-base' : '' }}">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <button type="button" data-term-open @class(['shrink-0', 'btn-secondary' => $compact, 'btn-primary' => ! $compact])>
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span>Vybrat termín</span>
         </button>
     </div>
 
     <div class="mt-2 flex flex-wrap items-center gap-2">
         <span class="text-xs text-faint">Rychlá volba:</span>
-        <button type="button" class="chip py-1" data-preset="1">Zítra, 1 den</button>
-        <button type="button" class="chip py-1" data-preset="weekend">Víkend</button>
-        <button type="button" class="chip py-1" data-preset="7">Týden</button>
+        <button type="button" class="chip py-1" data-preset="tomorrow">Zítra · 1 den</button>
+        <button type="button" class="chip py-1" data-preset="saturday">V sobotu · 1 den</button>
+        <button type="button" class="chip py-1" data-preset="weekend">Pá–Ne · 3 dny</button>
+        <button type="button" class="chip py-1" data-preset="week">7 dní</button>
     </div>
+    <p class="mt-2 text-xs text-muted">
+        Platíte za dny akce, předání a vrácení domluvíme zvlášť.
+        Na dnešek <a href="tel:{{ preg_replace('/\s+/', '', $phone) }}" class="font-semibold text-accent-ink underline underline-offset-2 dark:text-accent">zavolejte {{ $phone }}</a>.
+    </p>
+    @if(session('term_reconfirm'))
+        <p class="mt-2 text-sm font-semibold text-ink" role="status">Vyberte prosím termín znovu, nově jako dny akce. Položky v košíku zůstaly.</p>
+    @endif
+    @error('first_day')<p class="mt-2 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
+    @error('last_day')<p class="mt-1 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
 </form>
 @once
 <script>
 (function () {
-    // Start and end (the return day) of a quick-pick term, counted from `today`.
-    // Rentals start tomorrow at the earliest, so "Víkend" is the next Friday
-    // after today (on a Thursday tomorrow, on a Friday a week later) to Sunday.
+    // First and last day of a quick-pick term, from `today`. Online terms start
+    // tomorrow at the earliest (today is arranged by phone), so "V sobotu" on a
+    // Saturday is the next one, and "Pá–Ne" the next Friday after today.
     window.termPresetRange = function (preset, today) {
-        var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        if (preset === 'weekend') {
-            var toFri = (5 - start.getDay() + 7) % 7 || 7;
-            start.setDate(start.getDate() + toFri);
-            var sunday = new Date(start); sunday.setDate(sunday.getDate() + 2);
-            return [start, sunday];
-        }
-        start.setDate(start.getDate() + 1);
-        var end = new Date(start); end.setDate(end.getDate() + parseInt(preset, 10));
-        return [start, end];
+        var day = function (offset) { return new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset); };
+        var ahead = function (weekday) { return ((weekday - today.getDay() + 7) % 7) || 7; };
+        if (preset === 'saturday') { var sat = day(ahead(6)); return [sat, sat]; }
+        if (preset === 'weekend') { var fri = day(ahead(5)); return [fri, day(ahead(5) + 2)]; }
+        if (preset === 'week') return [day(1), day(7)];
+        return [day(1), day(1)];
     };
     document.addEventListener('click', function (ev) {
         var btn = ev.target.closest('form.js-term [data-preset]');
         if (!btn) return;
-        var form = btn.closest('form.js-term');
-        var picker = form.querySelector('[data-rangepicker]');
-        if (!picker || !picker._flatpickr) return;
-        var p = btn.getAttribute('data-preset');
-        var range = window.termPresetRange(p, new Date());
-        var start = range[0], end = range[1];
-        // Pass Date objects (not strings) so Flatpickr doesn't mis-parse them
-        // against its d.m.Y display format.
-        picker._flatpickr.setDate([start, end], true);
+        var picker = btn.closest('form.js-term').querySelector('[data-rangepicker]');
+        if (!picker || !window.applyTerm) return;
+        var range = window.termPresetRange(btn.getAttribute('data-preset'), new Date());
+        window.applyTerm(picker, range[0], range[1]);
     });
 })();
 </script>

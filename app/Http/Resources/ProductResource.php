@@ -33,9 +33,16 @@ class ProductResource extends JsonResource
                 'thumb' => $media->getUrl('thumb'),
                 'preview' => $media->getUrl('preview'),
             ]),
+            // For the event days first_day..last_day (both included), or an
+            // interval start_date..end_date (end excluded) from older clients.
             'available_count' => $this->when(
-                $request->has(['start_date', 'end_date']),
-                fn() => $this->availableForRange($request->input('start_date'), $request->input('end_date'))
+                $request->has(['first_day', 'last_day']) || $request->has(['start_date', 'end_date']),
+                function () use ($request) {
+                    $term = \App\Support\Term::tryFromDays($request->input('first_day'), $request->input('last_day'))
+                        ?? \App\Support\Term::tryFromInterval($request->input('start_date'), $request->input('end_date'));
+
+                    return $term ? $this->availableForRange($term->startString(), $term->endString()) : null;
+                }
             ),
         ];
     }

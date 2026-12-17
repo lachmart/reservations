@@ -43,10 +43,10 @@
         <section id="sety" class="scroll-mt-24 border-y border-line" style="background:color-mix(in oklab, var(--ink) 3%, var(--paper))">
             <div class="wrap py-12">
                 <h2 class="text-display-md font-extrabold text-ink">{{ $page['sets_heading'] ?? 'Hotové sety' }}</h2>
-                <p class="mt-2 max-w-2xl text-muted">Cena je za den a za celý set. Co v setu je, najdete v detailu.</p>
+                <p class="mt-2 max-w-2xl text-muted">Cena je za den akce za celý set, se stativy a kabely. Ceny jsou konečné, nejsme plátci DPH.</p>
                 <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     @foreach($sets as $product)
-                        @include('partials.product-card', ['product' => $product])
+                        @include('partials.home-set', ['product' => $product])
                     @endforeach
                 </div>
             </div>

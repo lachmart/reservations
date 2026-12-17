@@ -22,7 +22,7 @@ class HomeController extends Controller
         $sets = Product::query()
             ->available()
             ->whereHas('bundleItems')
-            ->with(['category.parent', 'media', 'bundleItems.media'])
+            ->with(['category.parent', 'media', 'bundleItems.media', 'bundleItems.category'])
             ->withCount('media')
             ->orderByDesc('media_count')
             ->orderByDesc('price_per_day')
@@ -50,7 +50,13 @@ class HomeController extends Controller
         // FAQ answers name prices as {cena:…}/{doprava:…}, filled from the price list.
         $faq = PriceText::faq(config('seo.faq', []), 'a');
 
-        return view('home', compact('sets', 'categories', 'moreCategories', 'faq'));
+        // Gear with a PDF manual, linked from "Jak to probíhá" (only where one exists).
+        $manuals = Product::query()->available()
+            ->whereHas('media', fn ($q) => $q->where('collection_name', 'manuals'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
+        return view('home', compact('sets', 'categories', 'moreCategories', 'faq', 'manuals'));
     }
 
     /**

@@ -42,8 +42,7 @@ class GetReservation extends BaseTool
             'name' => $reservation->name,
             'email' => $reservation->email,
             'phone' => $reservation->phone,
-            'start_date' => \App\Support\LocalTime::iso($reservation->start_date),
-            'end_date' => \App\Support\LocalTime::iso($reservation->end_date),
+        ] + TermArguments::present(\App\Support\Term::fromInterval($reservation->start_date, $reservation->end_date)) + [
             'price' => $reservation->price,
             'note' => $reservation->note,
             'event_place' => $reservation->event_place,

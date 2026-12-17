@@ -58,10 +58,13 @@ class PriceTextTest extends TestCase
         $answers = array_merge(
             array_column(config('seo.faq'), 'a'),
             collect(config('landing.pages'))->flatMap(fn ($p) => array_column($p['faq'] ?? [], 1))->all(),
+            collect(config('landing.pages'))->flatMap(fn ($p) => array_column($p['sections'] ?? [], 1))->all(),
         );
 
         foreach ($answers as $answer) {
-            $this->assertDoesNotMatchRegularExpression('/\d\s*Kč/u', $answer, 'Write prices as {cena:slug} or {doprava:zone}: '.$answer);
+            // A range ("10 000–20 000 Kč") is a rough quote for a service, not a price-list price.
+            $withoutRanges = preg_replace('/\d[\d\x{00A0} ]*–[\d\x{00A0} ]*\d\s*Kč/u', '', $answer);
+            $this->assertDoesNotMatchRegularExpression('/\d\s*Kč/u', $withoutRanges, 'Write prices as {cena:slug} or {doprava:zone}: '.$answer);
 
             preg_match_all('/\{doprava:([a-z0-9-]+)\}/', $answer, $zones);
             foreach ($zones[1] as $zone) {

@@ -108,6 +108,22 @@ class Product extends Model implements HasMedia
     }
 
     /**
+     * A set's name without "Set " and the summary in brackets:
+     * "Set DJ párty (2 reproduktory, mixpult, světla)" is "DJ párty". Where the
+     * page already says these are sets (the homepage); the catalogue keeps the
+     * full name. Other products keep theirs.
+     */
+    public function shortName(): string
+    {
+        if (! str_starts_with((string) $this->name, 'Set ')) {
+            return (string) $this->name;
+        }
+        $short = trim((string) preg_replace('/\s*\(.*\)\s*$/u', '', mb_substr($this->name, 4)));
+
+        return $short !== '' ? $short : (string) $this->name;
+    }
+
+    /**
      * Whether this product is a bundle (has bundle item relations).
      */
     public function isBundle(): bool
@@ -174,22 +190,49 @@ class Product extends Model implements HasMedia
     }
 
     /**
-     * Sum of reserved amount overlapping the given date range [start, end].
+     * Most units out at the same moment within [start, end), the end not
+     * included. Not the sum of every overlapping reservation: with 1 unit
+     * booked on Saturday and another on Sunday, a Saturday–Sunday term still
+     * has only 1 unit out at a time. A reservation that ends when another
+     * starts doesn't overlap it.
      */
-    public function reservedAmountBetween(string $start, string $end): int
+    public function reservedAmountBetween(string|\DateTimeInterface $start, string|\DateTimeInterface $end): int
     {
-        return (int) $this->reservationItems()
-            ->whereHas('reservation', function ($q) use ($start, $end) {
-                $q->where('start_date', '<', $end)
-                  ->where('end_date', '>', $start);
-            })
-            ->sum('amount');
+        $term = \App\Support\Term::tryFromInterval($start, $end);
+        if (! $term) {
+            return 0;
+        }
+        $from = $term->startString();
+        $until = $term->endString();
+
+        $rows = $this->reservationItems()
+            ->join('reservations', 'reservations.id', '=', 'reservation_items.reservation_id')
+            ->where('reservations.start_date', '<', $until)
+            ->where('reservations.end_date', '>', $from)
+            ->get(['reservations.start_date as booked_from', 'reservations.end_date as booked_until', 'reservation_items.amount']);
+
+        // Sweep the starts and ends in time order, ends first at the same moment.
+        $events = [];
+        foreach ($rows as $row) {
+            $events[] = [max(substr((string) $row->booked_from, 0, 19), $from), 1, (int) $row->amount];
+            $events[] = [min(substr((string) $row->booked_until, 0, 19), $until), 0, -(int) $row->amount];
+        }
+        usort($events, fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+
+        $out = 0;
+        $peak = 0;
+        foreach ($events as [, , $delta]) {
+            $out += $delta;
+            $peak = max($peak, $out);
+        }
+
+        return $peak;
     }
 
     /**
      * Calculate available stock for the given date range.
      */
-    public function availableForRange(string $start, string $end): int
+    public function availableForRange(string|\DateTimeInterface $start, string|\DateTimeInterface $end): int
     {
         $stock = (int) ($this->stock ?? 0);
         $reserved = $this->reservedAmountBetween($start, $end);

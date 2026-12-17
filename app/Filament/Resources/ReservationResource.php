@@ -56,12 +56,16 @@ class ReservationResource extends Resource
                     ->suffix('CZK'),
                 // before()/after() find the other field inside the form's data;
                 // a plain 'before:end_date' rule did not, and every save failed.
+                // A whole-day term (event days) is midnight of the first day to
+                // midnight after the last; the end is not included. See App\Support\Term.
                 Forms\Components\DateTimePicker::make('start_date')
                     ->required()
-                    ->before('end_date'),
+                    ->before('end_date')
+                    ->helperText('Event days: 00:00 on the first day.'),
                 Forms\Components\DateTimePicker::make('end_date')
                     ->required()
-                    ->after('start_date'),
+                    ->after('start_date')
+                    ->helperText('Event days: 00:00 on the day after the last one (not included).'),
                 Forms\Components\TextInput::make('price')
                     ->label('Price')
                     ->numeric()
@@ -122,11 +126,13 @@ class ReservationResource extends Resource
                 Tables\Columns\TextColumn::make('phone')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->dateTime()
+                    ->label('Event days')
+                    ->formatStateUsing(fn ($state, Reservation $record) => self::termLabel($record))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('end_date')
                     ->dateTime()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('event_place')
                     ->label('Place')
                     ->searchable(),
@@ -201,6 +207,9 @@ class ReservationResource extends Resource
                 TextEntry::make('name'),
                 TextEntry::make('email'),
                 TextEntry::make('phone'),
+                TextEntry::make('term')
+                    ->label('Event days')
+                    ->state(fn (Reservation $record) => self::termLabel($record)),
                 TextEntry::make('start_date')->dateTime(),
                 TextEntry::make('end_date')->dateTime(),
                 TextEntry::make('note'),
@@ -208,5 +217,13 @@ class ReservationResource extends Resource
                 IconEntry::make('is_active')->boolean(),
                 IconEntry::make('is_paid')->boolean(),
             ]);
+    }
+
+    /** "so 12. 7. 2027 (1 den)": the event days and billed days (see Term). */
+    public static function termLabel(Reservation $record): string
+    {
+        $term = \App\Support\Term::tryFromInterval($record->start_date, $record->end_date);
+
+        return $term ? $term->label().' ('.$term->daysLabel().')' : '–';
     }
 }

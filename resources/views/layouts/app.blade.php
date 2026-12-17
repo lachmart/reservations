@@ -138,13 +138,17 @@
 </head>
 <body class="flex min-h-full flex-col">
     <header class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur" style="background:color-mix(in oklab, var(--paper) 88%, transparent)">
-        <div class="wrap flex h-16 items-center justify-between">
+        {{-- What the header shows follows its own width in rem (the hdr-* classes
+             in app.css), so a larger text size switches it to the compact form
+             instead of pushing the buttons past the edge. At the extreme (a narrow
+             phone with very large text) the links wrap under the logo. --}}
+        <div class="site-header wrap flex min-h-16 flex-wrap items-center justify-between gap-x-2">
             <a href="/" class="flex shrink-0 items-center" aria-label="Maraka rental – domů">
-                <img src="/images/logo.png" alt="Maraka rental" width="569" height="128" class="h-[18px] w-auto min-[360px]:h-[22px] min-[380px]:h-7 sm:h-9 dark:hidden">
-                <img src="/images/logo-dark.png" alt="Maraka rental" width="569" height="128" class="hidden h-[18px] w-auto min-[360px]:h-[22px] min-[380px]:h-7 sm:h-9 dark:block">
+                <img src="/images/logo.png" alt="Maraka rental" width="569" height="128" class="hdr-logo dark:hidden">
+                <img src="/images/logo-dark.png" alt="Maraka rental" width="569" height="128" class="hdr-logo hidden dark:block">
             </a>
-            <nav class="flex items-center gap-1 self-stretch">
-                <a href="/" class="nav-link hidden md:inline-flex">Domů</a>
+            <nav class="flex flex-wrap items-center justify-end gap-1 self-stretch">
+                <a href="/" class="nav-link hdr-md">Domů</a>
                 <div class="flex items-center self-stretch" data-mega-trigger>
                     <a href="{{ route('products.index') }}" @class(['nav-link', 'pr-1' => $__menu->isNotEmpty()])>Technika</a>
                     @if($__menu->isNotEmpty())
@@ -154,22 +158,35 @@
                         </button>
                     @endif
                 </div>
-                <a href="{{ route('home') }}#reference" class="nav-link hidden lg:inline-flex">Reference</a>
-                <a href="{{ route('home') }}#o-nas" class="nav-link hidden lg:inline-flex">O nás</a>
+                <a href="{{ route('home') }}#reference" class="nav-link hdr-lg">Reference</a>
+                <a href="{{ route('home') }}#o-nas" class="nav-link hdr-lg">O nás</a>
                 {{-- To the page's own enquiry form when it has one (it sets the section), else the homepage's. --}}
-                <a href="{{ View::hasSection('enquiry_form') ? '' : route('home') }}#poptavka" class="nav-link hidden sm:inline-flex">Poptávka</a>
+                <a href="{{ View::hasSection('enquiry_form') ? '' : route('home') }}#poptavka" class="nav-link hdr-sm">Poptávka</a>
                 <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('contact.phone')) }}" class="btn-primary px-3 py-2 sm:ml-1 sm:px-4" aria-label="Zavolat {{ config('contact.phone') }}">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
-                    <span class="hidden lg:inline">{{ config('contact.phone') }}</span>
-                    <span class="hidden sm:inline lg:hidden">Zavolat</span>
+                    <span class="hdr-lg">{{ config('contact.phone') }}</span>
+                    <span class="hdr-sm-only">Zavolat</span>
                 </a>
                 @php($__cart = session('cart', []))
                 @php($__cartCount = \App\Support\CartCount::of((array) $__cart))
-                <a href="{{ route('cart.index') }}" id="nav-cart-link" class="btn-secondary px-3 py-2 sm:ml-1 sm:px-4" aria-label="Košík{{ $__cartCount > 0 ? ' ('.$__cartCount.' '.($__cartCount === 1 ? 'položka' : ($__cartCount < 5 ? 'položky' : 'položek')).')' : '' }}">
+                <a href="{{ route('cart.index') }}" id="nav-cart-link" class="btn-secondary px-3 py-2 sm:ml-1 sm:px-4" aria-label="Košík{{ $__cartCount > 0 ? ' ('.\App\Support\Czech::plural($__cartCount, 'položka', 'položky', 'položek').')' : '' }}">
                     <svg class="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                    <span class="hidden sm:inline">Košík</span>
-                    <span data-cart-count class="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-ink {{ $__cartCount > 0 ? '' : 'hidden' }}">{{ $__cartCount }}</span>
+                    <span class="hdr-sm">Košík</span>
+                    <span data-cart-count aria-hidden="true" class="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-ink {{ $__cartCount > 0 ? '' : 'hidden' }}">{{ $__cartCount }}</span>
                 </a>
+                {{-- One place that shows a new cart count: the badge, and the link's
+                     label for screen readers ("Košík (3 položky)"). --}}
+                <script>
+                    window.setCartCount = function (count) {
+                        var n = Math.max(0, parseInt(count, 10) || 0);
+                        var link = document.getElementById('nav-cart-link');
+                        if (!link) return;
+                        var badge = link.querySelector('[data-cart-count]');
+                        if (badge) { badge.textContent = String(n); badge.classList.toggle('hidden', n === 0); }
+                        var word = n === 1 ? 'položka' : (n >= 2 && n <= 4 ? 'položky' : 'položek');
+                        link.setAttribute('aria-label', n > 0 ? 'Košík (' + n + ' ' + word + ')' : 'Košík');
+                    };
+                </script>
             </nav>
         </div>
 
@@ -237,10 +254,29 @@
                         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
                         toggle.querySelector('svg').classList.toggle('rotate-180', open);
                     }
-                    toggle.addEventListener('click', function () {
+                    const focusables = () => Array.from(panel.querySelectorAll('a[href], button:not([disabled])'));
+                    toggle.addEventListener('click', function (e) {
                         // The hover that led to this click already opened it: keep it open.
                         if (isOpen() && Date.now() - hoverOpenedAt < 700) return;
                         setOpen(!isOpen());
+                        // Opened from the keyboard (no pointer position): the panel sits
+                        // after the cart in the page, so take focus into it right away.
+                        if (isOpen() && e.detail === 0) { const first = focusables()[0]; if (first) first.focus(); }
+                    });
+                    // Tab from the toggle goes into the open panel; out of its last link
+                    // on to the nav item after "Technika", and Shift+Tab back to the toggle.
+                    toggle.addEventListener('keydown', function (e) {
+                        if (e.key === 'Tab' && !e.shiftKey && isOpen()) { const first = focusables()[0]; if (first) { e.preventDefault(); first.focus(); } }
+                    });
+                    panel.addEventListener('keydown', function (e) {
+                        if (e.key !== 'Tab') return;
+                        const items = focusables();
+                        if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); toggle.focus(); return; }
+                        if (!e.shiftKey && document.activeElement === items[items.length - 1]) {
+                            const navItems = Array.from(trigger.parentElement.querySelectorAll('a[href], button')).filter((el) => el.offsetParent !== null);
+                            const next = navItems[navItems.indexOf(toggle) + 1];
+                            if (next) { e.preventDefault(); setOpen(false); next.focus(); }
+                        }
                     });
                     // Mouse: open on hover, with a short grace period to reach the panel.
                     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {

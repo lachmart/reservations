@@ -41,35 +41,4 @@
         </div>
     </div>
 </article>
-@once
-<script>
-(function () {
-    function setBadge(count) {
-        var b = document.querySelector('#nav-cart-link [data-cart-count]');
-        if (!b) return;
-        b.textContent = String(count);
-        b.classList.toggle('hidden', !(count > 0));
-    }
-    document.addEventListener('submit', async function (e) {
-        var form = e.target.closest('form.add-to-cart-form');
-        if (!form) return;
-        e.preventDefault();
-        var pid = Number(form.querySelector('input[name="product_id"]').value);
-        var amt = Number((form.querySelector('input[name="amount"]') || {}).value || 1);
-        try {
-            var res = await axios.post(form.getAttribute('action'), { product_id: pid, amount: amt });
-            var data = res.data || {};
-            setBadge(Number(data.cart_count || 0));
-            var card = form.closest('[data-product-card]');
-            var countEl = document.getElementById('product-count-' + pid);
-            var row = card ? card.querySelector('[data-in-cart-row]') : null;
-            if (countEl) countEl.textContent = String(data.product_count || 0);
-            if (row) row.classList.toggle('hidden', !((data.product_count || 0) > 0));
-            window.showToast && window.showToast(data.message || 'Přidáno do košíku');
-        } catch (err) {
-            window.showToast && window.showToast((err && err.response && err.response.data && err.response.data.message) || 'Nelze přidat do košíku', true);
-        }
-    });
-})();
-</script>
-@endonce
+@include('partials.add-to-cart-js')

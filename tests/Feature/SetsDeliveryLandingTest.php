@@ -134,7 +134,7 @@ class SetsDeliveryLandingTest extends TestCase
         Mail::fake();
         $p = Product::factory()->create(['stock' => 4, 'price_per_day' => 500]);
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00', 'end_date' => '2027-07-07 10:00:00',
+            'start_date' => '2027-07-06 00:00:00', 'end_date' => '2027-07-07 00:00:00', 'term' => 2,
             'items' => [$p->id => 1], 'bundles' => [],
         ]]);
 
@@ -151,7 +151,7 @@ class SetsDeliveryLandingTest extends TestCase
     {
         $p = Product::factory()->create(['stock' => 4]);
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00', 'end_date' => '2027-07-07 10:00:00',
+            'start_date' => '2027-07-06 00:00:00', 'end_date' => '2027-07-07 00:00:00', 'term' => 2,
             'items' => [$p->id => 1], 'bundles' => [],
         ]]);
 
@@ -174,7 +174,8 @@ class SetsDeliveryLandingTest extends TestCase
             ->assertSee('id="poptavka"', false);
 
         $this->get('/ozvuceni-kapely')->assertOk()->assertSee('Nexo PS15R2');
-        $this->get('/pronajem-reproduktoru-olomouc')->assertOk()->assertSee('Set DJ párty');
+        // Landing pages show a set by its short name, with what is in it.
+        $this->get('/pronajem-reproduktoru-olomouc')->assertOk()->assertSee('DJ párty');
         $this->get('/neexistujici-stranka')->assertNotFound();
 
         $this->get('/sitemap.xml')
@@ -198,13 +199,15 @@ class SetsDeliveryLandingTest extends TestCase
             ->assertSee('href="https://www.facebook.com/marakarental"', false)
             ->assertSee('Pomáháme GroundSoundu')
             ->assertSee('id="o-nas"', false)
-            ->assertSee('Martin, Radim a Kamil')
-            ->assertSee('Za 3 kačky, Detox Rock a No Idea')
+            ->assertSee('Martin, Radim a&nbsp;Kamil', false)
+            ->assertSee('v&nbsp;roce 2016', false)
+            ->assertSee('Za 3 kačky, Detox Rock a&nbsp;No Idea', false)
             ->assertSee('Plesy a společenské akce')
             ->assertSee($url);
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
         $this->get($url)->assertOk()
-            ->assertSee('Set DJ párty')
+            ->assertSee('DJ párty')
+            ->assertSee('10 000–20 000 Kč')
             ->assertSee('value="Ples" selected', false)
             ->assertSee('maturitní ples pro 250 hostů');
     }
@@ -252,7 +255,7 @@ class SetsDeliveryLandingTest extends TestCase
         Mail::fake();
         $p = Product::factory()->create(['stock' => 4, 'price_per_day' => 500]);
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00', 'end_date' => '2027-07-07 10:00:00',
+            'start_date' => '2027-07-06 00:00:00', 'end_date' => '2027-07-07 00:00:00', 'term' => 2,
             'items' => [$p->id => 1], 'bundles' => [],
         ]]);
 

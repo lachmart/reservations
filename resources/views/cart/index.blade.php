@@ -24,30 +24,15 @@
             {{-- Term --}}
             <section class="card">
                 <div class="card-body">
-                    <h2 class="card-title">Termín rezervace</h2>
-                    <form id="cart-dates-form" method="post" action="{{ route('cart.setDates') }}" class="mt-3" data-term-live>
-                        @csrf
-                        <input id="start_date" type="hidden" name="start_date" value="{{ $start ? \Carbon\Carbon::parse($start)->format('Y-m-d') : '' }}">
-                        <input id="end_date" type="hidden" name="end_date" value="{{ $end ? \Carbon\Carbon::parse($end)->format('Y-m-d') : '' }}">
-                        <div class="flex flex-col gap-2 rounded-2xl border border-line p-2 sm:flex-row sm:items-stretch" style="background:color-mix(in oklab, var(--ink) 3%, var(--surface))">
-                            <label class="flex flex-1 cursor-pointer items-center gap-3 px-3 py-2">
-                                <svg class="size-5 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-[0.65rem] font-semibold uppercase tracking-wide text-faint">Termín pronájmu</span>
-                                    <input type="text" data-rangepicker readonly placeholder="Vyberte termín v kalendáři" class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none">
-                                </span>
-                            </label>
-                            <button type="button" data-term-open class="btn-primary shrink-0"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Vybrat termín</button>
-                        </div>
-                    </form>
+                    <h2 class="card-title">Termín akce</h2>
+                    <div id="cart-dates-form" class="mt-3">
+                        @include('partials.term', ['term' => $term, 'action' => route('cart.setDates')])
+                    </div>
+                    {{-- The picker shows the term itself; this only asks for one. --}}
                     <div data-cart-part="term">
-                        @if(!empty($start) && !empty($end) && !empty($days))
-                            <p class="mt-3 text-sm text-muted">Zvolený termín: <span class="font-semibold text-ink">{{ \Carbon\Carbon::parse($start)->format('d.m.Y') }} → {{ \Carbon\Carbon::parse($end)->format('d.m.Y') }}</span> · {{ \App\Support\Czech::plural((int) $days, 'den', 'dny', 'dní') }}</p>
-                        @else
-                            <p class="mt-3 text-sm text-muted">Zadejte termín, ať vidíte dostupnost a cenu.</p>
-                        @endif
-                        @error('start_date')<p class="mt-2 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
-                        @error('end_date')<p class="mt-1 text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
+                        @unless($term)
+                            <p class="mt-3 text-sm text-muted">Zadejte termín akce, ať vidíte dostupnost a cenu.</p>
+                        @endunless
                     </div>
                 </div>
             </section>
@@ -119,12 +104,13 @@
                     <h2 class="card-title">Souhrn</h2>
                     @if(!empty($days) && !is_null($total))
                         <div class="mt-3 space-y-2 text-sm">
-                            <div class="flex items-center justify-between text-muted"><span>Počet dní</span><span class="font-semibold text-ink">{{ $days }}</span></div>
+                            <div class="flex items-center justify-between text-muted"><span>Placené dny akce</span><span class="font-semibold text-ink">{{ $days }}</span></div>
                             <div class="flex items-center justify-between text-muted"><span>Položek</span><span class="font-semibold text-ink">{{ array_sum(array_map(fn($r) => (int) $r['amount'], $items)) }}</span></div>
                             <div class="rule my-3"></div>
-                            <div class="flex items-baseline justify-between"><span class="font-semibold text-ink">Technika celkem</span><span class="font-display text-2xl font-extrabold text-ink">{{ number_format((float) $total, 0, ',', ' ') }} Kč</span></div>
-                            <div class="flex items-center justify-between text-muted"><span>Doprava</span><span class="font-semibold text-ink" data-delivery-summary>dle volby níže</span></div>
-                            <div class="flex items-baseline justify-between"><span class="font-semibold text-ink">Celkem s dopravou</span><span class="font-display text-xl font-extrabold text-ink" data-grand-total data-rental-total="{{ (float) $total }}">{{ number_format((float) $total, 0, ',', ' ') }} Kč</span></div>
+                            <div class="flex items-baseline justify-between gap-3"><span class="font-semibold text-ink">Půjčovné</span><span class="font-display text-2xl font-extrabold tabular-nums text-ink">{{ number_format((float) $total, 0, ',', ' ') }}&nbsp;Kč</span></div>
+                            <div class="flex items-center justify-between gap-3 text-muted"><span>Doprava</span><span class="font-semibold tabular-nums text-ink" data-delivery-summary>dle volby níže</span></div>
+                            <div class="flex items-baseline justify-between gap-3"><span class="font-semibold text-ink">Půjčovné a doprava</span><span class="font-display text-xl font-extrabold tabular-nums text-ink" data-grand-total data-rental-total="{{ (float) $total }}">{{ number_format((float) $total, 0, ',', ' ') }}&nbsp;Kč</span></div>
+                            <p class="pt-1 text-xs leading-relaxed text-faint">Ceny jsou konečné, nejsme plátci DPH. Platíte za dny akce, předání a vrácení domluvíme zvlášť. Instalaci a obsluhu naceníme zvlášť, jen když o ně stojíte.</p>
                         </div>
                     @else
                         <p class="mt-2 text-sm text-muted">Pro zobrazení ceny nastavte termín výše.</p>
@@ -180,7 +166,7 @@
                         </label>
                         <div><label class="label" for="checkout-note">Poznámka</label><textarea id="checkout-note" name="note" class="field" rows="3" maxlength="1000">{{ old('note') }}</textarea></div>
                         <button class="btn-primary w-full py-3" type="submit" data-checkout-submit @disabled(count($items) === 0)>Odeslat rezervaci</button>
-                        <p class="text-center text-xs text-faint">Ozveme se vám s potvrzením a konečnou cenou včetně dovozu.</p>
+                        <p class="text-center text-xs text-faint">Ozveme se s potvrzením a domluvíme předání. Platí se hotově, nebo převodem na fakturu s QR kódem, bez zálohy a kauce.</p>
                         @error('cart')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
                         @error('dates')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
                         @error('server')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
@@ -197,10 +183,7 @@
             const root = document.getElementById('cart-root');
             if (!root) return;
             const toast = (msg, err) => window.showToast && window.showToast(msg, err);
-            const setBadge = (count) => {
-                const b = document.querySelector('#nav-cart-link [data-cart-count]');
-                if (b) { b.textContent = String(count || 0); b.classList.toggle('hidden', !((count || 0) > 0)); }
-            };
+            const setBadge = (count) => window.setCartCount && window.setCartCount(count);
 
             // Saves run one after another; the page refreshes once nothing is
             // waiting, so a quick run of clicks never shows a stale amount.
@@ -237,15 +220,19 @@
 
             // The calendar shows the term the server has (emptying the cart forgets it).
             function syncTerm(doc) {
-                const start = document.getElementById('start_date'), end = document.getElementById('end_date');
-                const freshStart = doc.getElementById('start_date'), freshEnd = doc.getElementById('end_date');
-                if (!start || !end || !freshStart || !freshEnd) return;
-                if (start.value === freshStart.value && end.value === freshEnd.value) return;
-                start.value = freshStart.value;
-                end.value = freshEnd.value;
-                const fp = document.querySelector('#cart-dates-form [data-rangepicker]')?._flatpickr;
+                const q = (d, n) => d.querySelector('#cart-dates-form input[name="' + n + '"]');
+                const first = q(document, 'first_day'), last = q(document, 'last_day');
+                const freshFirst = q(doc, 'first_day'), freshLast = q(doc, 'last_day');
+                if (!first || !last || !freshFirst || !freshLast) return;
+                if (first.value === freshFirst.value && last.value === freshLast.value) return;
+                first.value = freshFirst.value;
+                last.value = freshLast.value;
+                const picker = document.querySelector('#cart-dates-form [data-rangepicker]');
                 const toDate = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
-                if (fp) fp.setDate(start.value && end.value ? [toDate(start.value), toDate(end.value)] : [], false);
+                if (picker && picker._flatpickr) {
+                    if (first.value && last.value) window.applyTerm(picker, toDate(first.value), toDate(last.value));
+                    else { picker._flatpickr.clear(); picker.value = ''; delete picker.dataset.applied; }
+                }
             }
 
             function saveAmount(form) {
@@ -293,14 +280,14 @@
                     .catch(() => toast('Košík se nepodařilo vyprázdnit.', true)));
             });
 
-            // A range picked in the calendar is saved at once (term:change from app.js).
-            const datesForm = document.getElementById('cart-dates-form');
+            // The days picked in the calendar are saved at once (term:change from app.js).
+            const datesForm = document.querySelector('#cart-dates-form form');
             datesForm && datesForm.addEventListener('term:change', (e) => {
-                const { start, end } = e.detail || {};
-                if (!start || !end) return;
-                run(() => axios.post(datesForm.getAttribute('action'), { start_date: start, end_date: end }, { headers: { Accept: 'application/json' } })
-                    .then(() => toast('Termín uložen.'))
-                    .catch(() => toast('Termín se nepodařilo uložit.', true)));
+                const { first, last } = e.detail || {};
+                if (!first || !last) return;
+                run(() => axios.post(datesForm.getAttribute('action'), { first_day: first, last_day: last }, { headers: { Accept: 'application/json' } })
+                    .then(() => toast('Termín akce uložen.'))
+                    .catch((err) => toast((err.response && err.response.data && err.response.data.message) || 'Termín se nepodařilo uložit.', true)));
             });
         })();
     </script>

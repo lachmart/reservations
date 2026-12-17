@@ -47,8 +47,9 @@ class EnquiryModelTest extends TestCase
             'event_type' => 'Oslava / narozeniny',
             'event_place' => 'Malá Morávka',
             'note' => "Poptávka #{$enquiry->id}: Potřeboval bych 2x eon compact",
-            'start_date' => '2026-12-12 10:00:00',
-            'end_date' => '2026-12-13 10:00:00',
+            // The event day as a whole-day term (see Term).
+            'start_date' => '2026-12-12 00:00:00',
+            'end_date' => '2026-12-13 00:00:00',
             'is_active' => true,
             'is_paid' => false,
         ], $enquiry->reservationDefaults());

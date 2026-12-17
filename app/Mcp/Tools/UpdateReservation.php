@@ -33,10 +33,14 @@ class UpdateReservation extends BaseTool
                 ->description('Customer email.'),
             'phone' => $schema->string()
                 ->description('Customer phone number.'),
+            'first_day' => $schema->string()
+                ->description('New first day of the event, "YYYY-MM-DD"; give it with last_day. Changes the term, not the price: set price too if it should follow the days.'),
+            'last_day' => $schema->string()
+                ->description('New last day of the event, "YYYY-MM-DD" (included).'),
             'start_date' => $schema->string()
-                ->description('Reservation start (ISO-8601).'),
+                ->description('Only for exact times: new interval start (ISO-8601).'),
             'end_date' => $schema->string()
-                ->description('Reservation end (ISO-8601).'),
+                ->description('Only for exact times: new interval end (ISO-8601), not included.'),
             'price' => $schema->number()
                 ->description('Total price.'),
             'note' => $schema->string()
@@ -84,6 +88,16 @@ class UpdateReservation extends BaseTool
 
         $data = $validator->validated();
 
+        // New event days replace the interval (see TermArguments).
+        if (array_key_exists('first_day', $arguments) || array_key_exists('last_day', $arguments)) {
+            $term = TermArguments::resolve(array_intersect_key($arguments, array_flip(['first_day', 'last_day'])));
+            if (is_string($term)) {
+                return Response::error($term);
+            }
+            $data['start_date'] = $term->startString();
+            $data['end_date'] = $term->endString();
+        }
+
         $start = $data['start_date'] ?? optional($reservation->start_date)->toDateTimeString();
         $end = $data['end_date'] ?? optional($reservation->end_date)->toDateTimeString();
 
@@ -103,8 +117,7 @@ class UpdateReservation extends BaseTool
             'changed_fields' => array_keys($data),
             'is_active' => $reservation->is_active,
             'is_paid' => $reservation->is_paid,
-            'start_date' => \App\Support\LocalTime::iso($reservation->start_date),
-            'end_date' => \App\Support\LocalTime::iso($reservation->end_date),
+        ] + TermArguments::present(\App\Support\Term::fromInterval($reservation->start_date, $reservation->end_date)) + [
             'price' => $reservation->price,
             'extra_items' => $reservation->extra_items ?? [],
         ]);

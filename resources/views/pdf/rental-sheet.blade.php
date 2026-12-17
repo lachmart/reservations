@@ -77,7 +77,8 @@
         </td>
         <td>
             <div class="label">Akce</div>
-            <strong>{{ $date($r->start_date) }} – {{ $date($r->end_date) }}</strong><br>
+            @php($__term = \App\Support\Term::tryFromInterval($r->start_date, $r->end_date))
+            <strong>{{ $__term ? $__term->label().' ('.$__term->daysLabel().')' : $date($r->start_date).' – '.$date($r->end_date) }}</strong><br>
             @if ($r->event_place || $r->event_type){{ collect([$r->event_type, $r->event_place])->filter()->implode(', ') }}<br>@endif
             {{ $transport }}
         </td>

@@ -39,7 +39,7 @@
                     Pronájem ozvučení a&nbsp;světel v&nbsp;Olomouci
                 </h1>
                 <p class="mt-5 max-w-[34rem] text-lg leading-relaxed" style="color:var(--stage-muted)">
-                    Na svatbu, koncert i&nbsp;firemní akci. Půjčte si jen techniku, nebo nechte zvuk a&nbsp;světla na nás: přivezeme je, zapojíme a&nbsp;postaráme se o&nbsp;ně až do konce akce.
+                    Techniku vám při předání ukážeme a&nbsp;vysvětlíme zapojení. Pokud chcete nechat zvuk a&nbsp;světla na nás, přivezeme vybavení a&nbsp;postaráme se o&nbsp;obsluhu po celou akci.
                 </p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <a href="{{ route('products.index') }}" class="btn-primary px-6 py-3 text-base">Prohlédnout katalog techniky →</a>
@@ -49,22 +49,22 @@
         </div>
     </section>
 
-    {{-- The landing pages as a line-up poster: the names in the display face,
-         set inline with green slashes between them (one per line on phones,
-         no slashes). Each name stays whole on its line. The order below pairs
-         a short name with a long one, so from 640 px up the six names make
-         three lines of about the same length (measured, within ~12 %); the
-         footer keeps the config order. The faint underline says they are
+    {{-- "Co chystáte?": six event pages as a line-up poster, the names in the
+         display face with green slashes between them (one per line on phones,
+         no slashes). Each name stays whole on its line, and the order pairs a
+         short name with a long one so the three lines come out about as long
+         (measured in the browser with the fonts loaded). Only these six: the
+         speaker page is linked from the Zvuk category and the footer, which
+         lists every page in config order. The faint underline says they are
          links, as in "Další technika" below. --}}
     @php
         $__landing = config('landing.pages', []);
-        $__lineup = collect(['ozvuceni-svatby-olomouc', 'ozvuceni-plesu', 'ozvuceni-sportovnich-akci', 'pronajem-reproduktoru-olomouc', 'ozvuceni-firemnich-akci-a-konferenci', 'ozvuceni-kapely'])
+        $__lineup = collect(['ozvuceni-svatby-olomouc', 'ozvuceni-plesu', 'ozvuceni-sportovnich-akci', 'ozvuceni-oslav-a-vecirku', 'ozvuceni-firemnich-akci-a-konferenci', 'ozvuceni-kapely'])
             ->filter(fn ($slug) => isset($__landing[$slug]))
-            ->mapWithKeys(fn ($slug) => [$slug => $__landing[$slug]])
-            ->union($__landing);
+            ->mapWithKeys(fn ($slug) => [$slug => $__landing[$slug]]);
     @endphp
     <section class="wrap pb-6 pt-16 sm:pt-20">
-        <h2 class="kicker font-sans">Jak vybrat techniku</h2>
+        <h2 class="kicker font-sans">Co chystáte?</h2>
         <ul class="mt-5 space-y-2 font-display text-[1.9rem] sm:text-[clamp(2.1rem,1.25rem+2.9vw,3.6rem)] font-extrabold leading-[1.08] tracking-[-0.02em] text-ink sm:space-y-0 sm:leading-[1.14]">
             @foreach($__lineup as $__slug => $__page)
                 <li class="sm:inline sm:whitespace-nowrap"><a href="{{ url($__slug) }}" class="underline decoration-line decoration-2 underline-offset-[0.12em] transition-colors hover:text-accent-ink hover:decoration-accent dark:hover:text-accent">{{ \App\Support\Czech::nbsp($__page['kicker']) }}</a>@unless($loop->last)<span class="hidden text-accent sm:inline" aria-hidden="true">&nbsp;/</span>@endunless</li>
@@ -88,7 +88,8 @@
                 <a href="{{ route('products.index', ['category' => $cat->slug]) }}"
                    @class(['group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[box-shadow,transform] duration-200 ease-out-quart hover:-translate-y-0.5 hover:shadow-lift', 'col-span-2' => $wide])>
                     <div @class(['media-tile relative overflow-hidden border-b border-line', 'aspect-[5/2]' => $wide, 'aspect-[5/4]' => ! $wide])>
-                        @php($imgs = $cat->sample_images ?? [])
+                        {{-- Sety show one set, not a collage of sets that all look alike. --}}
+                        @php($imgs = $cat->slug === 'sety' ? array_slice($cat->sample_images ?? [], 0, 1) : ($cat->sample_images ?? []))
                         @if(count($imgs) >= 3)
                             <div class="absolute inset-0 grid grid-cols-[3fr_2fr] grid-rows-2 gap-1 p-3 transition-transform duration-300 ease-out-quart group-hover:scale-[1.03]">
                                 <img src="{{ $imgs[0] }}" alt="{{ $cat->name }}" loading="lazy" class="row-span-2 size-full min-h-0 object-contain p-1">
@@ -113,7 +114,7 @@
                     <div class="flex items-center justify-between p-4">
                         <div>
                             <div class="font-display text-lg font-extrabold text-ink">{{ $cat->name }}</div>
-                            <div class="text-sm text-muted">{{ $cat->available_count }} položek</div>
+                            <div class="text-sm text-muted">{{ \App\Support\Czech::plural((int) $cat->available_count, 'položka', 'položky', 'položek') }}</div>
                         </div>
                         <span class="grid size-8 place-items-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:text-accent-ink dark:group-hover:text-accent">→</span>
                     </div>
@@ -137,13 +138,13 @@
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h2 class="text-display-md font-extrabold text-ink">Hotové sety na akci</h2>
-                        <p class="mt-2 max-w-xl text-muted">Cena je za den za celý set, se stativy a kabely. Co v setu je, najdete v detailu.</p>
+                        <p class="mt-2 max-w-xl text-muted">Cena je za den akce za celý set, se stativy a kabely. Ceny jsou konečné, nejsme plátci DPH.</p>
                     </div>
                     <a href="{{ route('products.index', ['category' => 'sety']) }}" class="btn-secondary">Všechny sety</a>
                 </div>
                 <div class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
                     @foreach($sets as $product)
-                        @include('partials.product-card', ['product' => $product])
+                        @include('partials.home-set', ['product' => $product])
                     @endforeach
                 </div>
             </div>
@@ -183,8 +184,9 @@
 
     {{-- How it works --}}
     <section class="border-t border-line">
-        <div class="wrap grid items-center gap-10 py-14 lg:grid-cols-12 lg:gap-16">
-            <div class="lg:col-span-6">
+        {{-- Two columns, not 12: eleven 4rem gaps overflowed with a larger text size. --}}
+        <div class="wrap grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16">
+            <div>
                 <img src="/images/akce/svetla-800.webp"
                      srcset="/images/akce/svetla-800.webp 800w, /images/akce/svetla-1280.webp 1280w"
                      sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
@@ -192,19 +194,24 @@
                      alt="Pódium s trusy, pohyblivými hlavami a LED lištami v teplých paprscích světel"
                      class="w-full rounded-xl">
             </div>
-            <div class="lg:col-span-6">
+            <div>
                 <h2 class="text-display-md font-extrabold text-ink">Jak to probíhá</h2>
                 <ol class="mt-6 divide-y divide-line border-y border-line">
                     @foreach([
-                        ['Vyberte techniku a termín', 'Cena je za den. Zadejte termín a uvidíte, co je na něj volné.'],
-                        ['Odešlete rezervaci, nebo poptávku', 'Ozveme se s potvrzením a cenou, obvykle ještě týž den. Nic se neplatí předem online.'],
-                        ['Dovezeme, zapojíme, odvezeme', 'Dovoz po Olomouci stojí '.number_format(config('contact.delivery_zones.olomouc.price'), 0, ',', ' ').' Kč. Instalaci i zvukaře na celou akci naceníme zvlášť.'],
+                        ['Vyberte techniku a dny akce', 'Platíte za dny akce, sobotní oslava je jeden den. Zadejte termín a uvidíte, co je volné. Online rezervujete od zítřka, na dnešek nám zavolejte.'],
+                        ['Domluvíme předání', 'Ozveme se s potvrzením, obvykle ještě týž den, a domluvíme, kdy si techniku v Olomouci vyzvednete a vrátíte. Předání neúčtujeme. Na přání techniku dovezeme, po Olomouci za '.\App\Support\PriceText::czk(config('contact.delivery_zones.olomouc.price')).'. Předem se nic neplatí.'],
+                        ['Ukážeme zapojení a jsme na telefonu', 'Při předání vám techniku ukážeme a vysvětlíme zapojení. Když během akce něco nehraje, zavolejte nám. Instalaci i zvukaře na celou akci naceníme zvlášť.'],
                     ] as $i => [$t, $d])
                         <li class="grid grid-cols-[3rem_1fr] gap-x-4 py-5 sm:grid-cols-[4rem_1fr]">
                             <span class="font-display text-2xl font-extrabold tabular-nums text-faint sm:text-3xl">{{ sprintf('%02d', $i + 1) }}</span>
                             <div>
                                 <h3 class="font-display text-xl font-bold text-ink">{{ $t }}</h3>
                                 <p class="mt-1 leading-relaxed text-muted">{{ $d }}</p>
+                                @if($loop->last && $manuals->isNotEmpty())
+                                    <p class="mt-2 text-sm leading-relaxed text-muted">Návody v češtině máme k:
+                                        @foreach($manuals as $__m)<a href="{{ route('products.show', $__m) }}" class="font-semibold text-accent-ink underline underline-offset-2 dark:text-accent">{{ $__m->name }}</a>{{ $loop->last ? '.' : ', ' }}@endforeach
+                                    </p>
+                                @endif
                             </div>
                         </li>
                     @endforeach
@@ -218,13 +225,13 @@
             <div id="o-nas" class="scroll-mt-24">
                 <h2 class="text-display-md font-extrabold text-ink">O nás</h2>
                 <p class="mt-4 max-w-xl leading-relaxed text-muted">
-                    Za půjčovnou Maraka rental stojíme tři – Martin, Radim a Kamil. Začínali jsme na tanečních zábavách po celém Konicku, kam jsme jezdili s kapelami Za 3 kačky, Detox Rock a No Idea.
+                    Jsme Martin, Radim a&nbsp;Kamil. Začínali jsme v&nbsp;roce 2016 na tanečních zábavách po Konicku, kam jsme jezdili s&nbsp;kapelami Za 3 kačky, Detox Rock a&nbsp;No Idea.
                 </p>
                 <p class="mt-4 max-w-xl leading-relaxed text-muted">
-                    Postupně přibyly městské plesy, koncerty, festivaly, sportovní akce a závody. Za ta léta jsme se postarali také o řadu soukromých akcí, od rodinných oslav po svatby.
+                    Postupně jsme přibrali městské plesy, koncerty, festivaly, sportovní akce a&nbsp;závody. Za ta léta jsme se postarali také o&nbsp;řadu soukromých akcí, od rodinných oslav po svatby.
                 </p>
                 <p class="mt-6 text-sm text-muted">
-                    Dnes v Olomouci provozujeme vlastní půjčovnu a s technikou vyjíždíme do celého kraje.
+                    Dnes v&nbsp;Olomouci provozujeme vlastní půjčovnu. Techniku vám předáme a&nbsp;ukážeme, a&nbsp;když budete chtít, přivezeme ji a&nbsp;postaráme se o&nbsp;ni.
                 </p>
             </div>
             <div>

@@ -17,8 +17,9 @@ class CheckProductAvailability extends BaseTool
 {
     public function description(): string
     {
-        return 'Report how many units of a product are still available for a given date '
-            .'range, accounting for overlapping reservations.';
+        return 'Report how many units of a product are free for a term: the event days '
+            .'first_day..last_day (preferred), or an exact interval start_date..end_date. '
+            .'available is the stock minus the most units out at the same time in the term.';
     }
 
     public function schema(JsonSchema $schema): array
@@ -27,25 +28,22 @@ class CheckProductAvailability extends BaseTool
             'product_id' => $schema->integer()
                 ->description('The product id to check.')
                 ->required(),
-            'start_date' => $schema->string()
-                ->description('Range start (ISO-8601).')
-                ->required(),
-            'end_date' => $schema->string()
-                ->description('Range end (ISO-8601), must be after start_date.')
-                ->required(),
-        ];
+        ] + TermArguments::schema($schema);
     }
 
     protected function run(array $arguments): Response
     {
         $validator = Validator::make($arguments, [
             'product_id' => ['required', 'integer'],
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after:start_date'],
         ]);
 
         if ($validator->fails()) {
             return Response::error($validator->errors()->first());
+        }
+
+        $term = TermArguments::resolve($arguments);
+        if (is_string($term)) {
+            return Response::error($term);
         }
 
         $product = Product::find($arguments['product_id']);
@@ -54,14 +52,13 @@ class CheckProductAvailability extends BaseTool
             return Response::error("No product found with id {$arguments['product_id']}.");
         }
 
-        $available = $product->availableForRange($arguments['start_date'], $arguments['end_date']);
-        $reserved = $product->reservedAmountBetween($arguments['start_date'], $arguments['end_date']);
+        $available = $product->availableForRange($term->startString(), $term->endString());
+        $reserved = $product->reservedAmountBetween($term->startString(), $term->endString());
 
         return Response::json([
             'product_id' => $product->id,
             'product_name' => $product->name,
-            'start_date' => $arguments['start_date'],
-            'end_date' => $arguments['end_date'],
+        ] + TermArguments::present($term) + [
             'total_stock' => (int) $product->stock,
             'reserved' => $reserved,
             'available' => $available,

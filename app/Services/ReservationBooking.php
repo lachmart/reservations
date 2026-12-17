@@ -7,6 +7,7 @@ use App\Mail\ReservationCreated;
 use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
+use App\Support\Term;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -104,13 +105,12 @@ class ReservationBooking
     }
 
     /**
-     * Number of billed days: every started 24 hours counts, at least one.
+     * Number of billed days of an interval (the end not included): the event
+     * days of a whole-day term, every started 24 hours of a timed one. See Term.
      */
-    public static function days(string $start, string $end): int
+    public static function days(string|\DateTimeInterface $start, string|\DateTimeInterface $end): int
     {
-        $minutes = Carbon::parse($start)->diffInMinutes(Carbon::parse($end));
-
-        return max(1, (int) ceil($minutes / (60 * 24)));
+        return Term::fromInterval($start, $end)->days();
     }
 
     /**

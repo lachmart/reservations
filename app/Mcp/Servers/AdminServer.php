@@ -58,7 +58,10 @@ class AdminServer extends Server
     (categories, tags and ports).
 
     Guidance:
-    - Dates are full timestamps and accept ISO-8601; end_date must be after start_date.
+    - Terms are event days: first_day and last_day ("YYYY-MM-DD", both included), stored
+      as midnight of the first day to midnight after the last and billed per day. Exact
+      times go as start_date/end_date (ISO-8601, end not included, billed per started
+      24 hours). Every reservation is reported with both forms and its billed days.
     - Before adding a line item, use check-product-availability to confirm enough stock
       exists for the reservation's date range (add-reservation-item enforces this too).
     - Price fields are decimals in the store's currency.

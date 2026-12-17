@@ -48,6 +48,9 @@
   /* Archivo semi-condensed: tighter, poster-like headings. */
   h1, h2, h3, h4 { font-family: "Archivo", ui-sans-serif, sans-serif; }
   h1, h2, h3, h4, .font-display { font-stretch: 87.5%; }
+  /* A narrow phone with very large text: break a long word ("Olomouci") rather
+     than scroll the page sideways. Only when the word would not fit anyway. */
+  h1, h2, h3, summary, footer a { overflow-wrap: anywhere; }
   ::selection { background: var(--accent); color: var(--accent-ink); }
   input, select, textarea { color: var(--ink); }
   input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }
@@ -92,6 +95,27 @@
     color: var(--muted);
   }
   .nav-link:hover { color: var(--ink); }
+
+  /* Header: what it shows follows its own width in rem, not the window in px,
+     so a larger text size (browser setting) gives the compact header instead
+     of buttons past the edge. At the default 16 px the steps match the old
+     sm/md/lg breakpoints minus the side padding (576, 704 and 960 px). */
+  .site-header { container: hdr / inline-size; }
+  .site-header .hdr-logo { width: auto; height: 1.125rem; }
+  .site-header .hdr-sm, .site-header .hdr-md, .site-header .hdr-lg, .site-header .hdr-sm-only { display: none; }
+  /* Too narrow even for logo, "Technika", call and cart (a narrow phone with
+     125–150 % text): the links wrap under the logo, see the header markup. */
+  @container hdr (min-width: 20rem) { .site-header .hdr-logo { height: 1.375rem; } }
+  @container hdr (min-width: 21.25rem) { .site-header .hdr-logo { height: 1.75rem; } }
+  @container hdr (min-width: 36rem) {
+    .site-header .hdr-logo { height: 2.25rem; }
+    .site-header .hdr-sm, .site-header .hdr-sm-only { display: inline-flex; }
+  }
+  @container hdr (min-width: 44rem) { .site-header .hdr-md { display: inline-flex; } }
+  @container hdr (min-width: 60rem) {
+    .site-header .hdr-lg { display: inline-flex; }
+    .site-header .hdr-sm-only { display: none; }
+  }
 
   /* Surfaces ------------------------------------------------------ */
   .card {
@@ -239,6 +263,18 @@ span.flatpickr-weekday, .flatpickr-current-month .numInputWrapper span { color: 
   flex: 1; min-width: 0; padding: 0.3rem 0.5rem;
   border: 1px solid var(--line); border-radius: 0.5rem;
   background: var(--surface); color: var(--ink); font: inherit; font-weight: 600;
+}
+/* After the first pick: one day is enough, or pick the last day. */
+.fp-term-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0.75rem; border-top: 1px solid var(--line);
+  font-size: 0.8rem; line-height: 1.35; color: var(--muted); text-align: left;
+}
+.fp-term-foot[hidden] { display: none; }
+.fp-term-foot span { flex: 1 1 12rem; }
+.fp-term-one {
+  padding: 0.35rem 0.75rem; border-radius: 0.5rem;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700;
 }
 
 /* Logo-bar gradient for display text (lime → green → teal). Darker stops in

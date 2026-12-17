@@ -69,6 +69,7 @@ class EnquiryResource extends Resource
                 TextEntry::make('event_date')->label('Datum akce')->date('j. n. Y')->placeholder('—'),
                 TextEntry::make('event_type')->label('Typ akce')->placeholder('—'),
                 TextEntry::make('event_place')->label('Místo akce')->placeholder('—'),
+                TextEntry::make('guests')->label('Počet hostů')->placeholder('—'),
                 TextEntry::make('reservation_id')
                     ->label('Rezervace')
                     ->formatStateUsing(fn ($state): string => "#{$state}")
@@ -110,6 +111,10 @@ class EnquiryResource extends Resource
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('event_place')
                     ->label('Místo')
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('guests')
+                    ->label('Hostů')
+                    ->numeric()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Stav')

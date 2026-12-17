@@ -74,8 +74,7 @@ class ListReservations extends BaseTool
                 'name' => $r->name,
                 'email' => $r->email,
                 'phone' => $r->phone,
-                'start_date' => \App\Support\LocalTime::iso($r->start_date),
-                'end_date' => \App\Support\LocalTime::iso($r->end_date),
+            ] + TermArguments::present(\App\Support\Term::fromInterval($r->start_date, $r->end_date)) + [
                 'price' => $r->price,
                 'is_active' => $r->is_active,
                 'is_paid' => $r->is_paid,

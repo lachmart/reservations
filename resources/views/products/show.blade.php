@@ -54,7 +54,6 @@
     {{-- Thumbnails cover every photo, the main one included, so you can always go back to it. --}}
     @php($photos = $product->photos())
     @php($mainUrl = $product->displayImageUrl())
-    @php($datesSet = !empty($start) && !empty($end))
 
     <a href="{{ route('products.index') }}" class="text-sm font-semibold text-accent-ink hover:underline dark:text-accent">← Zpět na techniku</a>
 
@@ -93,33 +92,26 @@
             <h1 class="mt-3 font-display text-display-md font-extrabold text-ink">{{ $product->name }}</h1>
 
             <div class="mt-5 flex items-baseline gap-2">
-                <span class="font-display text-4xl font-extrabold text-ink">{{ number_format((float) ($product->price_per_day ?? 0), 0, ',', ' ') }}</span>
-                <span class="text-lg font-semibold text-muted">Kč / den</span>
+                <span class="font-display text-4xl font-extrabold tabular-nums text-ink">{{ number_format((float) ($product->price_per_day ?? 0), 0, ',', ' ') }}</span>
+                <span class="text-lg font-semibold text-muted">Kč / den akce</span>
             </div>
+            <p class="mt-1 text-sm text-faint">Ceny jsou konečné, nejsme plátci DPH.</p>
 
             {{-- Term + availability --}}
             <div class="mt-6 rounded-2xl border border-line p-4" style="background:color-mix(in oklab, var(--ink) 3%, var(--surface))">
-                <div class="text-xs font-semibold uppercase tracking-wide text-faint">Dostupnost podle termínu</div>
-                <div id="availability-box" class="mt-1">
-                    @if(isset($available))
-                        <div class="font-display text-2xl font-extrabold text-ink">{{ $available }} <span class="text-base font-semibold text-muted">ks skladem</span></div>
-                        <div class="text-xs text-faint">{{ $start ? \Carbon\Carbon::parse($start)->format('d.m.Y') : '' }} → {{ $end ? \Carbon\Carbon::parse($end)->format('d.m.Y') : '' }}</div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-faint">Dostupnost v termínu akce</div>
+                <div id="availability-box" class="mt-1" aria-live="polite">
+                    @if(isset($available) && $term)
+                        <div class="font-display text-2xl font-extrabold text-ink">{{ $available }} <span class="text-base font-semibold text-muted">ks volných</span></div>
+                        <div class="text-xs text-faint">{{ $term->label() }} · {{ $term->daysLabel() }} · {{ number_format((float) ($product->price_per_day ?? 0) * $term->days(), 0, ',', ' ') }}&nbsp;Kč za kus</div>
                     @else
-                        <div class="text-sm text-muted">Zadejte termín a uvidíte, kolik kusů je volných.</div>
+                        <div class="text-sm text-muted">Zadejte termín akce a uvidíte, kolik kusů je volných.</div>
                     @endif
                 </div>
 
-                <form id="product-availability-form" method="get" action="{{ route('products.show', $product) }}" class="mt-3" data-term-live>
-                    <input id="start_date" type="hidden" name="start_date" value="{{ $start ? \Carbon\Carbon::parse($start)->format('Y-m-d') : '' }}">
-                    <input id="end_date" type="hidden" name="end_date" value="{{ $end ? \Carbon\Carbon::parse($end)->format('Y-m-d') : '' }}">
-                    <div class="flex flex-col gap-2 rounded-xl border border-line bg-surface p-1.5 sm:flex-row sm:items-center">
-                        <label class="flex flex-1 cursor-pointer items-center gap-2 px-2.5 py-1.5">
-                            <svg class="size-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                            <input type="text" data-rangepicker readonly placeholder="Vyberte termín v kalendáři" class="w-full cursor-pointer bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-faint focus:outline-none">
-                        </label>
-                        <button type="button" data-term-open class="btn-secondary shrink-0"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Vybrat termín</button>
-                    </div>
-                </form>
+                <div id="product-availability-form" class="mt-3" data-refresh-url="{{ route('products.show', $product) }}">
+                    @include('partials.term', ['term' => $term, 'action' => route('cart.setDates'), 'compact' => true])
+                </div>
             </div>
 
             {{-- Add to cart --}}
@@ -243,24 +235,28 @@
                 }));
             }
 
-            // Availability: set term (session) + refresh box in place
-            const form = document.getElementById('product-availability-form');
-            if (form) {
-                const s = form.querySelector('#start_date'), e = form.querySelector('#end_date');
+            // Availability: save the term (session) and refresh the box in place.
+            const wrap = document.getElementById('product-availability-form');
+            if (wrap) {
                 const box = document.getElementById('availability-box');
-                async function refresh() {
-                    if (!(s.value && e.value)) return;
+                async function refresh(e) {
+                    const { first, last } = e.detail || {};
+                    if (!(first && last)) return;
                     try {
-                        await axios.post("{{ route('cart.setDates') }}", { start_date: s.value, end_date: e.value });
-                        const res = await fetch(`${form.action}?start_date=${encodeURIComponent(s.value)}&end_date=${encodeURIComponent(e.value)}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                        await axios.post("{{ route('cart.setDates') }}", { first_day: first, last_day: last }, { headers: { Accept: 'application/json' } });
+                        const res = await fetch(`${wrap.dataset.refreshUrl}?first_day=${encodeURIComponent(first)}&last_day=${encodeURIComponent(last)}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                         const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
                         const nb = doc.querySelector('#availability-box');
                         if (nb && box) box.innerHTML = nb.innerHTML;
-                    } catch (_) {}
+                    } catch (err) {
+                        const msg = err.response && err.response.data && err.response.data.message;
+                        window.showToast && window.showToast(msg || 'Termín se nepodařilo uložit.', true);
+                    }
                 }
-                // Picking a range in the calendar applies it at once (term:change from app.js).
-                form.addEventListener('term:change', refresh);
+                // Picking the days in the calendar applies them at once (term:change from app.js).
+                wrap.addEventListener('term:change', refresh);
             }
         })();
     </script>
+    @include('partials.add-to-cart-js')
 @endsection

@@ -64,8 +64,9 @@ class ProductPagesTest extends TestCase
 
         $this->withSession([
             'cart' => [
-                'start_date' => '2025-09-01 10:00:00',
-                'end_date' => '2025-09-02 10:00:00',
+                'start_date' => '2027-09-01 00:00:00',
+                'end_date' => '2027-09-02 00:00:00',
+                'term' => 2,
             ],
         ]);
 

@@ -152,7 +152,7 @@ class SiteAuditFixesTest extends TestCase
 
         // A sort or a term only reorders the same list: canonical is the clean URL.
         $this->assertSame(route('products.index', ['category' => 'zvuk']), $canonical(route('products.index', ['category' => 'zvuk', 'sort' => 'price_asc', 'page' => 2])));
-        $this->assertSame(route('products.index'), $canonical(route('products.index', ['page' => 2, 'start_date' => '2027-01-08', 'end_date' => '2027-01-10'])));
+        $this->assertSame(route('products.index'), $canonical(route('products.index', ['page' => 2, 'first_day' => '2027-01-08', 'last_day' => '2027-01-10'])));
 
         // Search results stay out of the index; plain pages don't get a robots tag.
         $this->get(route('products.index', ['q' => 'shure']))->assertSee('<meta name="robots" content="noindex, follow">', false);

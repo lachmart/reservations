@@ -126,13 +126,13 @@ class ConferenceSetsTest extends TestCase
 
         $this->get('/sitemap.xml')->assertOk()->assertSee($url);
 
-        // The homepage's "Jak vybrat techniku" line-up links to it, by name
+        // The homepage's "Co chystáte?" line-up links to it, by name
         // only. Checked inside that list (the footer links to it too), and
         // without CSS classes, so a restyle doesn't break the test.
         $home = $this->get('/')->assertOk()
             ->assertDontSee('Bezdrátové mikrofony pro řečníky a sál nasvícený ve firemních barvách.')
             ->getContent();
-        $lineup = \Illuminate\Support\Str::between($home, 'Jak vybrat techniku</h2>', '</ul>');
+        $lineup = \Illuminate\Support\Str::betweenFirst($home, 'Co chystáte?</h2>', '</ul>');
         $this->assertStringContainsString('href="'.$url.'"', $lineup);
         $this->assertStringContainsString(\App\Support\Czech::nbsp('Firemní akce a konference').'</a>', $lineup);
     }

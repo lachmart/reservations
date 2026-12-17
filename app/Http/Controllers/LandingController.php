@@ -18,7 +18,7 @@ class LandingController extends Controller
         abort_unless(is_array($page), 404);
 
         $sets = $this->ordered(
-            Product::query()->available()->with(['category.parent', 'media', 'bundleItems.media'])
+            Product::query()->available()->with(['category.parent', 'media', 'bundleItems.media', 'bundleItems.category'])
                 ->whereIn('slug', $page['sets'] ?? [])->get(),
             'slug',
             $page['sets'] ?? [],
@@ -31,8 +31,9 @@ class LandingController extends Controller
             $page['products'] ?? [],
         );
 
-        // FAQ answers name prices as {cena:…}/{doprava:…}, filled from the price list.
+        // FAQ answers and sections name prices as {cena:…}/{doprava:…}, filled from the price list.
         $page['faq'] = PriceText::faq($page['faq'] ?? [], 1);
+        $page['sections'] = PriceText::faq($page['sections'] ?? [], 1);
 
         $others = collect(config('landing.pages'))
             ->except($landing)

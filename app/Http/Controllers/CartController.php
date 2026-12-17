@@ -6,7 +6,8 @@ use App\Exceptions\ItemsUnavailable;
 use App\Models\Product;
 use App\Services\ReservationBooking;
 use App\Support\CartCount;
-use Carbon\Carbon;
+use App\Support\CartTerm;
+use App\Support\Term;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,9 @@ class CartController extends Controller
 {
     protected function getCart(Request $request): array
     {
+        // Drops a term from before event days (see CartTerm) before anything reads it.
+        CartTerm::current($request);
+
         $cart = $request->session()->get('cart', [
             'start_date' => null,
             'end_date' => null,
@@ -72,17 +76,9 @@ class CartController extends Controller
         $allIds = array_unique(array_merge($productIds, $bundleIds));
         $products = Product::whereIn('id', $allIds)->get()->keyBy('id');
 
-        $days = null;
-        if (! empty($cart['start_date']) && ! empty($cart['end_date'])) {
-            try {
-                $start = Carbon::parse($cart['start_date']);
-                $end = Carbon::parse($cart['end_date']);
-                $minutes = $start->diffInMinutes($end);
-                $days = max(1, (int) ceil($minutes / (60 * 24)));
-            } catch (\Throwable $e) {
-                $days = null; // in case of invalid date in session
-            }
-        }
+        // Billed days are the event days (see Term).
+        $term = CartTerm::current($request);
+        $days = $term?->days();
 
         // Compute contributions from bundles to child product quantities
         $bundleContrib = [];
@@ -172,8 +168,7 @@ class CartController extends Controller
 
         return view('cart.index', [
             'items' => $displayRows,
-            'start' => $cart['start_date'],
-            'end' => $cart['end_date'],
+            'term' => $term,
             'days' => $days,
             'total' => $total,
         ]);
@@ -181,26 +176,22 @@ class CartController extends Controller
 
     public function setDates(Request $request): RedirectResponse|JsonResponse
     {
-        $data = $request->validate([
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after:start_date'],
-        ], [
-            'start_date.required' => 'Vyberte začátek pronájmu.',
-            'end_date.required' => 'Vyberte konec pronájmu.',
-            'start_date.date' => 'Začátek pronájmu není platné datum.',
-            'end_date.date' => 'Konec pronájmu není platné datum.',
-            'end_date.after' => 'Konec pronájmu musí být alespoň o den později než začátek.',
-        ]);
-        $cart = $this->getCart($request);
-        $cart['start_date'] = $data['start_date'];
-        $cart['end_date'] = $data['end_date'];
-        $this->putCart($request, $cart);
+        // The event days, first and last included (see Term).
+        $data = $request->validate(CartTerm::rules(), CartTerm::messages());
+        $term = Term::fromDays($data['first_day'], $data['last_day']);
+        CartTerm::remember($request, $term);
 
         if ($request->expectsJson()) {
-            return response()->json(['status' => 'ok', 'start_date' => $cart['start_date'], 'end_date' => $cart['end_date']]);
+            return response()->json([
+                'status' => 'ok',
+                'first_day' => $term->firstDay()->toDateString(),
+                'last_day' => $term->lastDay()->toDateString(),
+                'days' => $term->days(),
+                'label' => $term->label(),
+            ]);
         }
 
-        return back()->with('success', 'Termín byl nastaven.');
+        return back()->with('success', 'Termín akce je nastavený.');
     }
 
     public function add(Request $request): RedirectResponse|JsonResponse
@@ -513,15 +504,16 @@ class CartController extends Controller
             ReservationBooking::messages(),
         );
 
-        if (empty($cart['start_date']) || empty($cart['end_date'])) {
-            return back()->withErrors(['dates' => 'Nejprve prosím vyberte termín.'])->withInput();
+        $term = CartTerm::current($request);
+        if (! $term) {
+            return back()->withErrors(['dates' => 'Nejprve prosím vyberte termín akce.'])->withInput();
         }
 
         try {
             $reservation = $booking->book(
                 $data,
-                $cart['start_date'],
-                $cart['end_date'],
+                $term->startString(),
+                $term->endString(),
                 $cart['items'],
                 $cart['bundles'],
                 'web',

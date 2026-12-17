@@ -23,6 +23,9 @@
     @if(!empty($enquiry['event_place']))
         <tr><td><strong>Místo akce</strong></td><td>{{ $enquiry['event_place'] }}</td></tr>
     @endif
+    @if(!empty($enquiry['guests']))
+        <tr><td><strong>Počet hostů</strong></td><td>{{ $enquiry['guests'] }}</td></tr>
+    @endif
 </table>
 <h3>Zpráva</h3>
 <p style="white-space:pre-line;">{{ $enquiry['message'] }}</p>

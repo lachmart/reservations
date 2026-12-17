@@ -15,7 +15,7 @@ procházet techniku, ověřit dostupnost na konkrétní termín a založit rezer
 - Endpoint: https://www.marakarental.cz/mcp/reservations (POST, JSON-RPC 2.0)
 - Nástroje:
   - `list-products` — výpis dostupné techniky (název, kategorie, cena za den, sklad)
-  - `check-product-availability` — dostupnost kusů na termín (start_date, end_date)
+  - `check-product-availability` — dostupnost kusů na termín akce (first_day, last_day)
   - `create-reservation` — rezervace včetně položek (`items: [{product_id, quantity}]`),
     termínu a kontaktu (telefon nebo e-mail); cenu spočítá server, při nedostupnosti
     se nic neuloží
@@ -29,8 +29,8 @@ Každý řádek je samostatný POST na endpoint výše (JSON-RPC 2.0):
 ```
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-agent","version":"1.0"}}}
 {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list-products","arguments":{}}}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"check-product-availability","arguments":{"product_id":12,"start_date":"2027-07-06 10:00","end_date":"2027-07-07 10:00"}}}
-{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"create-reservation","arguments":{"name":"Jana Nováková","phone":"+420 777 123 456","start_date":"2027-07-06 10:00","end_date":"2027-07-07 10:00","event_type":"Svatba","event_place":"Olomouc","delivery_zone":"olomouc","items":[{"product_id":12,"quantity":2},{"product_id":15,"quantity":2}]}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"check-product-availability","arguments":{"product_id":12,"first_day":"2027-07-10","last_day":"2027-07-10"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"create-reservation","arguments":{"name":"Jana Nováková","phone":"+420 777 123 456","first_day":"2027-07-10","last_day":"2027-07-10","event_type":"Svatba","event_place":"Olomouc","delivery_zone":"olomouc","items":[{"product_id":12,"quantity":2},{"product_id":15,"quantity":2}]}}}
 ```
 
 Nová rezervace je nepotvrzená a nezaplacená, dokud ji nepotvrdíme. Cena zahrnuje techniku
@@ -46,7 +46,7 @@ dal dohodou, pickup 0 Kč). Instalaci, zapojení nebo obsluhu (`service: true`) 
 - Set Velký zvuk Nexo (2 reproduktory Nexo PS15 + 4 subwoofery MT18, Nexo rack, zesilovač, kabeláž): 6 490 Kč — https://www.marakarental.cz/products/set-velky-zvuk-nexo
 - Set Mixpult SQ5 + stagebox (digitální mixpult Allen&Heath SQ5, stagebox AR2412, 50m kabel CAT5): 2 790 Kč — https://www.marakarental.cz/products/set-mixpult-sq5-stagebox
 
-Každý započatý den (24 h) se počítá jako jeden den.
+Cena se počítá za dny akce: sobotní oslava je jeden den, pátek až neděle tři dny. Předání a vrácení domluvíme a neúčtujeme. Ceny jsou konečné, nejsme plátci DPH.
 
 ## Doprava
 

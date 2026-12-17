@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Mail;
 use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
+use App\Support\Term;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,23 +24,78 @@ class CartTest extends TestCase
         $this->artisan('migrate');
     }
 
-    public function test_set_dates_stores_in_session_and_validates(): void
+    /** A cart's term as the session keeps it: event days $first..$last (see CartTerm). */
+    private function term(string $first, string $last): array
     {
-        // valid
-        $resp = $this->post(route('cart.setDates'), [
-            'start_date' => '2025-09-01 10:00:00',
-            'end_date' => '2025-09-03 09:00:00',
-        ]);
-        $resp->assertSessionHasNoErrors();
-        $resp->assertSessionHas('cart.start_date', '2025-09-01 10:00:00');
-        $resp->assertSessionHas('cart.end_date', '2025-09-03 09:00:00');
+        $term = Term::fromDays($first, $last);
 
-        // invalid (end before start)
-        $resp2 = $this->post(route('cart.setDates'), [
-            'start_date' => '2025-09-03 10:00:00',
-            'end_date' => '2025-09-01 09:00:00',
-        ]);
-        $resp2->assertSessionHasErrors('end_date');
+        return ['start_date' => $term->startString(), 'end_date' => $term->endString(), 'term' => 2];
+    }
+
+    public function test_set_dates_stores_the_event_days_and_validates(): void
+    {
+        $saturday = now('Europe/Prague')->next(Carbon::SATURDAY)->toDateString();
+        $sunday = now('Europe/Prague')->next(Carbon::SATURDAY)->addDay()->toDateString();
+
+        // One Saturday: one day, stored as midnight to midnight after it.
+        $this->post(route('cart.setDates'), ['first_day' => $saturday, 'last_day' => $saturday])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('cart.start_date', $saturday.' 00:00:00')
+            ->assertSessionHas('cart.end_date', $sunday.' 00:00:00');
+
+        $this->postJson(route('cart.setDates'), ['first_day' => $saturday, 'last_day' => $sunday])
+            ->assertOk()->assertJsonPath('days', 2)->assertJsonPath('last_day', $sunday);
+
+        // The last day before the first.
+        $this->post(route('cart.setDates'), ['first_day' => $sunday, 'last_day' => $saturday])
+            ->assertSessionHasErrors('last_day');
+
+        // Today is arranged by phone.
+        $this->post(route('cart.setDates'), ['first_day' => now('Europe/Prague')->toDateString(), 'last_day' => now('Europe/Prague')->toDateString()])
+            ->assertSessionHasErrors('first_day');
+    }
+
+    public function test_one_day_and_a_weekend_are_billed_per_event_day(): void
+    {
+        $set = Product::factory()->create(['stock' => 1, 'price_per_day' => 950]);
+        Mail::fake();
+
+        foreach ([['2027-07-10', '2027-07-10', 950], ['2027-07-17', '2027-07-18', 1900], ['2027-07-23', '2027-07-25', 2850]] as [$first, $last, $price]) {
+            $this->withSession(['cart' => $this->term($first, $last) + ['items' => [$set->id => 1], 'bundles' => []]]);
+            $this->post(route('cart.checkout'), ['name' => 'Jana', 'phone' => '777', 'delivery_zone' => 'pickup'])
+                ->assertSessionHasNoErrors()->assertRedirect(route('cart.thankyou'));
+            $this->assertEquals($price, (float) Reservation::latest('id')->first()->price, "{$first}..{$last}");
+        }
+    }
+
+    public function test_a_cart_from_before_event_days_asks_for_the_term_again_and_keeps_its_items(): void
+    {
+        $product = Product::factory()->create(['stock' => 5, 'price_per_day' => 100]);
+        // No 'term' mark: the end was the return day, so the days are unclear.
+        $this->withSession(['cart' => [
+            'start_date' => '2027-07-10', 'end_date' => '2027-07-11',
+            'items' => [$product->id => 2], 'bundles' => [],
+        ]]);
+
+        $this->get(route('cart.index'))->assertOk()
+            ->assertSee('Vyberte prosím termín znovu')
+            ->assertSee($product->name);
+        $this->assertNull(session('cart.start_date'));
+        $this->assertSame(2, session('cart.items.'.$product->id));
+
+        $this->post(route('cart.checkout'), ['name' => 'Jana', 'phone' => '777'])->assertSessionHasErrors('dates');
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
+    public function test_cart_shows_the_event_days_not_the_return_day(): void
+    {
+        $product = Product::factory()->create(['stock' => 5, 'price_per_day' => 950]);
+        $this->withSession(['cart' => $this->term('2027-07-10', '2027-07-10') + ['items' => [$product->id => 1], 'bundles' => []]]);
+
+        $this->get(route('cart.index'))->assertOk()
+            ->assertSee('so 10. 7. 2027')
+            ->assertDontSee('ne 11. 7.')
+            ->assertSee('Ceny jsou konečné, nejsme plátci DPH.');
     }
 
     public function test_add_simple_product_via_json_respects_availability(): void
@@ -52,8 +109,7 @@ class CartTest extends TestCase
         // Set dates in session so availability is checked
         $this->withSession([
             'cart' => [
-                'start_date' => '2025-09-01 10:00:00',
-                'end_date' => '2025-09-02 10:00:00',
+                ...$this->term('2027-09-01', '2027-09-01'),
                 'items' => [],
                 'bundles' => [],
             ],
@@ -99,8 +155,7 @@ class CartTest extends TestCase
         // Put one bundle and 1 standalone child in cart
         $this->withSession([
             'cart' => [
-                'start_date' => '2025-09-01 10:00:00',
-                'end_date' => '2025-09-02 10:00:00',
+                ...$this->term('2027-09-01', '2027-09-01'),
                 'items' => [
                     $child->id => 3, // 2 from bundle + 1 standalone
                 ],
@@ -136,11 +191,10 @@ class CartTest extends TestCase
             'price_per_day' => 100,
         ]);
 
-        // 2 days duration (ceil rule in controller): from Sep 1 10:00 to Sep 3 09:00 -> 2 days
+        // Event days 1 and 2 September: 2 days.
         $this->withSession([
             'cart' => [
-                'start_date' => '2025-09-01 10:00:00',
-                'end_date' => '2025-09-03 09:00:00',
+                ...$this->term('2027-09-01', '2027-09-02'),
                 'items' => [
                     $product->id => 2,
                 ],
@@ -182,8 +236,7 @@ class CartTest extends TestCase
         config(['contact.owner_notify' => ['owner@example.com', 'second@example.com']]);
         $product = Product::factory()->create(['stock' => 5, 'price_per_day' => 100]);
         $this->withSession(['cart' => [
-            'start_date' => '2025-09-01 10:00:00',
-            'end_date' => '2025-09-03 09:00:00',
+            ...$this->term('2027-09-01', '2027-09-02'),
             'items' => [$product->id => 1],
             'bundles' => [],
         ]]);
@@ -205,8 +258,7 @@ class CartTest extends TestCase
         config(['contact.owner_notify' => ['owner@example.com']]);
         $product = Product::factory()->create(['stock' => 5, 'price_per_day' => 100]);
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00',
-            'end_date' => '2027-07-07 10:00:00',
+            ...$this->term('2027-07-06', '2027-07-06'),
             'items' => [$product->id => 2],
             'bundles' => [],
         ]]);
@@ -237,8 +289,7 @@ class CartTest extends TestCase
     {
         $product = Product::factory()->create(['stock' => 5]);
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00',
-            'end_date' => '2027-07-07 10:00:00',
+            ...$this->term('2027-07-06', '2027-07-06'),
             'items' => [$product->id => 1],
             'bundles' => [],
         ]]);
@@ -257,8 +308,7 @@ class CartTest extends TestCase
         ])->reservationItems()->create(['product_id' => $product->id, 'amount' => 1]);
 
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00',
-            'end_date' => '2027-07-07 10:00:00',
+            ...$this->term('2027-07-06', '2027-07-06'),
             'items' => [$product->id => 1],
             'bundles' => [],
         ]]);
@@ -272,8 +322,7 @@ class CartTest extends TestCase
     {
         $product = Product::factory()->create(['stock' => 5, 'price_per_day' => 100]);
         $this->withSession(['cart' => [
-            'start_date' => '2027-07-06 10:00:00',
-            'end_date' => '2027-07-07 10:00:00',
+            ...$this->term('2027-07-06', '2027-07-06'),
             'items' => [$product->id => 1],
             'bundles' => [],
         ]]);

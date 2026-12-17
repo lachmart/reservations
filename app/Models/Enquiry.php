@@ -26,6 +26,7 @@ class Enquiry extends Model
         'event_date',
         'event_type',
         'event_place',
+        'guests',
         'message',
         'page',
         'status',
@@ -39,6 +40,7 @@ class Enquiry extends Model
 
     protected $casts = [
         'event_date' => 'date',
+        'guests' => 'integer',
         'status' => EnquiryStatus::class,
         'reservation_id' => 'integer',
     ];
@@ -49,14 +51,15 @@ class Enquiry extends Model
     }
 
     /**
-     * Values for a new reservation made from this enquiry. The term is a guess
-     * (event day 10:00 to the next day 10:00) for the admin to adjust.
+     * Values for a new reservation made from this enquiry. The term is the
+     * event day as a whole-day term (see Term), for the admin to adjust.
      *
      * @return array<string, mixed>
      */
     public function reservationDefaults(): array
     {
-        $start = $this->event_date?->copy()->setTime(10, 0);
+        $term = $this->event_date ? \App\Support\Term::fromDays($this->event_date, $this->event_date) : null;
+        $guests = $this->guests ? " ({$this->guests} hostů)" : '';
 
         return [
             'name' => $this->name,
@@ -64,9 +67,9 @@ class Enquiry extends Model
             'email' => $this->email,
             'event_type' => $this->event_type,
             'event_place' => $this->event_place,
-            'note' => Str::limit("Poptávka #{$this->id}: {$this->message}", self::NOTE_LIMIT - 1, '…'),
-            'start_date' => $start?->format('Y-m-d H:i:s'),
-            'end_date' => $start?->copy()->addDay()->format('Y-m-d H:i:s'),
+            'note' => Str::limit("Poptávka #{$this->id}{$guests}: {$this->message}", self::NOTE_LIMIT - 1, '…'),
+            'start_date' => $term?->startString(),
+            'end_date' => $term?->endString(),
             'is_active' => true,
             'is_paid' => false,
         ];
@@ -97,6 +100,7 @@ class Enquiry extends Model
             'event_date' => $this->event_date?->toDateString(),
             'event_type' => $this->event_type,
             'event_place' => $this->event_place,
+            'guests' => $this->guests,
             'status' => $this->status->value,
             'reservation_id' => $this->reservation_id,
             'message' => $this->message,

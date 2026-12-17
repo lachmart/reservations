@@ -32,12 +32,17 @@ class PublicServer extends Server
     1. list-products: find product ids, daily prices and bundles (is_bundle = ready-made sets).
     2. check-product-availability for each product and the term.
     3. create-reservation with all items at once: [{product_id, quantity}].
-       The server computes the price (every started 24 hours is one day) and saves
-       nothing if anything is short.
+       The server computes the price per event day and saves nothing if anything
+       is short.
 
     Guidance:
-    - Dates accept ISO-8601 (e.g. "2027-07-06" or "2027-07-06 14:00"); end_date must be
-      after start_date. A one-day event is e.g. 2027-07-06 10:00 to 2027-07-07 10:00.
+    - The term is the days of the event: first_day and last_day, "YYYY-MM-DD", both
+      included. One Saturday party is first_day = last_day = that Saturday (1 day);
+      Friday to Sunday is 3 days. Handover and return are arranged with the rental
+      company by phone and are neither billed nor blocked. Prices are final (the
+      company is not a VAT payer).
+    - Only when exact times matter, send start_date and end_date (ISO-8601, Czech
+      time, end not included) instead; such a term is billed per started 24 hours.
     - Give the customer's phone or e-mail (at least one), and the event place and type so
       transport can be priced. Pick a delivery_zone for transport (delivery and pick-up);
       installation, wiring or an operator on site are extra (service = true), quoted later.

@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\ItemsUnavailable;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Models\Reservation;
-use App\Models\ReservationItem;
-use App\Mail\ReservationCreated;
+use App\Services\ReservationBooking;
+use App\Support\CartTerm;
+use App\Support\Term;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Carbon\Carbon;
 
 class CartController extends Controller
 {
     protected function getCart(Request $request): array
     {
+        // Drops a term from before event days (see CartTerm) before anything reads it.
+        CartTerm::current($request);
+
         $cart = $request->session()->get('cart', [
             'start_date' => null,
             'end_date' => null,
@@ -43,17 +43,8 @@ class CartController extends Controller
         $allIds = array_unique(array_merge($productIds, $bundleIds));
         $products = Product::whereIn('id', $allIds)->with('bundleItems')->get()->keyBy('id');
 
-        $days = null;
-        if (!empty($cart['start_date']) && !empty($cart['end_date'])) {
-            try {
-                $start = Carbon::parse($cart['start_date']);
-                $end = Carbon::parse($cart['end_date']);
-                $minutes = $start->diffInMinutes($end);
-                $days = max(1, (int) ceil($minutes / (60 * 24)));
-            } catch (\Throwable $e) {
-                $days = null;
-            }
-        }
+        $term = CartTerm::current($request);
+        $days = $term?->days();
 
         $items = [];
         $total = 0.0;
@@ -93,27 +84,44 @@ class CartController extends Controller
         }
 
         return response()->json([
-            'start_date' => $cart['start_date'],
-            'end_date' => $cart['end_date'],
+            // The event days (both included) and the stored interval (end excluded).
+            'first_day' => $term?->firstDay()->toDateString(),
+            'last_day' => $term?->lastDay()->toDateString(),
+            'start_date' => $term?->startString(),
+            'end_date' => $term?->endString(),
             'days' => $days,
             'items' => $items,
             'total_price' => (float)$total,
         ]);
     }
 
+    /**
+     * The term: preferably the event days, first_day and last_day (both
+     * included, billed per day). Older clients may still send an interval,
+     * start_date and end_date with the end excluded, which is kept as given.
+     */
     public function setDates(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'start_date' => 'required|date|after_or_equal:today',
-            'end_date' => 'required|date|after:start_date',
+        if ($request->hasAny(['first_day', 'last_day']) || ! $request->hasAny(['start_date', 'end_date'])) {
+            $data = $request->validate(CartTerm::rules(), CartTerm::messages());
+            $term = Term::fromDays($data['first_day'], $data['last_day']);
+        } else {
+            $data = $request->validate([
+                'start_date' => 'required|date|after_or_equal:today',
+                'end_date' => 'required|date|after:start_date',
+            ]);
+            $term = Term::fromInterval($data['start_date'], $data['end_date']);
+        }
+
+        CartTerm::remember($request, $term);
+
+        return response()->json([
+            'message' => 'Dates updated',
+            'first_day' => $term->firstDay()->toDateString(),
+            'last_day' => $term->lastDay()->toDateString(),
+            'days' => $term->days(),
+            'cart' => $this->getCart($request),
         ]);
-
-        $cart = $this->getCart($request);
-        $cart['start_date'] = $validated['start_date'];
-        $cart['end_date'] = $validated['end_date'];
-        $this->putCart($request, $cart);
-
-        return response()->json(['message' => 'Dates updated', 'cart' => $cart]);
     }
 
     public function add(Request $request): JsonResponse
@@ -252,7 +260,11 @@ class CartController extends Controller
         return response()->json(['message' => 'Cart cleared']);
     }
 
-    public function checkout(Request $request): JsonResponse
+    /**
+     * Book the cart through ReservationBooking, like the web cart: the same
+     * availability check, price (per event day) and e-mails.
+     */
+    public function checkout(Request $request, ReservationBooking $booking): JsonResponse
     {
         $cart = $this->getCart($request);
 
@@ -260,91 +272,45 @@ class CartController extends Controller
             return response()->json(['error' => 'Cart is empty'], 422);
         }
 
-        if (empty($cart['start_date']) || empty($cart['end_date'])) {
+        $term = CartTerm::current($request);
+        if (! $term) {
             return response()->json(['error' => 'Dates not set'], 422);
         }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:20',
-            'note' => 'nullable|string',
+            'phone' => 'required|string|max:50',
+            'note' => 'nullable|string|max:1000',
         ]);
 
-        // Calculate total price (re-calculate to be safe)
-        $productIds = array_keys($cart['items'] ?: []);
-        $bundleIds = array_keys($cart['bundles'] ?: []);
-        $allIds = array_unique(array_merge($productIds, $bundleIds));
-        $products = Product::whereIn('id', $allIds)->get()->keyBy('id');
-
-        $start = Carbon::parse($cart['start_date']);
-        $end = Carbon::parse($cart['end_date']);
-        $days = max(1, (int) ceil($start->diffInMinutes($end) / (60 * 24)));
-
-        $totalPrice = 0;
-        foreach ($cart['bundles'] as $id => $qty) {
-            $totalPrice += ($products[$id]->price_per_day ?? 0) * $qty * $days;
-        }
-        foreach ($cart['items'] as $id => $qty) {
-            $totalPrice += ($products[$id]->price_per_day ?? 0) * $qty * $days;
+        // This cart keeps bundles apart from single units; the booking wants
+        // every physical unit, bundle contents included (see ReservationBooking).
+        $items = array_map('intval', $cart['items']);
+        foreach (Product::with('bundleItems')->whereIn('id', array_keys($cart['bundles']))->get() as $bundle) {
+            foreach ($bundle->bundleItems as $child) {
+                $items[$child->id] = ($items[$child->id] ?? 0) + (int) $child->pivot->amount * (int) $cart['bundles'][$bundle->id];
+            }
         }
 
         try {
-            DB::beginTransaction();
+            $reservation = $booking->book($validated, $term->startString(), $term->endString(), $items, array_map('intval', $cart['bundles']), 'api');
+        } catch (ItemsUnavailable $e) {
+            return response()->json(['error' => 'Some items are not available in the requested amount for this term.', 'shortages' => $e->shortages], 422);
+        } catch (\Throwable $e) {
+            report($e);
 
-            $reservation = Reservation::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'],
-                'note' => $validated['note'],
-                'start_date' => $cart['start_date'],
-                'end_date' => $cart['end_date'],
-                'price' => $totalPrice,
-                'is_active' => true,
-                'is_paid' => false,
-            ]);
-
-            // Add bundle items expanded
-            foreach ($cart['bundles'] as $bundleId => $bundleQty) {
-                $bundle = $products[$bundleId];
-                foreach ($bundle->bundleItems as $child) {
-                    $amount = $child->pivot->amount * $bundleQty;
-                    $this->addOrUpdateItem($reservation, $child->id, $amount);
-                }
-            }
-
-            // Add regular items
-            foreach ($cart['items'] as $productId => $qty) {
-                $this->addOrUpdateItem($reservation, $productId, $qty);
-            }
-
-            DB::commit();
-
-            Mail::to($reservation->email)->send(new ReservationCreated($reservation));
-
-            $request->session()->forget('cart');
-
-            return response()->json([
-                'message' => 'Reservation created successfully',
-                'reservation_id' => $reservation->id
-            ], 201);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['error' => 'Failed to create reservation: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Failed to create reservation.'], 500);
         }
-    }
 
-    protected function addOrUpdateItem(Reservation $reservation, $productId, $amount): void
-    {
-        $item = $reservation->reservationItems()->where('product_id', $productId)->first();
-        if ($item) {
-            $item->increment('amount', $amount);
-        } else {
-            $reservation->reservationItems()->create([
-                'product_id' => $productId,
-                'amount' => $amount,
-            ]);
-        }
+        $request->session()->forget('cart');
+        $booking->notify($reservation);
+
+        return response()->json([
+            'message' => 'Reservation created successfully',
+            'reservation_id' => $reservation->id,
+            'days' => $term->days(),
+            'price' => (float) $reservation->price,
+        ], 201);
     }
 }

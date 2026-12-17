@@ -8,15 +8,17 @@
 <h2>Potvrzení rezervace</h2>
 <p>Dobrý den {{ \App\Support\Czech::vocative($reservation->name) ?: $reservation->name }},</p>
 <p>děkujeme za Vaši rezervaci. Níže najdete souhrn:</p>
+@php($__term = \App\Support\Term::tryFromInterval($reservation->start_date, $reservation->end_date))
 <ul>
-    <li>Začátek: {{ optional($reservation->start_date)->format('d.m.Y H:i') }}</li>
-    <li>Konec: {{ optional($reservation->end_date)->format('d.m.Y H:i') }}</li>
+    @if($__term)
+        <li>Termín akce: {{ $__term->label() }} ({{ $__term->daysLabel() }})</li>
+    @endif
     @php($__zone = config('contact.delivery_zones.'.$reservation->delivery_zone))
     @php($__delivery = (float) ($reservation->delivery_price ?? 0))
-    <li>Cena za techniku: {{ number_format((float) $reservation->price - $__delivery, 2, ',', ' ') }} Kč</li>
+    <li>Půjčovné: {{ number_format((float) $reservation->price - $__delivery, 0, ',', ' ') }} Kč</li>
     @if($reservation->delivery && ! is_null($reservation->delivery_price))
-        <li>{{ $__zone['label'] ?? 'Dovoz a odvoz' }}: {{ number_format($__delivery, 2, ',', ' ') }} Kč (orientačně)</li>
-        <li><strong>Celkem: {{ number_format((float) $reservation->price, 2, ',', ' ') }} Kč</strong></li>
+        <li>{{ $__zone['label'] ?? 'Dovoz a odvoz' }}: {{ number_format($__delivery, 0, ',', ' ') }} Kč</li>
+        <li><strong>Půjčovné a doprava: {{ number_format((float) $reservation->price, 0, ',', ' ') }} Kč</strong></li>
     @elseif($reservation->delivery)
         <li>Dovoz a odvoz: ano (cenu podle místa potvrdíme)</li>
     @else
@@ -59,7 +61,8 @@
 @if(!empty($reservation->note))
 <p>Poznámka: {{ $reservation->note }}</p>
 @endif
-<p>V případě dotazů nás neváhejte kontaktovat.</p>
+<p>Ceny jsou konečné, nejsme plátci DPH. Platíte za dny akce; předání a vrácení techniky s vámi domluvíme. Platit můžete hotově, nebo převodem na fakturu s QR kódem, bez zálohy a kauce.</p>
+<p>V případě dotazů nás neváhejte kontaktovat na {{ config('contact.phone') }}.</p>
 <p>S pozdravem,<br>Rezervační tým</p>
 </body>
 </html>

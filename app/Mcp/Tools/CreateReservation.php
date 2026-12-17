@@ -34,7 +34,9 @@ class CreateReservation extends BaseTool
         return 'Create a reservation with its items in one call. Pass every product and '
             .'quantity in `items`; bundles (sets) are expanded automatically. The server '
             .'checks availability for the whole term and computes the price from the '
-            .'products and number of days (every started 24 hours is one day). If any item '
+            .'products and the event days: give first_day and last_day (both included; one '
+            .'Saturday is 1 day, Friday to Sunday 3). Handover and return are arranged by the '
+            .'rental company and not billed. If any item '
             .'is short, nothing is saved and the error lists what is missing. Give a phone '
             .'or an e-mail (at least one). The reservation is created unconfirmed and '
             .'unpaid; the rental company confirms it and the final price including delivery.';
@@ -48,8 +50,7 @@ class CreateReservation extends BaseTool
             'name' => $schema->string()->description('Customer name.')->required(),
             'phone' => $schema->string()->description('Customer phone. Phone or email is required.'),
             'email' => $schema->string()->description('Customer email. Phone or email is required.'),
-            'start_date' => $schema->string()->description('Rental start (ISO-8601), e.g. "2027-07-06 10:00".')->required(),
-            'end_date' => $schema->string()->description('Rental end (ISO-8601), must be after start_date.')->required(),
+        ] + TermArguments::schema($schema) + [
             'items' => $schema->array()
                 ->description('Products to rent. Use product ids from list-products.')
                 ->items($schema->object([
@@ -110,6 +111,11 @@ class CreateReservation extends BaseTool
 
         $data = $validator->validated();
 
+        $term = TermArguments::resolve($arguments);
+        if (is_string($term)) {
+            return Response::error($term);
+        }
+
         if ($error = $this->precheck($data)) {
             return Response::error($error);
         }
@@ -129,8 +135,8 @@ class CreateReservation extends BaseTool
             $selection = ReservationBooking::selectionFromLines($data['items'] ?? []);
             $reservation = $booking->book(
                 $data,
-                $data['start_date'],
-                $data['end_date'],
+                $term->startString(),
+                $term->endString(),
                 $selection['items'],
                 $selection['bundles'],
                 $this->isAdmin() ? 'admin' : 'mcp',
@@ -162,8 +168,6 @@ class CreateReservation extends BaseTool
     protected function rules(): array
     {
         return ReservationBooking::contactRules() + ReservationBooking::eventRules() + [
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after:start_date'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
@@ -187,9 +191,7 @@ class CreateReservation extends BaseTool
             'name' => $reservation->name,
             'phone' => $reservation->phone ?: null,
             'email' => $reservation->email ?: null,
-            'start_date' => \App\Support\LocalTime::iso($reservation->start_date),
-            'end_date' => \App\Support\LocalTime::iso($reservation->end_date),
-            'days' => ReservationBooking::days((string) $reservation->start_date, (string) $reservation->end_date),
+        ] + TermArguments::present(\App\Support\Term::fromInterval($reservation->start_date, $reservation->end_date)) + [
             'price' => (float) $reservation->price,
             'rental_price' => (float) $reservation->price - (float) ($reservation->delivery_price ?? 0),
             'delivery_price' => is_null($reservation->delivery_price) ? null : (float) $reservation->delivery_price,
