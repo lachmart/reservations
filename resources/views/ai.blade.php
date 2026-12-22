@@ -5,31 +5,52 @@
 
 @section('content')
     <div class="mx-auto max-w-3xl">
-        <div class="kicker">Pro vývojáře &amp; AI asistenty</div>
+        <div class="kicker">Konektor pro Claude a další asistenty</div>
         <h1 class="mt-3 text-display-md font-extrabold text-ink">Rezervace přes AI asistenta</h1>
         <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-            Náš katalog je dostupný přes <a href="https://modelcontextprotocol.io" class="font-semibold text-accent-ink underline dark:text-accent">Model Context Protocol</a> (MCP).
-            AI asistent jako Claude nebo ChatGPT umí projít nabídku techniky, ověřit dostupnost na váš termín a založit rezervaci — bez ručního klikání.
+            Napište asistentovi, co chystáte. Navrhne techniku z našeho katalogu, ověří volné kusy na váš termín a spočítá cenu.
+            V Claude se vám otevře rezervační karta, kde výběr upravíte a rezervaci sami odešlete.
         </p>
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+        <h2 class="mt-10 font-display text-xl font-bold text-ink">Jak konektor přidat do Claude</h2>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-muted">
+            <li>Otevřete <a href="https://claude.ai/customize/connectors" class="font-semibold text-accent-ink underline dark:text-accent">konektory v Claude</a> a zvolte <strong class="text-ink">Add</strong> → <strong class="text-ink">Add custom connector</strong>.</li>
+            <li>Vložte adresu <code class="break-all text-ink">{{ url('/mcp/reservations') }}</code> a pokračujte. Přihlášení není potřeba, účet u nás nezakládáte.</li>
+            <li>V nové konverzaci konektor zapněte v nabídce <strong class="text-ink">+</strong> a napište, co potřebujete.</li>
+        </ol>
+        <p class="mt-3 text-sm text-muted">V bezplatném tarifu Claude můžete mít jeden vlastní konektor. V tarifech Team a Enterprise ho přidává vlastník organizace.</p>
+
+        <h2 class="mt-10 font-display text-xl font-bold text-ink">Na co se můžete zeptat</h2>
+        <ul class="mt-3 space-y-3 text-muted">
             @foreach([
-                ['Procházení', 'AI vypíše dostupnou techniku podle kategorie i ceny.'],
-                ['Dostupnost', 'Zkontroluje volné kusy na konkrétní termín.'],
-                ['Rezervace', 'Založí rezervaci se jménem, e-mailem a termínem.'],
-            ] as [$t, $d])
-                <div class="card"><div class="card-body">
-                    <div class="font-display text-lg font-bold text-ink">{{ $t }}</div>
-                    <p class="mt-1 text-sm text-muted">{{ $d }}</p>
-                </div></div>
+                'Potřebuju ozvučit svatbu pro 80 lidí 12. června 2027 v Olomouci. Co doporučíš a kolik to bude stát?',
+                'Máte na víkend 9. až 11. července 2027 volný set pro DJ?',
+                'Ukaž mi mikrofony a jejich cenu za den. Dva bych si vyzvedl v Olomouci 5. června 2027.',
+            ] as $prompt)
+                <li class="rounded-xl border border-line bg-surface p-4 text-ink">„{{ $prompt }}“</li>
             @endforeach
-        </div>
+        </ul>
 
-        <h2 class="mt-12 font-display text-xl font-bold text-ink">Připojení</h2>
-        <p class="mt-2 text-muted">Veřejný rezervační MCP server (HTTP, bez autentizace):</p>
-        <pre class="mt-3 overflow-x-auto rounded-xl border border-line bg-surface p-4 text-sm text-ink"><code>POST {{ url('/mcp/reservations') }}</code></pre>
+        <h2 class="mt-10 font-display text-xl font-bold text-ink">Jak rezervace proběhne</h2>
+        <p class="mt-2 text-muted">Tlačítko <strong class="text-ink">Odeslat rezervaci</strong> nám pošle skutečnou rezervaci. Technika je od té chvíle na váš termín blokovaná, ale rezervace čeká na naše potvrzení. Když vyplníte e-mail, přijde vám souhrn. Přes konektor se nic neplatí. Změnu nebo zrušení s námi domluvte telefonem nebo e-mailem, konektor hotovou rezervaci upravit neumí.</p>
 
-        <p class="mt-4 text-muted">Konfigurace pro klienty typu Claude (<code>.mcp.json</code>):</p>
+        <h2 class="mt-10 font-display text-xl font-bold text-ink">Když něco nefunguje</h2>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-muted">
+            <li><strong class="text-ink">Karta se neotevřela:</strong> zkontrolujte, že je konektor v konverzaci zapnutý, a napište „ukaž mi rezervační kartu“. Asistenti bez podpory karet rezervaci založí přímo v konverzaci.</li>
+            <li><strong class="text-ink">Technika není volná:</strong> uberte kusy, změňte termín, nebo nám zavolejte.</li>
+            <li><strong class="text-ink">Příliš mnoho rezervací:</strong> na jeden kontakt jdou poslat tři za deset minut. Zkuste to později.</li>
+            <li><strong class="text-ink">Nevíte, jestli rezervace odešla:</strong> neposílejte ji znovu a ozvěte se nám.</li>
+        </ul>
+        <p class="mt-3 text-muted">Podpora: <a href="mailto:{{ config('contact.email') }}" class="font-semibold text-accent-ink underline dark:text-accent">{{ config('contact.email') }}</a>, {{ config('contact.phone') }}. Co se děje s vašimi údaji, popisuje <a href="{{ route('privacy') }}" class="font-semibold text-accent-ink underline dark:text-accent">ochrana osobních údajů</a>.</p>
+
+        <section lang="en" class="mt-10 rounded-2xl border border-line bg-surface p-6">
+            <h2 class="font-display text-xl font-bold text-ink">In English</h2>
+            <p class="mt-2 text-muted">This connector lets you rent sound, light and stage gear from Maraka rental in Olomouc, Czech Republic. Ask Claude for gear for your event: it searches the catalogue, checks availability for your dates and opens a booking card with the price in CZK. You review the selection and send the reservation yourself; we then confirm it. No sign-in and no payment in the chat. The card is in Czech.</p>
+            <p class="mt-2 text-muted">Add <code class="break-all text-ink">{{ url('/mcp/reservations') }}</code> as a custom connector. Support: {{ config('contact.email') }}.</p>
+        </section>
+
+        <h2 class="mt-12 font-display text-xl font-bold text-ink">Pro vývojáře</h2>
+        <p class="mt-2 text-muted">Veřejný server <a href="https://modelcontextprotocol.io" class="font-semibold text-accent-ink underline dark:text-accent">Model Context Protocol</a> (MCP) přes HTTP, bez přihlášení. Konfigurace pro Claude Code (<code>.mcp.json</code>):</p>
         <pre class="mt-3 overflow-x-auto rounded-xl border border-line bg-surface p-4 text-xs leading-relaxed text-ink"><code>{
   "mcpServers": {
     "maraka-rental": {
@@ -44,6 +65,7 @@
             <li><code class="text-ink">list-products</code> — výpis dostupné techniky</li>
             <li><code class="text-ink">check-product-availability</code> — dostupnost na termín</li>
             <li><code class="text-ink">create-reservation</code> — založení rezervace včetně položek; cenu spočítá server</li>
+            <li><code class="text-ink">show-booking</code> — rezervační karta v konverzaci (klienti s podporou MCP Apps)</li>
         </ul>
 
         <h2 class="mt-10 font-display text-xl font-bold text-ink">Hotové sety</h2>

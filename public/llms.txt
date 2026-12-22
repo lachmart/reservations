@@ -23,6 +23,7 @@ procházet techniku, ověřit dostupnost na konkrétní termín a založit rezer
     MCP Apps, např. Claude): zákazník upraví výběr a rezervaci odešle sám
 - Popis serveru (server card): https://www.marakarental.cz/mcp/server-card.json
 - Dokumentace: https://www.marakarental.cz/ai
+- Ochrana osobních údajů: https://www.marakarental.cz/ochrana-osobnich-udaju
 
 ### Ukázka kompletní rezervace
 

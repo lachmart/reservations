@@ -83,7 +83,7 @@
                     </label>
                     <div class="col-span-2 flex flex-wrap items-center gap-3">
                         <button type="submit" class="btn-primary px-6">Odeslat poptávku</button>
-                        <span class="text-xs text-faint">Nezávazné, nic neplatíte.</span>
+                        <span class="text-xs text-faint">Nezávazné, nic neplatíte. <a href="{{ route('privacy') }}" class="underline hover:text-ink">Jak zacházíme s osobními údaji</a></span>
                     </div>
                 </form>
                 {{-- In the browser too: a phone or an e-mail (the server checks again). --}}

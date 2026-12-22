@@ -38,10 +38,11 @@ class PublicServer extends Server
        The server computes the price per event day and saves nothing if anything
        is short.
 
-    In clients that show interactive cards (such as Claude), use show-booking instead of
-    steps 2 and 3: suggest products and the event days, and the customer adjusts the
-    selection, fills in the contact and sends the reservation in the card. Don't ask for
-    contact details and don't call create-reservation after the card is shown.
+    In clients that show interactive cards (such as Claude), show-booking covers steps 2
+    and 3: it opens a card with the suggested products and event days, where the customer
+    adjusts the selection, fills in the contact and sends the reservation. The card
+    collects the contact and books by itself, so a create-reservation call for the same
+    selection would book it twice.
 
     Guidance:
     - The term is the days of the event: first_day and last_day, "YYYY-MM-DD", both

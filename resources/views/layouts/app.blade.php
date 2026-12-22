@@ -362,6 +362,7 @@
                     <li><a href="{{ route('home') }}#o-nas" class="hover:text-ink">O nás</a></li>
                     <li><a href="{{ View::hasSection('enquiry_form') ? '' : route('home') }}#poptavka" class="hover:text-ink">Poptávka</a></li>
                     <li><a href="{{ route('ai.index') }}" class="hover:text-ink">Rezervace přes AI</a></li>
+                    <li><a href="{{ route('privacy') }}" class="hover:text-ink">Ochrana osobních údajů</a></li>
                 </ul>
             </nav>
             <nav aria-label="Podle akce">

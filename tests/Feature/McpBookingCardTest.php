@@ -176,6 +176,14 @@ class McpBookingCardTest extends TestCase
         $this->assertSame(['app'], $tools['quote-booking']['_meta']['ui']['visibility']);
         $this->assertTrue($tools['quote-booking']['annotations']['readOnlyHint']);
 
+        // The connector directory wants a title and a read/write hint on every tool.
+        foreach ($tools as $tool) {
+            $this->assertNotEmpty($tool['title']);
+            $this->assertArrayHasKey('readOnlyHint', $tool['annotations']);
+        }
+        $this->assertFalse($tools['create-reservation']['annotations']['readOnlyHint']);
+        $this->assertFalse($tools['create-reservation']['annotations']['destructiveHint']);
+
         config(['mcp.token' => 'secret']);
         $admin = $this->rpc('tools/list', ['per_page' => 100], 'admin', ['Authorization' => 'Bearer secret'])->assertOk();
         $this->assertStringNotContainsString('-booking"', $admin->getContent());

@@ -15,6 +15,7 @@ class SitemapController extends Controller
         $urls[] = ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'weekly'];
         $urls[] = ['loc' => route('products.index'), 'priority' => '0.9', 'changefreq' => 'daily'];
         $urls[] = ['loc' => route('ai.index'), 'priority' => '0.5', 'changefreq' => 'monthly'];
+        $urls[] = ['loc' => route('privacy'), 'priority' => '0.2', 'changefreq' => 'yearly'];
 
         foreach (array_keys(config('landing.pages', [])) as $slug) {
             $urls[] = ['loc' => url($slug), 'priority' => '0.9', 'changefreq' => 'monthly'];

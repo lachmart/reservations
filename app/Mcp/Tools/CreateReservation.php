@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use InvalidArgumentException;
 use Laravel\Mcp\Server\Attributes\Title;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -20,6 +22,8 @@ use Laravel\Mcp\ResponseFactory;
  * checked by the server exactly like a reservation sent from the web cart.
  */
 #[Title('Create reservation')]
+#[IsReadOnly(false)]
+#[IsDestructive(false)] // it only adds a reservation, it never changes or deletes one
 class CreateReservation extends BaseTool
 {
     /** Fields only the admin server may set; the public server rejects them. */

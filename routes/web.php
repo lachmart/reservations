@@ -12,6 +12,7 @@ use App\Http\Controllers\LandingController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::view('/ai', 'ai')->name('ai.index');
+Route::view('/ochrana-osobnich-udaju', 'privacy')->name('privacy');
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 // MCP discovery (server card). The /.well-known paths are blocked by the hosting

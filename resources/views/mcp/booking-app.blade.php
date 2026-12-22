@@ -423,6 +423,10 @@ createMcpApp(async (app) => {
     app.onToolCancelled(() => {
         if (!opened) message('Kartu se nepodařilo otevřít', 'Napište prosím Claudovi, ať to zkusí znovu.');
     });
+    $('privacy').addEventListener('click', (event) => {
+        event.preventDefault();
+        app.openLink(event.currentTarget.href).catch(() => {});
+    });
     app.autoResize();
 });
 </script>
@@ -478,7 +482,7 @@ createMcpApp(async (app) => {
                 <label class="check"><input id="service" type="checkbox"> Chci i zapojení nebo obsluhu (naceníme zvlášť)</label>
             </fieldset>
             <p id="contact-error" class="alert" role="alert" hidden></p>
-            <p class="note">Rezervaci vám potvrdíme a domluvíme předání techniky.</p>
+            <p class="note">Rezervaci vám potvrdíme a domluvíme předání techniky. <a id="privacy" href="{{ route('privacy') }}">Jak zacházíme s osobními údaji</a></p>
             <div class="actions">
                 <button id="back" type="button" class="btn">Zpět</button>
                 <button id="send" type="submit" class="btn main">Odeslat rezervaci</button>

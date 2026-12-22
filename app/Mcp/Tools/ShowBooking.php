@@ -30,9 +30,10 @@ class ShowBooking extends BaseTool
     {
         return 'Show the customer an interactive booking card with the products you suggest: photos, '
             .'price, free units, quantities, transport and the contact form. Use it once you know '
-            .'what they need, best with the event days. The customer changes the selection and sends '
-            .'the reservation in the card, so do not ask for contact details and do not call '
-            .'create-reservation afterwards. Call it again with the full list to add other products. '
+            .'what they need, best with the event days. The customer changes the selection, fills in '
+            .'the contact and sends the reservation in the card itself, so a separate '
+            .'create-reservation call would book it twice. Call it again with the full list to add '
+            .'other products. '
             .'Needs whole event days; for exact times use create-reservation.';
     }
 
