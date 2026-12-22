@@ -13,6 +13,7 @@ use InvalidArgumentException;
 use Laravel\Mcp\Server\Attributes\Title;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
 
 /**
  * Public booking: creates a reservation with its items in one go, priced and
@@ -24,8 +25,14 @@ class CreateReservation extends BaseTool
     /** Fields only the admin server may set; the public server rejects them. */
     protected const ADMIN_FIELDS = ['price', 'is_active', 'is_paid', 'extra_items', 'enquiry_id'];
 
-    /** Reservations one client (IP) may create per window. */
-    protected const RATE_LIMIT = 5;
+    /**
+     * Reservations one client (IP) may create per window. Everyone booking from
+     * Claude shares Anthropic's addresses, so this is only a safety net.
+     */
+    protected const RATE_LIMIT = 30;
+
+    /** Reservations one phone number or e-mail may create per window. */
+    protected const CONTACT_LIMIT = 3;
 
     protected const RATE_WINDOW_SECONDS = 600;
 
@@ -93,7 +100,7 @@ class CreateReservation extends BaseTool
         return $properties;
     }
 
-    protected function run(array $arguments): Response
+    protected function run(array $arguments): Response|ResponseFactory
     {
         $forbidden = array_values(array_intersect(self::ADMIN_FIELDS, array_keys($arguments)));
         if (! $this->isAdmin() && $forbidden) {
@@ -106,24 +113,33 @@ class CreateReservation extends BaseTool
         $validator = Validator::make($arguments, $this->rules(), ReservationBooking::messages());
 
         if ($validator->fails()) {
-            return Response::error($validator->errors()->first());
+            return $this->failure('invalid', $validator->errors()->first());
         }
 
         $data = $validator->validated();
 
         $term = TermArguments::resolve($arguments);
         if (is_string($term)) {
-            return Response::error($term);
+            return $this->failure('invalid', $term);
         }
 
         if ($error = $this->precheck($data)) {
             return Response::error($error);
         }
 
+        $contactKeys = $this->isAdmin() ? [] : self::contactKeys($data);
+
         if (! $this->isAdmin()) {
+            foreach ($contactKeys as $key) {
+                if (RateLimiter::tooManyAttempts($key, self::CONTACT_LIMIT)) {
+                    return $this->failure('rate_limited', 'Too many reservations with this contact. Try again in '
+                        .RateLimiter::availableIn($key).' seconds, or call the rental company.');
+                }
+            }
+
             $key = 'mcp-create-reservation:'.request()->ip();
             if (RateLimiter::tooManyAttempts($key, self::RATE_LIMIT)) {
-                return Response::error('Too many reservations from this client. Try again in '
+                return $this->failure('rate_limited', 'Too many reservations from this client. Try again in '
                     .RateLimiter::availableIn($key).' seconds, or call the rental company.');
             }
             RateLimiter::hit($key, self::RATE_WINDOW_SECONDS);
@@ -142,14 +158,48 @@ class CreateReservation extends BaseTool
                 $this->isAdmin() ? 'admin' : 'mcp',
             );
         } catch (ItemsUnavailable $e) {
-            return Response::error($e->getMessage().' Nothing was saved. Check availability with check-product-availability and adjust the items or the term.');
+            return $this->failure('unavailable', $e->getMessage().' Nothing was saved. Check availability with check-product-availability and adjust the items or the term.');
         } catch (InvalidArgumentException $e) {
-            return Response::error($e->getMessage().' Nothing was saved.');
+            return $this->failure('invalid', $e->getMessage().' Nothing was saved.');
+        }
+
+        // Only saved reservations count towards the contact's limit.
+        foreach ($contactKeys as $key) {
+            RateLimiter::hit($key, self::RATE_WINDOW_SECONDS);
         }
 
         $this->afterCreate($reservation, $data);
 
         return Response::json($this->present($reservation->fresh(['reservationItems.product'])));
+    }
+
+    /**
+     * An error after which nothing was saved. The booking card tells the cases
+     * apart by the code; without one it can't know whether the booking went through.
+     */
+    private function failure(string $code, string $message): Response|ResponseFactory
+    {
+        $error = Response::error($message);
+
+        return $this->isAdmin() ? $error : Response::make($error)->withStructuredContent(['error' => $code]);
+    }
+
+    /**
+     * Rate limiter keys of the customer's phone and e-mail, hashed, the same for
+     * "+420 777 123 456" and "777123456".
+     *
+     * @return list<string>
+     */
+    private static function contactKeys(array $data): array
+    {
+        $phone = preg_replace('/\D/', '', (string) ($data['phone'] ?? ''));
+        $phone = preg_replace('/^(00)?420(?=\d{9}$)/', '', $phone);
+        $email = mb_strtolower(trim((string) ($data['email'] ?? '')));
+
+        return array_map(
+            fn (string $contact) => 'mcp-create-reservation-contact:'.hash('sha256', $contact),
+            array_values(array_filter([$phone, $email], fn (string $v) => $v !== '')),
+        );
     }
 
     protected function isAdmin(): bool

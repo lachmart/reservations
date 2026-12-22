@@ -8,6 +8,9 @@ use Laravel\Mcp\Server;
 use App\Mcp\Tools\CheckProductAvailability;
 use App\Mcp\Tools\CreateReservation;
 use App\Mcp\Tools\ListProducts;
+use App\Mcp\Tools\QuoteBooking;
+use App\Mcp\Tools\ShowBooking;
+use App\Mcp\Resources\BookingApp;
 
 class PublicServer extends Server
 {
@@ -35,6 +38,11 @@ class PublicServer extends Server
        The server computes the price per event day and saves nothing if anything
        is short.
 
+    In clients that show interactive cards (such as Claude), use show-booking instead of
+    steps 2 and 3: suggest products and the event days, and the customer adjusts the
+    selection, fills in the contact and sends the reservation in the card. Don't ask for
+    contact details and don't call create-reservation after the card is shown.
+
     Guidance:
     - The term is the days of the event: first_day and last_day, "YYYY-MM-DD", both
       included. One Saturday party is first_day = last_day = that Saturday (1 day);
@@ -59,5 +67,16 @@ class PublicServer extends Server
         ListProducts::class,
         CheckProductAvailability::class,
         CreateReservation::class,
+        ShowBooking::class,
+        QuoteBooking::class,
+    ];
+
+    /**
+     * The booking card opened by show-booking.
+     *
+     * @var array<int, class-string>
+     */
+    protected array $resources = [
+        BookingApp::class,
     ];
 }

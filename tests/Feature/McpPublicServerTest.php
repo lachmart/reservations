@@ -168,7 +168,7 @@ class McpPublicServerTest extends TestCase
         $tools = collect($this->rpc('tools/list')->assertOk()->json('result.tools'))->keyBy('name');
 
         $this->assertEqualsCanonicalizing(
-            ['list-products', 'check-product-availability', 'create-reservation'],
+            ['list-products', 'check-product-availability', 'create-reservation', 'show-booking', 'quote-booking'],
             $tools->keys()->all(),
         );
 
@@ -225,12 +225,13 @@ class McpPublicServerTest extends TestCase
         $top = Product::factory()->create(['stock' => 100]);
         $args = $this->booking(['items' => [['product_id' => $top->id, 'quantity' => 1]]]);
 
-        for ($i = 0; $i < 5; $i++) {
-            $this->payload($this->callTool('create-reservation', $args));
+        // Different customers behind one address, as calls from Claude are.
+        for ($i = 0; $i < 30; $i++) {
+            $this->payload($this->callTool('create-reservation', ['phone' => (string) (600000000 + $i)] + $args));
         }
 
         $this->assertStringContainsString('Too many', $this->errorText($this->callTool('create-reservation', $args)));
-        $this->assertDatabaseCount('reservations', 5);
+        $this->assertDatabaseCount('reservations', 30);
     }
 
     public function test_unknown_tool_is_a_json_rpc_error(): void
@@ -302,7 +303,7 @@ class McpPublicServerTest extends TestCase
             $this->getJson($path)
                 ->assertOk()
                 ->assertJsonPath('remotes.0.url', url('/mcp/reservations'))
-                ->assertJsonCount(3, 'tools')
+                ->assertJsonCount(4, 'tools')
                 ->assertHeader('Cache-Control', 'max-age=3600, public');
         }
     }

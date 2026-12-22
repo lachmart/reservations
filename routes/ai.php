@@ -21,7 +21,8 @@ use Laravel\Mcp\Facades\Mcp;
 */
 
 Mcp::web('/mcp/reservations', PublicServer::class)
-    ->middleware('throttle:60,1');
+    // Per IP, and everyone using Claude comes from the same few addresses.
+    ->middleware('throttle:300,1');
 
 Mcp::web('/mcp/admin', AdminServer::class)
     ->middleware(VerifyMcpToken::class);

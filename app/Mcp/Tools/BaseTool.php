@@ -7,6 +7,7 @@ namespace App\Mcp\Tools;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Tool;
 use Throwable;
 
@@ -19,7 +20,7 @@ use Throwable;
  */
 abstract class BaseTool extends Tool
 {
-    final public function handle(Request $request): Response
+    final public function handle(Request $request): Response|ResponseFactory
     {
         try {
             return $this->run($request->all());
@@ -36,5 +37,5 @@ abstract class BaseTool extends Tool
     /**
      * Execute the tool call with the raw arguments.
      */
-    abstract protected function run(array $arguments): Response;
+    abstract protected function run(array $arguments): Response|ResponseFactory;
 }

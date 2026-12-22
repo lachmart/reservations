@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Mcp\Servers\PublicServer;
 use Illuminate\Http\JsonResponse;
 use Laravel\Mcp\Enums\ProtocolVersion;
+use Laravel\Mcp\Server\Attributes\RendersApp;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Ui\Enums\Visibility;
 use ReflectionClass;
 
 /**
@@ -20,7 +22,7 @@ class McpDiscoveryController extends Controller
         // The server needs a transport to be constructed; read its declared defaults.
         $server = (new ReflectionClass(PublicServer::class))->getDefaultProperties();
 
-        $tools = collect($server['tools'])->map(function (string $class) {
+        $tools = collect($server['tools'])->reject(self::onlyForCard(...))->map(function (string $class) {
             /** @var Tool $tool */
             $tool = app($class);
 
@@ -45,5 +47,13 @@ class McpDiscoveryController extends Controller
             // Explicit lifetime so agents and proxies don't keep a stale card.
             'Cache-Control' => 'public, max-age=3600',
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    }
+
+    /** Tools only the booking card calls are of no use to an agent. */
+    private static function onlyForCard(string $tool): bool
+    {
+        $attribute = (new ReflectionClass($tool))->getAttributes(RendersApp::class)[0] ?? null;
+
+        return $attribute !== null && ! in_array(Visibility::Model, $attribute->newInstance()->visibility, true);
     }
 }

@@ -33,7 +33,29 @@ endpoint needs no token.
 
 ## Tools
 
-**Public** — `list-products`, `check-product-availability`, `create-reservation`.
+**Public** — `list-products`, `check-product-availability`, `create-reservation`,
+`show-booking`, and `quote-booking` (called only by the booking card).
+
+### Booking card in the conversation (MCP Apps)
+
+`show-booking` opens an interactive card in clients that support MCP Apps (Claude on the web,
+desktop and mobile): products with photos, event days, quantities, transport, price and the
+contact form. The card is one document, `resources/views/mcp/booking-app.blade.php`, served by
+`App\Mcp\Resources\BookingApp`; product photos are the only thing it loads from outside.
+
+- `show-booking` and `quote-booking` (visibility `app`, saves nothing) get prices and
+  availability from `App\Services\BookingQuote`; the card books through `create-reservation`.
+- Public `create-reservation` errors carry `structuredContent.error`: `invalid`, `unavailable` or
+  `rate_limited`, all meaning nothing was saved. After any other failure the card doesn't offer
+  sending again, because the reservation may exist.
+- Contact details go from the card to the server; Claude gets only the reservation number, term,
+  items and price.
+
+To connect it, add a custom connector in Claude with the URL
+`https://www.marakarental.cz/mcp/reservations` and no authentication. Use exactly this URL: the
+card's sandbox domain is derived from it.
+
+### Booking rules
 
 Public `create-reservation` takes all items at once (`items: [{product_id, quantity}]`,
 bundles are expanded) plus contact (phone or e-mail), term, `event_place`, `event_type`,
@@ -43,8 +65,9 @@ for sets, their `components`. It goes through `App\Services\ReservationBooking`,
 as the web cart: availability is checked and the reservation and items are saved in one
 transaction, the price is computed on the server, the reservation starts active and
 unpaid, and the customer and owner are e-mailed. `price`, `is_paid` and `is_active` are
-rejected. It is rate limited to 5 reservations per IP per 10 minutes, and the whole
-endpoint to 60 requests per minute.
+rejected. It is rate limited to 3 reservations per phone or e-mail and 30 per IP in 10
+minutes, and the whole endpoint to 300 requests per IP per minute. The limits per IP are high
+because everyone using Claude comes from Anthropic's few addresses.
 
 Protocol: built on `laravel/mcp` 1.x, which negotiates the protocol version (latest
 2025-11-25) and answers an unknown tool with JSON-RPC error `-32602` (HTTP 400) itself.

@@ -19,6 +19,8 @@ procházet techniku, ověřit dostupnost na konkrétní termín a založit rezer
   - `create-reservation` — rezervace včetně položek (`items: [{product_id, quantity}]`),
     termínu a kontaktu (telefon nebo e-mail); cenu spočítá server, při nedostupnosti
     se nic neuloží
+  - `show-booking` — interaktivní rezervační karta přímo v konverzaci (klienti s podporou
+    MCP Apps, např. Claude): zákazník upraví výběr a rezervaci odešle sám
 - Popis serveru (server card): https://www.marakarental.cz/mcp/server-card.json
 - Dokumentace: https://www.marakarental.cz/ai
 
