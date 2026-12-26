@@ -120,7 +120,7 @@ return [
         ],
         [
             'q' => 'Jak se platí?',
-            'a' => 'Ceny jsou konečné, nejsme plátci DPH. Platit můžete hotově, nebo převodem na fakturu s QR kódem. Zálohu ani vratnou kauci nevybíráme.',
+            'a' => 'Ceny jsou konečné, nejsme plátci DPH. Platit můžete hotově, nebo převodem na fakturu s QR kódem. Zálohu nevybíráme. Vratnou kauci potřebujeme jen výjimečně. Vždy vám o ní řekneme předem a po vrácení a kontrole techniky ji hned vrátíme.',
         ],
         [
             'q' => 'Pro kolik lidí ozvučení zvládne?',

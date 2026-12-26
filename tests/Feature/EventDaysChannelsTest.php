@@ -115,5 +115,7 @@ class EventDaysChannelsTest extends TestCase
         $this->assertStringContainsString('Termín akce: so 10. 7. 2027 (1 den)', $html);
         $this->assertStringNotContainsString('11. 7.', $html);
         $this->assertStringContainsString('nejsme plátci DPH', $html);
+        $this->assertStringNotContainsString('Dobrý den', $html);
+        $this->assertStringNotContainsString('bez zálohy a kauce', $html);
     }
 }

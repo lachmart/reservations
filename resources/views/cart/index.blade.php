@@ -166,7 +166,7 @@
                         </label>
                         <div><label class="label" for="checkout-note">Poznámka</label><textarea id="checkout-note" name="note" class="field" rows="3" maxlength="1000">{{ old('note') }}</textarea></div>
                         <button class="btn-primary w-full py-3" type="submit" data-checkout-submit @disabled(count($items) === 0)>Odeslat rezervaci</button>
-                        <p class="text-center text-xs text-faint">Ozveme se s potvrzením a domluvíme předání. Platí se hotově, nebo převodem na fakturu s QR kódem, bez zálohy a kauce. <a href="{{ route('privacy') }}" class="underline hover:text-ink">Jak zacházíme s osobními údaji</a>.</p>
+                        <p class="text-center text-xs text-faint">Ozveme se s potvrzením a domluvíme předání. Platí se hotově, nebo převodem na fakturu s QR kódem. Zálohu nevybíráme, o vratnou kauci si řekneme jen výjimečně a vždy předem. <a href="{{ route('privacy') }}" class="underline hover:text-ink">Jak zacházíme s osobními údaji</a>.</p>
                         @error('cart')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
                         @error('dates')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror
                         @error('server')<p class="text-sm" style="color:oklch(0.55 0.17 28)">{{ $message }}</p>@enderror

@@ -45,7 +45,7 @@ Ověřit také dva kusy, změnu termínu, konec roku, zpětný interval, souběh
 ## 3. Praktické informace a poptávka
 
 - FAQ pokryje účtování na příkladu víkendu, výdej ze dvou skladů v Olomouci po domluvě, možnost dovozu, vysvětlení zapojení, návody a telefonickou pomoc během akce. Výdej ještě dnes je možný podle dostupnosti po telefonické domluvě. Nezveřejňovat adresy skladů a nezaměňovat sídlo s místem výdeje.
-- Uvést „Ceny jsou konečné. Nejsme plátci DPH.“ u cen a souhrnu. Platba hotově nebo převodem na fakturu s QR kódem. Aktuálně bez záloh a vratné kauce.
+- Uvést „Ceny jsou konečné. Nejsme plátci DPH.“ u cen a souhrnu. Platba hotově nebo převodem na fakturu s QR kódem. Bez záloh; vratná kauce jen výjimečně (např. Silvestr, citlivá technika) a vždy oznámená předem.
 - Na stránce plesů uvést orientační cenu za zajištění menšího plesu 10 000–20 000 Kč podle délky produkce a počtu lidí potřebných k zajištění akce. Odlišit ji od ceny samotné techniky.
 - Poptávkový formulář zkrátit na mobilu. Doplnit nepovinný počet hostů včetně uložení, administrace a e-mailu. U kontaktu vysvětlit, že stačí telefon nebo e-mail. Kontrolovat v prohlížeči i na serveru. Zachovat rozepsané hodnoty.
 - Pokud uložení i odeslání e-mailu selžou, nepotvrzovat přijetí. Zachovat údaje pro opakování a nabídnout telefon. Otestovat všechny čtyři kombinace výsledků. Omezit logování osobních údajů i u chyb.

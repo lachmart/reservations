@@ -6,8 +6,7 @@
 </head>
 <body style="font-family: Arial, sans-serif; color:#0f172a;">
 <h2>Potvrzení rezervace</h2>
-<p>Dobrý den {{ \App\Support\Czech::vocative($reservation->name) ?: $reservation->name }},</p>
-<p>děkujeme za Vaši rezervaci. Níže najdete souhrn:</p>
+<p>Děkujeme za Vaši rezervaci. Níže najdete souhrn:</p>
 @php($__term = \App\Support\Term::tryFromInterval($reservation->start_date, $reservation->end_date))
 <ul>
     @if($__term)
@@ -61,7 +60,7 @@
 @if(!empty($reservation->note))
 <p>Poznámka: {{ $reservation->note }}</p>
 @endif
-<p>Ceny jsou konečné, nejsme plátci DPH. Platíte za dny akce; předání a vrácení techniky s vámi domluvíme. Platit můžete hotově, nebo převodem na fakturu s QR kódem, bez zálohy a kauce.</p>
+<p>Ceny jsou konečné, nejsme plátci DPH. Platíte za dny akce; předání a vrácení techniky s vámi domluvíme. Platit můžete hotově, nebo převodem na fakturu s QR kódem. Zálohu nevybíráme. Vratnou kauci potřebujeme jen výjimečně, třeba na Silvestra nebo u citlivé techniky, a vždy vám o ní řekneme předem.</p>
 <p>V případě dotazů nás neváhejte kontaktovat na {{ config('contact.phone') }}.</p>
 <p>S pozdravem,<br>Rezervační tým</p>
 </body>
