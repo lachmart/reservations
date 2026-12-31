@@ -20,7 +20,10 @@ class SetDiscoveryTest extends TestCase
         $this->get(route('products.show', $speaker))
             ->assertOk()
             ->assertSee('Je součástí setu')
-            ->assertSee(route('products.show', $set), false);
+            ->assertSee(route('products.show', $set), false)
+            // Not every set has stands and cables, so the box must not promise them.
+            ->assertDontSee('stativů a kabelů')
+            ->assertDontSee('vše potřebné');
 
         // The set's own page doesn't claim to be part of a set.
         $this->get(route('products.show', $set))->assertOk()->assertDontSee('Je součástí');

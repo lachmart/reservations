@@ -51,7 +51,7 @@ return [
             'title' => 'Hotové sety ozvučení a světel k pronájmu — svatba, DJ, kapela | Maraka rental',
             'h1' => 'Hotové sety ozvučení a světel',
             'meta_description' => 'Ozvučení na svatbu, oslavu nebo pro kapelu v jednom balíčku: reproduktory, stativy, mikrofony, kabely a u větších setů i světla. Olomouc a okolí.',
-            'intro' => 'V setu je všechno, co na akci potřebujete, i se stativy a kabely, a vyjde levněji než stejné kusy jednotlivě. Vybírejte podle typu akce a počtu hostů.',
+            'intro' => 'Sety jsou poskládané podle typu akce a vyjdou levněji než stejné kusy jednotlivě. U každého najdete přesný seznam, co v něm je.',
         ],
         'reproboxy-aktivni' => [
             'title' => 'Pronájem aktivních reproboxů Olomouc — dB Technologies, JBL | Maraka rental',

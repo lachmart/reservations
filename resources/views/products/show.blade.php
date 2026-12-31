@@ -145,7 +145,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <p class="mt-2 text-xs text-faint">V setu je vše potřebné pro akci včetně stativů a kabelů, za nižší cenu než jednotlivě.</p>
+                    <p class="mt-2 text-xs text-faint">Set vyjde levněji než stejné kusy jednotlivě.</p>
                 </div>
             @endif
 
