@@ -13,6 +13,7 @@ class ViewReservation extends ViewRecord
     {
         return [
             ReservationResource::rentalSheetAction(),
+            ReservationResource::rentalContractAction(),
             \Filament\Actions\EditAction::make(),
         ];
     }

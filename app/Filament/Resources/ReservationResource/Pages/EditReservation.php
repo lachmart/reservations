@@ -14,6 +14,7 @@ class EditReservation extends EditRecord
     {
         return [
             ReservationResource::rentalSheetAction(),
+            ReservationResource::rentalContractAction(),
             Actions\DeleteAction::make(),
         ];
     }

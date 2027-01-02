@@ -114,6 +114,28 @@ class ReservationResource extends Resource
             ->openUrlInNewTab();
     }
 
+    /** Asks for the deposit, then opens the rental contract PDF. */
+    public static function rentalContractAction(): \Filament\Actions\Action
+    {
+        return \Filament\Actions\Action::make('rentalContract')
+            ->label('Smlouva (PDF)')
+            ->icon('heroicon-o-document-text')
+            ->modalHeading('Smlouva o nájmu')
+            ->modalSubmitActionLabel('Otevřít PDF')
+            ->schema([
+                Forms\Components\TextInput::make('deposit')
+                    ->label('Vratná kauce')
+                    ->helperText('Prázdné = částka se dopíše rukou. 0 = bez kauce. Do rezervace se neukládá.')
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(1000000)
+                    ->suffix('Kč'),
+            ])
+            ->action(fn (Reservation $record, array $data, $livewire) => $livewire->redirect(
+                route('filament.admin.rental-contract', ['reservation' => $record, 'kauce' => $data['deposit'] ?? null])
+            ));
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -175,6 +197,7 @@ class ReservationResource extends Resource
                 \Filament\Actions\ViewAction::make(),
                 \Filament\Actions\EditAction::make(),
                 static::rentalSheetAction()->label('Výpůjční list'),
+                static::rentalContractAction()->label('Smlouva'),
             ])
             ->toolbarActions([
                 \Filament\Actions\BulkActionGroup::make([

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\RentalContractController;
 use App\Http\Controllers\RentalSheetController;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -61,10 +62,11 @@ class  AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            // The rental sheet PDF (route filament.admin.rental-sheet), behind
-            // the admin login.
+            // The rental sheet and contract PDFs (routes filament.admin.rental-sheet
+            // and filament.admin.rental-contract), behind the admin login.
             ->authenticatedRoutes(function (): void {
                 Route::get('vypujcni-list/{reservation}', RentalSheetController::class)->name('rental-sheet');
+                Route::get('smlouva/{reservation}', RentalContractController::class)->name('rental-contract');
             });
     }
 
